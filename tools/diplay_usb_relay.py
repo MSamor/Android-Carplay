@@ -81,7 +81,8 @@ async def capture(args, *command):
 
 # These headers belong to SurfaceFlinger's per-display composition dump. Its
 # display-id summary lists two identically named CarWith outputs in foreground.
-DISPLAY_HEADER = re.compile(rb'^Display (\d+) \(virtual, "([^"]+)"\)$', re.MULTILINE)
+DISPLAY_HEADER = re.compile(rb'^Display (\d+) \((physical|virtual), "([^"\n]*)"\)$', re.MULTILINE)
+MAP_HANDOFF_GRACE_SECONDS = 2.5
 MAP_OUTPUT_LAYER = re.compile(
     rb'^ +-[ ]Output Layer [^\n]*SurfaceView\[com\.autonavi\.minimap/'
     rb'com\.autonavi\.map\.activity\.UcarMapActivity\]',
@@ -94,8 +95,8 @@ def find_map_display(displays):
     headers = list(DISPLAY_HEADER.finditer(displays))
     foreground_map = None
     for index, header in enumerate(headers):
-        display_id, name = header.groups()
-        if name not in (b'com.xiaomi.ucar.minimap', b'com.miui.carlink'):
+        display_id, kind, name = header.groups()
+        if kind != b'virtual' or name not in (b'com.xiaomi.ucar.minimap', b'com.miui.carlink'):
             continue
         end = headers[index + 1].start() if index + 1 < len(headers) else len(displays)
         if not MAP_OUTPUT_LAYER.search(displays, header.end(), end):
@@ -122,7 +123,7 @@ async def send_minimap(args, writer):
                 last_frame_at = now
             else:
                 refresh_at = 0
-                if last_frame_at is not None and now - last_frame_at < 1:
+                if last_frame_at is not None and now - last_frame_at < MAP_HANDOFF_GRACE_SECONDS:
                     # Keep the displayed frame while CarWith moves the map surface.
                     await asyncio.sleep(0.05)
                     continue

@@ -32,3 +32,10 @@ class FindMapDisplayTest(unittest.TestCase):
             b'Display 14 (virtual, "unrelated")\n' + MAP_SURFACE
         )
         self.assertIsNone(find_map_display(displays))
+
+    def test_does_not_attribute_phone_display_layers_to_the_previous_virtual_display(self):
+        displays = (
+            b'Display 11 (virtual, "com.miui.carlink")\n'
+            b'Display 22 (physical, "")\n' + MAP_SURFACE
+        )
+        self.assertIsNone(find_map_display(displays))
