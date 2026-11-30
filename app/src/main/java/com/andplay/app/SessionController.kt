@@ -2722,7 +2722,7 @@ object SessionController {
                 object : AudioSourcePort<Context, android.media.projection.MediaProjection, AudioSender, CarLifeAudioBridge> {
                     override fun projection() = CarPlayService.mediaProjection.takeIf { allowProjectionAudio }
 
-                    override fun nativeAvailable(context: Context) = CarLifeLauncher.isAvailable(context)
+                    override fun nativeAvailable(context: Context) = !allowProjectionAudio && CarLifeLauncher.isAvailable(context)
 
                     override fun applicationContext(context: Context): Context = context.applicationContext
 

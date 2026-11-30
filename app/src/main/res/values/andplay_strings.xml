@@ -28,7 +28,7 @@
     <string name="andplay_legal">使用须知</string>
     <string name="andplay_projection_audio">使用录屏音频</string>
     <string name="andplay_projection_hint">仅用于排查，需要系统录屏授权。</string>
-    <string name="andplay_helper_message">在开发者选项开启无线调试，选择使用配对码配对，然后输入系统显示的端口与配对码。</string>
+    <string name="andplay_helper_message">在开发者选项开启无线调试，在系统配对窗口查看端口和配对码。保持窗口打开，从通知栏回复；也可以分屏后在这里输入。</string>
     <string name="andplay_helper_developer">打开开发者选项</string>
     <string name="andplay_helper_pair">配对并启动</string>
     <string name="andplay_helper_start">启动服务</string>
@@ -38,4 +38,7 @@
     <string name="andplay_helper_failed">仪表服务未就绪，请检查无线调试和配对状态</string>
     <string name="andplay_helper_working">正在启动仪表服务…</string>
     <string name="andplay_releases_unavailable">暂时无法访问更新源或暂无公开版本。</string>
+    <string name="andplay_cluster_unavailable">仪表画面暂不可用</string>
+    <string name="andplay_helper_enter">输入配对信息</string>
+    <string name="andplay_helper_reply_hint">输入配对端口与六位配对码，用空格分隔</string>
 </resources>

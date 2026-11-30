@@ -34,6 +34,16 @@ class GitHubReleaseTest {
     }
 
     @Test
+    fun prefersAndplayApkAndAcceptsLegacyNameInNewRepository() {
+        val release = releaseJson()
+        val legacy = assetJson("v0.1.2-test.1", "mcarplay-0.1.2.apk")
+        release.getJSONArray("assets").put(legacy)
+        assertEquals("andplay-0.1.2.apk", UpdateSource.latest(JSONArray().put(release).toString(), true)?.apk?.name)
+        release.put("assets", JSONArray().put(legacy))
+        assertEquals("mcarplay-0.1.2.apk", UpdateSource.latest(JSONArray().put(release).toString(), true)?.apk?.name)
+    }
+
+    @Test
     fun rejectsMissingOrAmbiguousApks() {
         val json = releaseJson()
         val assets = json.getJSONArray("assets")

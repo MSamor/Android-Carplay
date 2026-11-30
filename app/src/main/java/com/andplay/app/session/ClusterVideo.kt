@@ -46,7 +46,7 @@ internal fun startClusterVideo(
         resources.close()
         return
     }
-    client.trackClusterVideo(stream) { sender.framesSentTotal > 0 }
+    client.trackClusterVideo(stream) { sender.framesSentTotal > 0 && (localMap == null || localMap.hasMapFrame) }
     if (!sender.start { surface ->
             when {
                 localMap != null -> localMap.start(surface, sender, log) { client.teardownClusterStream(stream.epoch) }

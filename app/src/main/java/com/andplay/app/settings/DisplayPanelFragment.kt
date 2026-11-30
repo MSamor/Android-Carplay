@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.SeekBar
 import android.widget.TextView
+import com.andplay.app.BuildConfig
 import com.andplay.app.R
 import com.andplay.app.SessionController
 import com.andplay.app.audio.AudioDuckingPrefs
@@ -93,33 +94,37 @@ class DisplayPanelFragment : SettingsPanelFragment() {
         autoConnectOn.setOnClickListener { applyAutoConnect(true) }
         autoConnectOff.setOnClickListener { applyAutoConnect(false) }
 
-        // HID 原始日志（键位校准）：默认关；打开后每帧 hidSendReport 写一行 HID-RAW
-        val hidRawOn = view.findViewById<TextView>(R.id.btnHidRawOn)
-        val hidRawOff = view.findViewById<TextView>(R.id.btnHidRawOff)
-        var hidRawEnabled = DisplayPrefs.hidRawLog(ctx)
+        if (BuildConfig.DEBUG) {
+            // HID 原始日志（键位校准）：默认关；打开后每帧 hidSendReport 写一行 HID-RAW
+            val hidRawOn = view.findViewById<TextView>(R.id.btnHidRawOn)
+            val hidRawOff = view.findViewById<TextView>(R.id.btnHidRawOff)
+            var hidRawEnabled = DisplayPrefs.hidRawLog(ctx)
 
-        fun refreshHidRaw(enabled: Boolean) {
-            hidRawOn.setBackgroundResource(
-                if (enabled) R.drawable.bg_segment_sel else R.drawable.bg_segment,
-            )
-            hidRawOn.setTextColor(if (enabled) selectedText else idleText)
-            hidRawOff.setBackgroundResource(
-                if (enabled) R.drawable.bg_segment else R.drawable.bg_segment_sel,
-            )
-            hidRawOff.setTextColor(if (enabled) idleText else selectedText)
+            fun refreshHidRaw(enabled: Boolean) {
+                hidRawOn.setBackgroundResource(
+                    if (enabled) R.drawable.bg_segment_sel else R.drawable.bg_segment,
+                )
+                hidRawOn.setTextColor(if (enabled) selectedText else idleText)
+                hidRawOff.setBackgroundResource(
+                    if (enabled) R.drawable.bg_segment else R.drawable.bg_segment_sel,
+                )
+                hidRawOff.setTextColor(if (enabled) idleText else selectedText)
+            }
+
+            refreshHidRaw(hidRawEnabled)
+
+            fun applyHidRaw(enabled: Boolean) {
+                if (enabled == hidRawEnabled) return
+                hidRawEnabled = enabled
+                DisplayPrefs.setHidRawLog(ctx, enabled)
+                refreshHidRaw(enabled)
+                hostToast(getString(if (enabled) R.string.sf_hid_on else R.string.sf_hid_off))
+            }
+            hidRawOn.setOnClickListener { applyHidRaw(true) }
+            hidRawOff.setOnClickListener { applyHidRaw(false) }
+        } else {
+            view.findViewById<View>(R.id.hidRawSettings).visibility = View.GONE
         }
-
-        refreshHidRaw(hidRawEnabled)
-
-        fun applyHidRaw(enabled: Boolean) {
-            if (enabled == hidRawEnabled) return
-            hidRawEnabled = enabled
-            DisplayPrefs.setHidRawLog(ctx, enabled)
-            refreshHidRaw(enabled)
-            hostToast(getString(if (enabled) R.string.sf_hid_on else R.string.sf_hid_off))
-        }
-        hidRawOn.setOnClickListener { applyHidRaw(true) }
-        hidRawOff.setOnClickListener { applyHidRaw(false) }
 
         // 兼容兜底开关（默认关）：恢复统一兼容策略之前的宽松行为，下次连接起效
         bindToggle(

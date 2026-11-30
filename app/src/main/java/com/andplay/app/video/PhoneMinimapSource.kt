@@ -15,6 +15,9 @@ internal class PhoneMinimapSource(
 ) : AutoCloseable {
     @Volatile private var closed = false
 
+    @Volatile var hasMapFrame = false
+        private set
+
     @Volatile private var worker: Thread? = null
 
     fun start(
@@ -55,6 +58,7 @@ internal class PhoneMinimapSource(
                         if (bitmap != null) {
                             drawClusterMap(surface, bitmap, paint)
                             hasPicture = true
+                            hasMapFrame = true
                             lastFrameAt = SystemClock.elapsedRealtime()
                             if (!reported) {
                                 reported = true
@@ -63,6 +67,7 @@ internal class PhoneMinimapSource(
                         } else if (!hasPicture || SystemClock.elapsedRealtime() - lastFrameAt >= 2_500) {
                             drawClusterMap(surface, null, paint)
                             hasPicture = false
+                            hasMapFrame = false
                         }
                         Thread.sleep(if (bitmap == null) 400 else 200)
                     }

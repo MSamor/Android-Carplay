@@ -50,7 +50,7 @@ hook nor CI runs them; test with `node --test tools/debug-bridge/*.test.mjs` (No
 
 ## Build, Test, and Development Commands
 
-Use JDK 21 (bytecode targets Java 17), Android SDK Platform 35 and Build Tools 35.0.0; set `ANDROID_HOME` or `sdk.dir` in the
+Use JDK 21 (bytecode targets Java 17), Android SDK Platform 35, Build Tools 35.0.0, NDK 27.0.12077973 and CMake 3.22.1; set `ANDROID_HOME` or `sdk.dir` in the
 ignored `local.properties`. `minSdk` is 31, `targetSdk` 34. Run from the repository root:
 
 - Full gate, as in CI: `./gradlew spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardDebug :app:assembleStandardDebug

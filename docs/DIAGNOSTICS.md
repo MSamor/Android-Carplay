@@ -7,7 +7,7 @@ disclosed `remote/debug` diagnostic export described below is unredacted.
 
 ## For users (standard/release)
 
-1. Reproduce the problem, then tap **导出脱敏诊断报告** on the main connection card.
+1. Reproduce the problem, then open **Settings → Help and troubleshooting → Export redacted diagnostic report**.
    No computer, root or Shizuku is required.
 2. If the app disappeared, reopen and export immediately. Do not reinstall or
    clear app data first: recent previous-process evidence is included automatically.
@@ -353,7 +353,7 @@ does not prove that attempt created the failing thread. Inspect the stack and ti
 
 ## 中文快速反馈
 
-复现后点击首页 **导出脱敏诊断报告**，检查后分享文件。若应用意外消失，重新打开后立即导出，
+复现后打开 **设置 → 帮助与排查 → 导出脱敏诊断报告**，检查后分享文件。若应用意外消失，重新打开后立即导出，
 不要先重装或清数据。请提供故障时间、步骤、接收端型号/固件、屏幕提示，以及是否有画面、声音和触控。
 
 报告包含最近进程关键事件、阶段错误码、输入/发送计数、内存采样、堆栈和系统退出记录；
@@ -363,9 +363,9 @@ does not prove that attempt created the failing thread. Inspect the stack and ti
 推流时运行日志还会记录 CarWith 与手机编码器的 SPS/PPS 特征、透传/转码码流统计（含车机要关键帧距上个 IDR 的时间）、
 车机时钟漂移、车机命令统计与结构、屏幕数据口回传或关闭，以及每分钟的 Wi-Fi 信号/速率、温控与电量（不含 SSID/BSSID）。
 
-首页卡片按「蓝牙 › 入网 › 发现 › 配对 › 会话 › CarWith › 画面」显示每层状态与耗时、最近到达的里程碑和当前层还缺的那一步；
+「帮助与排查」按「蓝牙 › 入网 › 发现 › 配对 › 会话 › CarWith › 画面」显示每层状态与耗时、最近到达的里程碑和当前层还缺的那一步；
 报告里对应 `STAGE_DURATIONS`、`MILESTONES` 和 `BLOCKED_AT` 三行，日志里是带 `milestone` 字段的 `MILESTONE` 事件。
-各层相互独立：iAP2 认证通过不代表 AirPlay 配对成功。自蓝牙链路起 30 s 仍未激活会话时，卡片会提示艾瑞泽 8 车机此时会自行重置重连；
+各层相互独立：iAP2 认证通过不代表 AirPlay 配对成功。自蓝牙链路起 30 s 仍未激活会话时，阶段详情会提示艾瑞泽 8 车机此时会自行重置重连；
 该窗口只在这台车机上观察到。
 
 手机日志能确定已记录的阶段和事实，但不能保证还原所有车机内部故障，必要时仍需接收端日志。

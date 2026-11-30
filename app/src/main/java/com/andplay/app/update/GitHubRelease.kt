@@ -104,12 +104,7 @@ object UpdateSource {
             val preferred = named.filter { it.name.removePrefix("andplay-") in suffixes && it.name.startsWith("andplay-") }
             val apks =
                 preferred.ifEmpty {
-                    named.filter {
-                        it.name.removePrefix(
-                            "andplay-",
-                        ) in suffixes &&
-                            it.name.startsWith("andplay-")
-                    }
+                    named.filter { it.name.startsWith("mcarplay-") && it.name.removePrefix("mcarplay-") in suffixes }
                 }
             val apk = apks.singleOrNull() ?: continue
             val checksums = parsed.singleOrNull { it.name == "SHA256SUMS.txt" && it.size in 1..65_536 }

@@ -2766,6 +2766,8 @@ class AirPlayClient(
 
     internal fun clusterHasSentVideo(): Boolean = synchronized(this) { clusterVideoStarted?.invoke() == true }
 
+    internal fun clusterVideoRunning(): Boolean = synchronized(this) { clusterVideo != null }
+
     internal fun trackClusterVideo(
         screen: ScreenStreamInfo,
         started: () -> Boolean,

@@ -28,7 +28,7 @@
     <string name="andplay_legal">Usage notice</string>
     <string name="andplay_projection_audio">Use screen capture audio</string>
     <string name="andplay_projection_hint">For troubleshooting with Android screen capture permission.</string>
-    <string name="andplay_helper_message">Enable Wireless debugging in Developer options, choose pairing by code, then enter the port and code shown by Android.</string>
+    <string name="andplay_helper_message">Enable Wireless debugging and open the system pairing dialog. Keep that dialog visible and reply from the notification shade, or use split-screen to enter the details here.</string>
     <string name="andplay_helper_developer">Open Developer options</string>
     <string name="andplay_helper_pair">Pair and start</string>
     <string name="andplay_helper_start">Start service</string>
@@ -38,4 +38,7 @@
     <string name="andplay_helper_failed">Instrument service unavailable. Check Wireless debugging and pairing.</string>
     <string name="andplay_helper_working">Starting instrument service…</string>
     <string name="andplay_releases_unavailable">The update source is unavailable or has no public releases.</string>
+    <string name="andplay_cluster_unavailable">Instrument display unavailable</string>
+    <string name="andplay_helper_enter">Enter pairing details</string>
+    <string name="andplay_helper_reply_hint">Enter the pairing port and six-digit code, separated by a space</string>
 </resources>

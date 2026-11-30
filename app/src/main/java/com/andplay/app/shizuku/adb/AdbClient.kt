@@ -1,7 +1,7 @@
 // Adapted from RikkaApps/Shizuku v13.6.0 (Apache-2.0).
 package com.andplay.app.shizuku.adb
 
-import com.andplay.app.shizuku.adb.AdbProtocol.A_CLSE
+import android.os.SystemClock
 import com.andplay.app.shizuku.adb.AdbProtocol.A_CNXN
 import com.andplay.app.shizuku.adb.AdbProtocol.A_MAXDATA
 import com.andplay.app.shizuku.adb.AdbProtocol.A_OKAY
@@ -9,12 +9,12 @@ import com.andplay.app.shizuku.adb.AdbProtocol.A_OPEN
 import com.andplay.app.shizuku.adb.AdbProtocol.A_STLS
 import com.andplay.app.shizuku.adb.AdbProtocol.A_STLS_VERSION
 import com.andplay.app.shizuku.adb.AdbProtocol.A_VERSION
-import com.andplay.app.shizuku.adb.AdbProtocol.A_WRTE
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import javax.net.ssl.SSLSocket
@@ -23,7 +23,7 @@ class AdbClient(
     private val host: String,
     private val port: Int,
     private val key: AdbKey,
-    private val timeoutMs: Int,
+    private val deadlineMs: Long,
 ) : Closeable {
     private lateinit var socket: Socket
     private lateinit var plainInputStream: DataInputStream
@@ -40,11 +40,8 @@ class AdbClient(
 
     fun connect() {
         require(host == "127.0.0.1")
-        socket =
-            Socket().apply {
-                soTimeout = timeoutMs
-                connect(InetSocketAddress(host, port), timeoutMs)
-            }
+        socket = Socket()
+        socket.connect(InetSocketAddress(host, port), remainingMs())
         socket.tcpNoDelay = true
         plainInputStream = DataInputStream(socket.getInputStream())
         plainOutputStream = DataOutputStream(socket.getOutputStream())
@@ -54,6 +51,7 @@ class AdbClient(
         check(read().command == A_STLS) { "Wireless debugging requires TLS" }
         write(A_STLS, A_STLS_VERSION, 0)
         tlsSocket = key.sslContext.socketFactory.createSocket(socket, host, port, true) as SSLSocket
+        tlsSocket.soTimeout = remainingMs()
         tlsSocket.startHandshake()
         tlsInputStream = DataInputStream(tlsSocket.inputStream)
         tlsOutputStream = DataOutputStream(tlsSocket.outputStream)
@@ -61,40 +59,9 @@ class AdbClient(
         check(read().command == A_CNXN) { "ADB pairing is required" }
     }
 
-    fun shellCommand(
-        command: String,
-        listener: ((ByteArray) -> Unit)?,
-    ) {
-        val localId = 1
-        write(A_OPEN, localId, 0, "shell:$command")
-
-        var message = read()
-        when (message.command) {
-            A_OKAY -> {
-                while (true) {
-                    message = read()
-                    val remoteId = message.arg0
-                    if (message.command == A_WRTE) {
-                        if (message.data_length > 0) {
-                            listener?.invoke(message.data!!)
-                        }
-                        write(A_OKAY, localId, remoteId)
-                    } else if (message.command == A_CLSE) {
-                        write(A_CLSE, localId, remoteId)
-                        break
-                    } else {
-                        error("not A_WRTE or A_CLSE")
-                    }
-                }
-            }
-            A_CLSE -> {
-                val remoteId = message.arg0
-                write(A_CLSE, localId, remoteId)
-            }
-            else -> {
-                error("not A_OKAY or A_CLSE")
-            }
-        }
+    fun startShellCommand(command: String) {
+        write(A_OPEN, 1, 0, "shell:$command")
+        check(read().command == A_OKAY) { "Wireless debugging refused the shell command" }
     }
 
     private fun write(
@@ -116,7 +83,14 @@ class AdbClient(
         outputStream.flush()
     }
 
+    private fun remainingMs(): Int {
+        val remaining = deadlineMs - SystemClock.elapsedRealtime()
+        if (remaining <= 0) throw SocketTimeoutException("Wireless debugging timed out")
+        return remaining.toInt()
+    }
+
     private fun read(): AdbMessage {
+        (if (useTls) tlsSocket else socket).soTimeout = remainingMs()
         val buffer = ByteBuffer.allocate(AdbMessage.HEADER_LENGTH).order(ByteOrder.LITTLE_ENDIAN)
 
         inputStream.readFully(buffer.array())

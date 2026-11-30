@@ -1,5 +1,6 @@
 package com.andplay.app.shizuku
 
+import android.content.AttributionSource
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -8,6 +9,7 @@ import android.net.Uri
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Binder
+import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.Looper
@@ -72,18 +74,21 @@ internal object EmbeddedHelper {
         return try {
             val adbKey = key(context)
             val port = discoverPort(context, (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0) / 2) ?: return false
-            val remaining = (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(1).toInt()
             val apk = shellQuote(context.applicationInfo.sourceDir)
             val entry = EmbeddedHelperMain::class.java.name
             val command =
-                "CLASSPATH=$apk app_process /system/bin --nice-name=andplay_helper $entry " +
-                    "${shellQuote(context.packageName)} ${Process.myUid()} ${launch.token} </dev/null >/dev/null 2>&1 &"
-            AdbClient(LOOPBACK, port, adbKey, remaining).use { client ->
+                "CLASSPATH=$apk nohup app_process /system/bin --nice-name=andplay_helper $entry " +
+                    "${shellQuote(context.packageName)} ${Process.myUid()} ${launch.token} </dev/null >/dev/null 2>&1 & wait $!"
+            AdbClient(LOOPBACK, port, adbKey, deadline).use { client ->
                 client.connect()
-                client.shellCommand(command, null)
+                client.startShellCommand(command)
+                // Keep the ADB shell alive until the child has attached and can survive its disconnect.
+                launch.completion.await((deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0), TimeUnit.MILLISECONDS)
             }
-            launch.completion.await((deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0), TimeUnit.MILLISECONDS)
             ready
+        } catch (e: Exception) {
+            android.util.Log.w("AndplayHelper", "Wireless debugging start failed: ${e.javaClass.simpleName}")
+            false
         } finally {
             synchronized(this) { if (pending === launch) pending = null }
             starting.set(false)
@@ -146,6 +151,7 @@ internal object EmbeddedHelper {
                 .flatMap { it.inetAddresses.toList() }
                 .toSet()
         val results = java.util.concurrent.LinkedBlockingQueue<Int>()
+        val resolved = java.util.concurrent.CopyOnWriteArrayList<NsdManager.ServiceInfoCallback>()
         val listener =
             object : NsdManager.DiscoveryListener {
                 override fun onDiscoveryStarted(serviceType: String) = Unit
@@ -168,20 +174,39 @@ internal object EmbeddedHelper {
 
                 override fun onServiceFound(info: NsdServiceInfo) {
                     runCatching {
-                        nsd.resolveService(
-                            info,
-                            object : NsdManager.ResolveListener {
-                                override fun onResolveFailed(
-                                    info: NsdServiceInfo,
-                                    errorCode: Int,
-                                ) = Unit
+                        if (Build.VERSION.SDK_INT >= 34) {
+                            val callback =
+                                object : NsdManager.ServiceInfoCallback {
+                                    override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) = Unit
 
-                                override fun onServiceResolved(info: NsdServiceInfo) {
-                                    val address = info.host ?: return
-                                    if (address.isLoopbackAddress || address in localAddresses) results.offer(info.port)
+                                    override fun onServiceUpdated(info: NsdServiceInfo) {
+                                        if (info.hostAddresses.any { it.isLoopbackAddress || it in localAddresses }) {
+                                            results.offer(info.port)
+                                        }
+                                    }
+
+                                    override fun onServiceLost() = Unit
+
+                                    override fun onServiceInfoCallbackUnregistered() = Unit
                                 }
-                            },
-                        )
+                            resolved.add(callback)
+                            nsd.registerServiceInfoCallback(info, context.mainExecutor, callback)
+                        } else {
+                            nsd.resolveService(
+                                info,
+                                object : NsdManager.ResolveListener {
+                                    override fun onResolveFailed(
+                                        info: NsdServiceInfo,
+                                        errorCode: Int,
+                                    ) = Unit
+
+                                    override fun onServiceResolved(info: NsdServiceInfo) {
+                                        val address = info.host ?: return
+                                        if (address.isLoopbackAddress || address in localAddresses) results.offer(info.port)
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -190,6 +215,7 @@ internal object EmbeddedHelper {
             results.poll(timeoutMs, TimeUnit.MILLISECONDS)?.takeIf { it in 1..65535 }
         } finally {
             runCatching { nsd.stopServiceDiscovery(listener) }
+            if (Build.VERSION.SDK_INT >= 34) resolved.forEach { runCatching { nsd.unregisterServiceInfoCallback(it) } }
         }
     }
 }
@@ -255,8 +281,7 @@ object EmbeddedHelperMain {
         val thread = activityThread.getMethod("systemMain").invoke(null)
         val systemContext = activityThread.getMethod("getSystemContext").invoke(thread) as Context
         check(systemContext.packageManager.getApplicationInfo(packageName, 0).uid == ownerUid)
-        val shellContext = systemContext.createPackageContext("com.android.shell", 0)
-        val input = CarInputServiceImpl(systemContext.createPackageContext(packageName, 0))
+        val input = CarInputServiceImpl(systemContext.createPackageContext(packageName, 0), ownerUid)
         val service =
             object : IEmbeddedHelper.Stub() {
                 override fun onTransact(
@@ -278,7 +303,17 @@ object EmbeddedHelperMain {
                     val process = ProcessBuilder("sh", "-c", command).redirectErrorStream(true).start()
                     val read =
                         FutureTask {
-                            process.inputStream.use { it.readNBytes(128 * 1024).decodeToString().trim() }
+                            process.inputStream.use { stream ->
+                                val output = java.io.ByteArrayOutputStream()
+                                val chunk = ByteArray(4096)
+                                val limit = 128 * 1024
+                                while (output.size() < limit) {
+                                    val count = stream.read(chunk, 0, minOf(chunk.size, limit - output.size()))
+                                    if (count == -1) break
+                                    output.write(chunk, 0, count)
+                                }
+                                output.toByteArray().decodeToString().trim()
+                            }
                         }
                     Thread(read, "andplay-shell-output").apply {
                         isDaemon = true
@@ -297,10 +332,58 @@ object EmbeddedHelperMain {
                     }
                 }
             }
-        val uri = Uri.parse("content://$packageName${EmbeddedHelper.AUTHORITY}")
+        val authority = "$packageName${EmbeddedHelper.AUTHORITY}"
         val extras = Bundle().apply { putBinder("helper", service) }
-        val owner = shellContext.contentResolver.call(uri, "attach", token, extras)?.getBinder("owner") ?: return
+        val owner = deliverBinder(authority, ownerUid, token, extras)?.getBinder("owner") ?: return
+        android.util.Log.i("AndplayHelper", "App-private shell service attached")
         owner.linkToDeath({ Process.killProcess(Process.myPid()) }, 0)
         Looper.loop()
+    }
+
+    // Like Shizuku's ServiceStarter, use the provider API for shell processes without an app thread.
+    private fun deliverBinder(
+        authority: String,
+        ownerUid: Int,
+        token: String,
+        extras: Bundle,
+    ): Bundle? {
+        val am = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null)
+        val api = Class.forName("android.app.IActivityManager")
+        val handle = Binder()
+        val user =
+            android.os.UserHandle
+                .getUserHandleForUid(Process.myUid())
+                .hashCode()
+        val holder =
+            api
+                .getMethod(
+                    "getContentProviderExternal",
+                    String::class.java,
+                    Int::class.javaPrimitiveType,
+                    IBinder::class.java,
+                    String::class.java,
+                ).invoke(am, authority, user, handle, authority) ?: return null
+        return try {
+            val provider = holder.javaClass.getField("provider").get(holder)
+            val caller = AttributionSource.Builder(Process.myUid()).setPackageName("com.android.shell").build()
+            Class
+                .forName("android.content.IContentProvider")
+                .getMethod(
+                    "call",
+                    AttributionSource::class.java,
+                    String::class.java,
+                    String::class.java,
+                    String::class.java,
+                    Bundle::class.java,
+                ).invoke(provider, caller, authority, "attach", token, extras) as? Bundle
+        } finally {
+            api
+                .getMethod(
+                    "removeContentProviderExternalAsUser",
+                    String::class.java,
+                    IBinder::class.java,
+                    Int::class.javaPrimitiveType,
+                ).invoke(am, authority, handle, user)
+        }
     }
 }

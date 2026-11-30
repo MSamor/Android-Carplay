@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
     <string name="lay_display">显示</string>
-    <string name="lay_disclaimer_intro">首次使用前请完整阅读。接受后可在主界面底部随时重看。</string>
+    <string name="lay_disclaimer_intro">首次使用前请完整阅读。接受后可在设置中的「关于 andplay → 使用须知」重看。</string>
     <string name="lay_decline">放弃使用</string>
     <string name="cd_back">返回</string>
     <string name="cd_bt_device">蓝牙设备</string>

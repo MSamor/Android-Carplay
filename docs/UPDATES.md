@@ -2,14 +2,13 @@
 
 ## Use / 使用
 
-While parked, disconnect CarPlay and stop the CarWith self-test. Open **检查更新**
-on the main screen. This queries GitHub automatically when the update screen opens;
+While parked, disconnect CarPlay and stop the CarWith self-test. Open **Settings → About andplay → Check for updates**. This queries GitHub automatically when the update screen opens;
 **检查更新** retries it. The app does not check in the background at startup.
 **包含预发布版本** defaults to enabled and is remembered. Read the release notes,
 tap **下载更新**, then **安装更新**. Allow this app as an installation source if Android
 asks, and confirm in the system installer. Cancelling does not remove the installed app.
 
-停车、断开 CarPlay 并停止 CarWith 自检后，打开首页 **检查更新**。进入该页面会自动查询一次，
+停车、断开 CarPlay 并停止 CarWith 自检后，打开 **设置 → 关于 andplay → 检查更新**。进入该页面会自动查询一次，
 点击同名按钮可重试；不会在应用启动时后台检查。**包含预发布版本** 默认开启并记住选择。
 查看说明，依次点击 **下载更新**、**安装更新**；按 Android 提示允许此应用作为安装来源，
 再在系统安装器中确认。取消不会卸载当前应用。

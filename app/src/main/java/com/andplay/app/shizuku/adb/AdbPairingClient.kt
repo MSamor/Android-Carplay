@@ -41,7 +41,7 @@ private class PeerInfo(
         val value: Byte,
     ) {
         ADB_RSA_PUB_KEY(0.toByte()),
-        ADB_DEVICE_GUID(0.toByte()),
+        ADB_DEVICE_GUID(1.toByte()),
     }
 
     fun writeTo(buffer: ByteBuffer) {
@@ -210,11 +210,9 @@ class AdbPairingClient(
 
     private fun setupTlsConnection() {
         require(host == "127.0.0.1")
-        socket =
-            Socket().apply {
-                soTimeout = timeoutMs
-                connect(InetSocketAddress(host, port), timeoutMs)
-            }
+        socket = Socket()
+        socket.soTimeout = timeoutMs
+        socket.connect(InetSocketAddress(host, port), timeoutMs)
         socket.tcpNoDelay = true
 
         val sslContext = key.sslContext
@@ -303,8 +301,7 @@ class AdbPairingClient(
             Log.e(TAG, "Got size=${decrypted.size} PeerInfo.size=$MAX_PEER_INFO_SIZE")
             return false
         }
-        if (decrypted.size != MAX_PEER_INFO_SIZE) return false
-        return true
+        return decrypted[0] == PeerInfo.Type.ADB_DEVICE_GUID.value
     }
 
     override fun close() {

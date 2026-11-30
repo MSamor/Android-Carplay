@@ -43,44 +43,16 @@
                         android:textSize="21sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/deviceSubtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:drawableStart="@drawable/ic_dot_small"
-                        android:drawablePadding="5dp"
-                        android:gravity="center_vertical"
-                        android:textColor="@color/ui_text_secondary"
-                        android:textSize="11.5sp"
-                        android:text="@string/main_device_detecting" />
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/shizukuChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="30dp"
-                    android:background="@drawable/bg_chip"
-                    android:drawableStart="@drawable/ic_dot_small"
-                    android:drawablePadding="6dp"
-                    android:gravity="center_vertical"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:text="@string/main_shizuku_chip_online"
-                    android:textColor="@color/m3_on_var"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-                <TextView
-                    android:id="@+id/shizukuChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone" />
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/andplayNavigate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"
+                    android:background="@drawable/bg_andplay_row"
+                    android:paddingHorizontal="16dp"
+                    android:textColor="@color/ui_accent_text"
                     android:text="@string/andplay_settings"
                     android:textAllCaps="false" />
             </LinearLayout>
@@ -195,15 +167,7 @@
                     android:visibility="gone" />
 
                 <!-- 连接统计：运行时分辨率 + 实际/目标帧率（1s 轮询差分，仅连接时显示） -->
-                <TextView
-                    android:id="@+id/heroStats"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/main_hero_stats_sample"
-                    android:textColor="@color/ui_text_secondary"
-                    android:textSize="11.5sp"
-                    android:visibility="gone" />
+
 
                 <!-- 主操作（M3 pill：填充→禁用→红色描边断开） -->
                 <LinearLayout

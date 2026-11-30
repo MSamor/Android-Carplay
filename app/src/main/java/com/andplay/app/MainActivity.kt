@@ -58,6 +58,7 @@ import com.andplay.app.settings.InternetNetworkPrefs
 import com.andplay.app.settings.MediaPrefs
 import com.andplay.app.shizuku.CarInputClient
 import com.andplay.app.shizuku.EmbeddedHelper
+import com.andplay.app.shizuku.HelperPairingNotification
 import com.andplay.app.shizuku.Shell
 import com.andplay.app.shizuku.ShizukuGate
 import com.andplay.app.ui.BtIdentityDialog
@@ -88,10 +89,9 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_DISCLAIMER_DEADLINE = "disclaimer_deadline"
+        const val KEY_PAGE = "andplay_page"
     }
 
-    private lateinit var deviceSubtitle: TextView
-    private lateinit var shizukuChip: TextView
     private lateinit var shizukuDesc: TextView
     private lateinit var shizukuBadge: TextView
     private lateinit var btIdentityDesc: TextView
@@ -103,7 +103,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var heroStateText: TextView
     private lateinit var btnResidualCleanup: TextView
     private lateinit var heroSubline: TextView
-    private lateinit var heroStats: TextView
     private lateinit var heroProgress: View
     private lateinit var ctaButton: LinearLayout
     private lateinit var ctaIcon: ImageView
@@ -154,7 +153,6 @@ class MainActivity : AppCompatActivity() {
     private var pendingResidualDisplays: List<Pair<Int, String>>? = null
 
     // 英雄卡实时帧率：1s 轮询对 VideoSender 已发帧计数取差值
-    private var lastSentFrames = 0L
 
     /** 免责声明倒计时截止时刻（elapsedRealtime；旋转重建后透传，不重新计时）。 */
     private var disclaimerDeadlineAt = 0L
@@ -193,7 +191,10 @@ class MainActivity : AppCompatActivity() {
 
                 override fun snack(message: String) = this@MainActivity.snack(message)
 
-                override fun onTargetChanged() = updateReadyRow()
+                override fun onTargetChanged() {
+                    updateVehicleButton()
+                    updateReadyRow()
+                }
             },
         )
     private val heroTick: Runnable =
@@ -247,6 +248,7 @@ class MainActivity : AppCompatActivity() {
     private val audioPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             log("MODE: RECORD_AUDIO 授权: $granted（音频通道需要）")
+            if (granted) launchProjectionAudio()
         }
 
     private val projectionLauncher =
@@ -256,6 +258,7 @@ class MainActivity : AppCompatActivity() {
                 log("MODE: 投屏权限被拒绝（车机侧声音不可用）")
                 return@registerForActivityResult
             }
+            val startAfterGrant = !SessionController.isSessionRunning()
             // Android 14+ 顺序：先把结果交给服务，由服务升级 FGS 类型后调 getMediaProjection
             CarPlayService.pendingProjectionResult =
                 result.resultCode to data
@@ -273,18 +276,18 @@ class MainActivity : AppCompatActivity() {
                     log("MODE: 投影 5 秒未就绪（服务异常？），音频通道本次未启动")
                     return@run
                 }
-                SessionController.maybeStartAudioNow(applicationContext)
-                // 「启动连接」时选了开启声音、投屏授权在此刻才拿到：接着启动连接
-                if (pendingStartAfterProjection.compareAndSet(true, false)) {
-                    startConnectionNow()
+                runOnUiThread {
+                    if (isDestroyed) return@runOnUiThread
+                    SessionController.allowProjectionAudio = true
+                    SessionController.audioEnabledForSession = true
+                    if (startAfterGrant && !SessionController.isSessionRunning()) {
+                        startConnectionNow()
+                    } else {
+                        SessionController.maybeStartAudioNow(applicationContext)
+                    }
                 }
             }
         }
-
-    /** 投屏授权是「启动连接」的前置（选了开启声音且尚未授权）时置位。 */
-    private val pendingStartAfterProjection =
-        java.util.concurrent.atomic
-            .AtomicBoolean(false)
 
     private fun promptCancelConnecting() {
         DarkMessageDialog.show(
@@ -532,6 +535,16 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private val helperNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            openWirelessDebuggingSettings(postPairingNotification = granted)
+        }
+
+    private fun openWirelessDebuggingSettings(postPairingNotification: Boolean) {
+        if (postPairingNotification) HelperPairingNotification.show(this)
+        startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+    }
+
     private fun showEmbeddedHelper() {
         val form =
             LinearLayout(this).apply {
@@ -558,11 +571,20 @@ class MainActivity : AppCompatActivity() {
                 .setTitle(R.string.andplay_authorize)
                 .setMessage(R.string.andplay_helper_message)
                 .setView(form)
-                .setNeutralButton(R.string.andplay_helper_developer) { _, _ ->
-                    startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
-                }.setNegativeButton(R.string.andplay_helper_start) { _, _ -> runHelperSetup() }
+                .setNeutralButton(R.string.andplay_helper_developer, null)
+                .setNegativeButton(R.string.andplay_helper_start) { _, _ -> runHelperSetup() }
                 .setPositiveButton(R.string.andplay_helper_pair, null)
                 .show()
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                helperNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                openWirelessDebuggingSettings(postPairingNotification = true)
+            }
+        }
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             val pairingPort = port.text.toString().toIntOrNull()
             val pairingCode = code.text.toString()
@@ -588,7 +610,7 @@ class MainActivity : AppCompatActivity() {
             val ready =
                 runCatching {
                     (port == null || EmbeddedHelper.pair(app, port, code)) && EmbeddedHelper.start(app, timeoutMs = 8_000)
-                }.getOrDefault(false)
+                }.onFailure { log("HELPER: 无线调试配对失败 (${it.javaClass.simpleName})") }.getOrDefault(false)
             runOnUiThread {
                 if (!isDestroyed) snack(getString(if (ready) R.string.andplay_helper_ready else R.string.andplay_helper_failed))
             }
@@ -601,22 +623,32 @@ class MainActivity : AppCompatActivity() {
         SessionController.audioPreferCompat = false
         val app = applicationContext
         if (ConnectionMediaPrefs.clusterNavigation(app) && EmbeddedHelper.isPaired(app) && !EmbeddedHelper.ready) {
-            Bg.run("instrument-helper-start") { runCatching { EmbeddedHelper.start(app) } }
+            Bg.run("instrument-helper-start") {
+                runCatching { EmbeddedHelper.start(app) }
+                runOnUiThread { if (!isDestroyed) startConnectionNow() }
+            }
+        } else {
+            startConnectionNow()
         }
-        startConnectionNow()
     }
 
     private fun requestProjectionAudio() {
+        if (SessionController.audioSender?.isRunning == true) {
+            snack(getString(R.string.ma_stop_first))
+            return
+        }
         ensureBluetoothReady {
-            SessionController.allowProjectionAudio = true
-            SessionController.audioEnabledForSession = true
-            pendingStartAfterProjection.set(!SessionController.isSessionRunning())
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            } else {
+                launchProjectionAudio()
             }
-            val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as android.media.projection.MediaProjectionManager
-            projectionLauncher.launch(manager.createScreenCaptureIntent())
         }
+    }
+
+    private fun launchProjectionAudio() {
+        val manager = getSystemService(android.media.projection.MediaProjectionManager::class.java)
+        projectionLauncher.launch(manager.createScreenCaptureIntent())
     }
 
     /**
@@ -884,8 +916,6 @@ class MainActivity : AppCompatActivity() {
 
         appVersionFooter = findViewById(R.id.appVersionFooter)
         appVersionFooter.text = "${getString(R.string.app_name)} v${BuildConfig.VERSION_NAME}"
-        deviceSubtitle = findViewById(R.id.deviceSubtitle)
-        shizukuChip = findViewById(R.id.shizukuChip)
         shizukuDesc = findViewById(R.id.shizukuDesc)
         shizukuBadge = findViewById(R.id.shizukuBadge)
         btIdentityDesc = findViewById(R.id.btIdentityDesc)
@@ -897,14 +927,13 @@ class MainActivity : AppCompatActivity() {
             pendingResidualDisplays?.let { promptResidualDisplays(it) }
         }
         heroSubline = findViewById(R.id.heroSubline)
-        heroStats = findViewById(R.id.heroStats)
         heroProgress = findViewById(R.id.heroProgress)
         ctaButton = findViewById(R.id.ctaButton)
         ctaIcon = findViewById(R.id.ctaIcon)
         ctaLabel = findViewById(R.id.ctaLabel)
         audioTag = findViewById(R.id.audioTag)
         readyCount = findViewById(R.id.readyCount)
-        setupPages()
+        setupPages(savedInstanceState?.getInt(KEY_PAGE) ?: 0)
         readyBody = findViewById(R.id.readyBody)
         readyChevron = findViewById(R.id.readyChevron)
         findViewById<View>(R.id.readyHeader).setOnClickListener {
@@ -935,7 +964,6 @@ class MainActivity : AppCompatActivity() {
         console = LogConsoleController(this, logText)
         snackbar = findViewById(R.id.snackbar)
 
-        deviceSubtitle.text = deviceName()
         logText.movementMethod = ScrollingMovementMethod()
         // 控制台在长页面 ScrollView 内：按下时申请父级不拦截竖向手势，否则无法手动滚动
         logText.setOnTouchListener { v, event ->
@@ -977,7 +1005,6 @@ class MainActivity : AppCompatActivity() {
                         val granted = grantResult == PackageManager.PERMISSION_GRANTED
                         log("SHIZUKU: 授权结果 granted=$granted")
                         updateReadyRow()
-                        updateShizukuChip()
                         if (granted) {
                             // Shizuku 刚就绪时补一次通知使用权；失败不影响 CarWith 主链路。
                             ensureNotificationAccessAsync()
@@ -1378,18 +1405,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(android.content.Intent(this, SettingsContentActivity::class.java))
         }
 
-        // 启动即检查：常亮开 + 无悬浮窗权限 → 主动请求
-        if (ScreenDimmer.enabled) {
-            if (!android.provider.Settings.canDrawOverlays(this)) {
-                promptOverlayPermission(getString(R.string.ma_always_on_already))
-            } else {
-                // attach 只挂触摸探针、不排自动暗幕定时器：自动暗幕/常亮由会话驱动
-                // （ScreenDimmer.setSessionActive），否则未连接时也会 45s 后变黑
-                // ——用户实测「会话断了还会启动暗幕」即此（2026-10-19）。
-                ScreenDimmer
-                    .attach(this)
-            }
-        }
+        if (ScreenDimmer.enabled && android.provider.Settings.canDrawOverlays(this)) ScreenDimmer.attach(this)
 
         CarInputClient.logSink = { line -> log(line) }
         MediaSessionsState.logSink = { line -> log(line) }
@@ -1533,10 +1549,9 @@ class MainActivity : AppCompatActivity() {
         } else {
             updateConnectedSubline()
         }
-        val vehicle = findViewById<android.widget.Button>(R.id.andplayVehicle)
-        val vehicleLabel = selected?.name?.let { getString(R.string.andplay_vehicle, it) } ?: getString(R.string.andplay_no_vehicle)
-        if (vehicle.text != vehicleLabel) vehicle.text = vehicleLabel
-        vehicle.isEnabled = s == HeroState.IDLE
+        updateVehicleButton()
+        findViewById<View>(R.id.andplayConnectionHelp).visibility =
+            if (s == HeroState.IDLE && diagnosis?.status == "failed") View.VISIBLE else View.GONE
         if (s == HeroState.IDLE) {
             ctaLabel.setText(
                 if (selected == null && ScreenVideoBench.mode(this) == null) R.string.andplay_select_vehicle else R.string.andplay_connect,
@@ -1545,7 +1560,6 @@ class MainActivity : AppCompatActivity() {
         updateAudioTag()
         updateClusterStatus(s)
         updateReadyRow()
-        updateShizukuChip()
         updateCarLifeSelfTestRow()
         updateExternalHuRow()
         val binding = ReceiverDetectionRuntime.binding(selected?.address)
@@ -1676,20 +1690,6 @@ class MainActivity : AppCompatActivity() {
                     )
                 "$stage · ${snapshot.detail}"
             }
-    }
-
-    /**
-     * 英雄卡统计行（仅连接时显示）：运行时分辨率 + 实际/目标帧率。
-     * 实际帧率 = 1s 轮询对已发帧计数取差值；新会话计数归零时先对齐基线。
-     */
-    private fun updateHeroStats() {
-        if (heroState != HeroState.CONNECTED) return
-        val sent = SessionController.videoSender?.framesSentTotal ?: 0
-        if (sent < lastSentFrames) lastSentFrames = sent
-        val fps = sent - lastSentFrames
-        lastSentFrames = sent
-        heroStats.text =
-            getString(R.string.ma_hero_stats, SessionController.activeScalePercent, fps.toInt(), SessionController.activeTargetFps)
     }
 
     private fun applyHeroState(s: HeroState) {
@@ -1871,7 +1871,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupPages() {
+    private fun updateVehicleButton() {
+        val vehicle = findViewById<android.widget.Button>(R.id.andplayVehicle)
+        val target = TargetDevicePrefs.get(this)
+        val label = target?.name?.let { getString(R.string.andplay_vehicle, it) } ?: getString(R.string.andplay_no_vehicle)
+        if (vehicle.text != label) vehicle.text = label
+        vehicle.visibility = if (target == null) View.GONE else View.VISIBLE
+        vehicle.isEnabled = heroState == HeroState.IDLE
+    }
+
+    private fun setupPages(initialPage: Int) {
         val home = findViewById<LinearLayout>(R.id.contentRow)
         val settings = findViewById<LinearLayout>(R.id.settingsColumn)
         val diagnostics = findViewById<LinearLayout>(R.id.diagnosticsColumn)
@@ -1884,14 +1893,25 @@ class MainActivity : AppCompatActivity() {
             to.addView(view)
         }
 
+        fun configureRow(view: View) {
+            val density = resources.displayMetrics.density
+            val inset = (16 * density).toInt()
+            view.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (8 * density).toInt() }
+            view.minimumHeight = (48 * density).toInt()
+            view.setPaddingRelative(inset, view.paddingTop, inset, view.paddingBottom)
+            view.setBackgroundResource(R.drawable.bg_andplay_row)
+        }
+
         fun row(
             text: Int,
-            action: () -> Unit,
+            action: (android.widget.Button) -> Unit,
         ) = androidx.appcompat.widget.AppCompatButton(this).apply {
+            configureRow(this)
             isAllCaps = false
-            minimumHeight = (48 * resources.displayMetrics.density).toInt()
+            gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+            setTextColor(getColor(R.color.ui_text))
             setText(text)
-            setOnClickListener { action() }
+            setOnClickListener { action(this) }
         }
 
         fun toggle(
@@ -1901,7 +1921,8 @@ class MainActivity : AppCompatActivity() {
         ) {
             settings.addView(
                 androidx.appcompat.widget.SwitchCompat(this).apply {
-                    minimumHeight = (48 * resources.displayMetrics.density).toInt()
+                    configureRow(this)
+                    setTextColor(getColor(R.color.ui_text))
                     setText(text)
                     isChecked = checked
                     setOnCheckedChangeListener { _, value -> change(value) }
@@ -1911,8 +1932,13 @@ class MainActivity : AppCompatActivity() {
         val originalSettings = List(settings.childCount) { settings.getChildAt(it) }
         val autoplayRow = findViewById<View>(R.id.switchAutoPlayMusic).parent as View
         val networkRow = findViewById<View>(R.id.switchCarNetwork).parent as View
+        findViewById<View>(R.id.switchCarNetwork).contentDescription = getString(R.string.main_internet_network_title)
+        findViewById<View>(R.id.switchAutoPlayMusic).contentDescription = getString(R.string.main_auto_play_title)
         listOf(R.id.btnCarSettings, R.id.btnLanguage, R.id.btnBridgeSetup).forEach { id -> move(findViewById(id), diagnostics) }
         move(findViewById(R.id.detailColumn), diagnostics)
+        move(findViewById(R.id.connectionStepper), diagnostics)
+        move(findViewById(R.id.connectionSteps), diagnostics)
+        diagnostics.addView(row(R.string.export_diagnostics) { logExporter.export() }, 0)
         originalSettings.forEach { it.visibility = View.GONE }
         toggle(R.string.andplay_native_audio, ConnectionMediaPrefs.nativeAudio(this)) {
             ConnectionMediaPrefs.setNativeAudio(this, it)
@@ -1922,21 +1948,31 @@ class MainActivity : AppCompatActivity() {
         }
         settings.addView(row(R.string.andplay_authorize) { showEmbeddedHelper() })
         move(networkRow, settings)
-        settings.addView(row(R.string.andplay_scale) { showDisplayChoice(scale = true) })
-        settings.addView(row(R.string.andplay_fps) { showDisplayChoice(scale = false) })
+        configureRow(networkRow)
+        val scaleRow = row(R.string.andplay_scale) { showDisplayChoice(it, scale = true) }
+        val fpsRow = row(R.string.andplay_fps) { showDisplayChoice(it, scale = false) }
+        scaleRow.text = displaySettingLabel(scale = true)
+        fpsRow.text = displaySettingLabel(scale = false)
+        settings.addView(scaleRow)
+        settings.addView(fpsRow)
         move(autoplayRow, settings)
+        configureRow(autoplayRow)
         settings.addView(row(R.string.andplay_help) { setTab(2) })
         settings.addView(row(R.string.andplay_about) { showAboutAndplay() })
         if (!BuildConfig.DEBUG) {
             listOf(R.id.btnBtSnoop, R.id.logCard, R.id.advCard).forEach { id -> findViewById<View>(id).visibility = View.GONE }
         }
-        findViewById<View>(R.id.shizukuChip).visibility = View.GONE
-        findViewById<View>(R.id.deviceSubtitle).visibility = View.GONE
-        findViewById<View>(R.id.heroStats).visibility = View.GONE
         findViewById<View>(R.id.connectionStepper).visibility = View.GONE
         val vehicle = row(R.string.andplay_no_vehicle) { ensureBluetoothReady { targetPickerController.show() } }
+        vehicle.visibility = View.GONE
         vehicle.id = R.id.andplayVehicle
         home.addView(vehicle, 0)
+        val help =
+            row(R.string.andplay_help) { setTab(2) }.apply {
+                id = R.id.andplayConnectionHelp
+                visibility = View.GONE
+            }
+        home.addView(help, 1)
         val cluster =
             TextView(this).apply {
                 id = R.id.andplayClusterStatus
@@ -1951,14 +1987,28 @@ class MainActivity : AppCompatActivity() {
                 override fun handleOnBackPressed() = navigatePage()
             }.also { pageBack = it },
         )
-        setTab(0)
+        setTab(initialPage)
     }
 
     private lateinit var pageBack: androidx.activity.OnBackPressedCallback
 
     private fun navigatePage() = setTab(if (currentTab == 1) 0 else 1)
 
-    private fun showDisplayChoice(scale: Boolean) {
+    private fun displaySettingLabel(scale: Boolean): String {
+        val label = getString(if (scale) R.string.andplay_scale else R.string.andplay_fps)
+        val value =
+            if (scale) {
+                getString(R.string.andplay_percent, DisplayPrefs.scalePercent(this))
+            } else {
+                getString(R.string.andplay_fps_value, DisplayPrefs.fps(this))
+            }
+        return "$label · $value"
+    }
+
+    private fun showDisplayChoice(
+        button: android.widget.Button,
+        scale: Boolean,
+    ) {
         val choices = if (scale) (DisplayPrefs.SCALE_MIN..DisplayPrefs.SCALE_MAX step DisplayPrefs.SCALE_STEP).toList() else listOf(30, 60)
         val selected = if (scale) DisplayPrefs.scalePercent(this) else DisplayPrefs.fps(this)
         val labels = choices.map { getString(if (scale) R.string.andplay_percent else R.string.andplay_fps_value, it) }
@@ -1974,6 +2024,7 @@ class MainActivity : AppCompatActivity() {
                     DisplayPrefs.setFps(this, value)
                     if (SessionController.videoSender?.isRunning == true) SessionController.activeTargetFps = value
                 }
+                button.text = displaySettingLabel(scale)
                 dialog.dismiss()
             }.show()
     }
@@ -2003,6 +2054,7 @@ class MainActivity : AppCompatActivity() {
                 client?.clusterDisplay == null -> R.string.andplay_cluster_unsupported
                 client.clusterHasSentVideo() -> R.string.andplay_cluster_active
                 ShizukuGate.state(this) != ShizukuGate.State.READY -> R.string.andplay_cluster_pending
+                !client.clusterVideoRunning() -> R.string.andplay_cluster_unavailable
                 else -> R.string.andplay_cluster_waiting
             }
         val status = findViewById<TextView>(R.id.andplayClusterStatus)
@@ -2085,39 +2137,6 @@ class MainActivity : AppCompatActivity() {
                     ShizukuGate.State.NOT_INSTALLED -> R.string.ma_shizuku_not_installed
                 },
             )
-    }
-
-    /** 设备营销名（ro.product.marketname），取不到时退回 Build.MODEL。 */
-    private fun deviceName(): String =
-        try {
-            val sp = Class.forName("android.os.SystemProperties")
-            val get = sp.getMethod("get", String::class.java)
-            (get.invoke(null, "ro.product.marketname") as? String)
-                ?.takeIf { it.isNotBlank() } ?: Build.MODEL
-        } catch (_: Exception) {
-            Build.MODEL
-        }
-
-    private fun updateShizukuChip() {
-        val ready =
-            ShizukuGate
-                .state(this) ==
-                ShizukuGate.State.READY
-        shizukuChip.text = getString(if (ready) R.string.main_shizuku_chip_online else R.string.ma_shizuku_chip_off)
-        shizukuChip.compoundDrawables.getOrNull(0)?.let {
-            DrawableCompat.setTint(
-                it.mutate(),
-                getColor(if (ready) R.color.m3_ok_dot else R.color.m3_amber),
-            )
-        }
-        // 副标题与原型一致：设备名 · Shizuku 状态（点色随状态）
-        deviceSubtitle.text = getString(if (ready) R.string.ma_subtitle_shizuku_ready else R.string.ma_subtitle_shizuku_off, deviceName())
-        deviceSubtitle.compoundDrawables.getOrNull(0)?.let {
-            DrawableCompat.setTint(
-                it.mutate(),
-                getColor(if (ready) R.color.m3_ok_dot else R.color.m3_amber),
-            )
-        }
     }
 
     // ==================== 通用 UI 工具 ====================
@@ -2439,6 +2458,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putLong(KEY_DISCLAIMER_DEADLINE, disclaimerDeadlineAt)
+        outState.putInt(KEY_PAGE, currentTab)
     }
 
     /**

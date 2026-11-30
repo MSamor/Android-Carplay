@@ -27,7 +27,7 @@ Experimental. Source-side CarWith streaming has been tested across HyperOS OS1-O
 ARM64 AVDs as of November 4, 2026. Xiaomi-to-DiPlay and Xiaomi-to-WinPlay 1.2.5 test
 setups and one validated manual Xiaomi-to-Chery wireless path also have device or bench
 evidence as of October 31, 2026.
-The current formal release is `v0.1.6`. The test preview `v0.1.7-test.3` is a targeted
+Before the andplay package migration, `v0.1.6` was a stable release. The test preview `v0.1.7-test.3` was a targeted
 issue #62 trial on top of `v0.1.7-test.2`: WinPlay and the **experimental, unverified
 Mercedes MB_E-P / GLC preset** ask CarWith to encode at the vehicle display size with
 `DISABLE_RESOLUTION_OPTION=1`, and that preset keeps `displays[0]` (1624 x 1278) instead
@@ -149,25 +149,24 @@ If pairing stalls after reinstalling, restart the test receiver to clear its pre
 
 ## Interface
 
-The phone UI has three tabs: **Connect** (status, the start button and a readiness checklist), **Settings** (screen
-behavior, car settings, language, updates, disclaimer) and **Diagnostics** (self-test, Bluetooth capture analysis, logs).
-It follows the system light/dark theme. Screenshots come from an Android emulator, not a vehicle, and say nothing about
-vehicle compatibility.
+The home screen shows the selected receiver, connection progress, native sound and instrument navigation status.
+Open **Settings** for six controls: CarWith native sound, instrument navigation, internet network preference,
+center display scale, center display frame rate and autoplay. **Help and troubleshooting** contains the diagnostic report,
+compatibility settings and the optional screen-capture audio path. Native CarWith sound is on by default. If native audio is
+unavailable, video can continue without it.
 
-<table>
-<tr>
-<td><img src="docs/screenshots/ui-connect-light.png" width="240" alt="Connect tab"></td>
-<td><img src="docs/screenshots/ui-settings-light.png" width="240" alt="Settings tab"></td>
-<td><img src="docs/screenshots/ui-diagnostics-light.png" width="240" alt="Diagnostics tab"></td>
-</tr>
-</table>
+For instrument navigation, open **Settings → Set up instrument navigation**, enable Android Wireless debugging,
+and open **Pair device with pairing code**. Keep the Android pairing dialog open, pull down the notification shade,
+and enter the port and six-digit code in the andplay notification, separated by a space. You can also enter them in
+andplay using split-screen. andplay includes its own Shizuku-derived helper, so the separate
+Shizuku app is optional. Once paired, andplay attempts to start the helper when connecting with instrument navigation enabled.
 
-Dark theme: [Connect](docs/screenshots/ui-connect-dark.png), [Settings](docs/screenshots/ui-settings-dark.png),
-[Diagnostics](docs/screenshots/ui-diagnostics-dark.png), [Car display settings](docs/screenshots/ui-display-dark.png).
+The new package is `com.andplay.app`. Android installs it alongside the former `com.mcarplay.app` package.
+Receiver settings, app permissions and Wireless debugging pairing need to be set up in andplay.
 
 ## Check for updates
 
-Open **检查更新** in the Settings tab while parked and disconnected. The app checks
+Open **Settings → About andplay → Check for updates** while parked and disconnected. The app checks
 [GitHub Releases](https://github.com/MSamor/Android-Carplay/releases), shows release notes,
 and lets you download an APK and open the Android installer. **Include previews**
 is enabled by default for this experimental project; disable it for stable releases only.
@@ -185,7 +184,7 @@ See [update behavior, limitations and acceptance checks](docs/UPDATES.md).
 ## Language and release notes
 
 The interface is available in Simplified Chinese (default) and English. Change it under
-**界面语言 / Language** in the **Settings** tab; on Android 13 and later it also appears in the
+**Help and troubleshooting → Language**; on Android 13 and later it also appears in the
 system per-app language settings. Logs and diagnostic reports stay in Chinese so they can
 be compared with existing evidence.
 
@@ -196,7 +195,7 @@ notes in the chosen language as well.
 
 ## Connection troubleshooting
 
-Tap **导出脱敏诊断报告** on the main connection card, review it, then share the file
+Tap **Export redacted diagnostic report** in **Settings → Help and troubleshooting**, review it, then share the file
 with reproduction steps, failure time and receiver model/firmware. Recent previous
 processes are included automatically; reopen and export after an unexpected exit,
 before reinstalling or clearing app data. No computer or Shizuku is needed, and
@@ -246,7 +245,7 @@ included in the source distribution.
 
 ## Build locally
 
-Use JDK 21, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME`,
+Use JDK 21, Android SDK Platform 35, Build Tools 35.0.0, NDK 27.0.12077973 and CMake 3.22.1. Set `ANDROID_HOME`,
 or set `sdk.dir=/path/to/Android/sdk` in an untracked `local.properties` file.
 
 ```bash

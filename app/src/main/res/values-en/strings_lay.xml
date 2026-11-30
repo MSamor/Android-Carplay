@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lay_display">Display</string>
-    <string name="lay_disclaimer_intro">Please read this in full before first use. After accepting, you can reread it at the bottom of the main screen.</string>
+    <string name="lay_disclaimer_intro">Please read this in full before first use. After accepting, you can reread it under Settings → About andplay → Usage notice.</string>
     <string name="lay_decline">Don\'t use</string>
     <string name="cd_back">Back</string>
     <string name="cd_bt_device">Bluetooth device</string>

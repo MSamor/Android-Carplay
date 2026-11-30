@@ -157,6 +157,10 @@
             </intent-filter>
         </service>
 
+        <receiver
+            android:name=".shizuku.HelperPairingReceiver"
+            android:exported="false" />
+
         <provider
             android:name=".shizuku.EmbeddedHelperProvider"
             android:authorities="${applicationId}.andplay-helper"

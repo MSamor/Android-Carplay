@@ -149,7 +149,7 @@
 
 ## 2026-11-14 issue #62：奔驰 MB_E-P-4「链路全通、视频 109 秒、车机无画面」（车主报告，未实车复测）
 
-- **来源：** `wangxso/andplay#62`，andplay `0.1.7` standard/release 的脱敏报告
+- **来源：** `wangxso/mcarplay#62`，andplay `0.1.7` standard/release 的脱敏报告
   `fa892f38-be89-4f33-82ee-1c7e8d2bdcae`（2026-11-14 09:58:39 UTC+8 导出）。手机 Xiaomi 24031PN0DC /
   Android 17 / SDK 37；CarWith 4.0.20-20260923、CarLife 8.8.5 (274)；接收端 `/info` 为
   `Mercedes-Benz / MB_E-P-4`、`firmwareRevision=E354.2_4221`、AirPlay `srcvers=480.7.4`、`features=0x6104040280`。
@@ -475,7 +475,7 @@
 
 ## 2026-11-13 issue #55：奔驰 MB_D-PP-4「开声音后 16–559 ms 拆链」（车主报告，未实车复测）
 
-- **来源：** `wangxso/andplay#55`，andplay `0.1.6` standard/release 的脱敏报告
+- **来源：** `wangxso/mcarplay#55`，andplay `0.1.6` standard/release 的脱敏报告
   `67c2d640-aa16-4a9b-8b2d-7936eb224f89`（2026-11-13 08:26:04 UTC+8 导出）。手机 Xiaomi 25102RKBEC /
   Android 17；接收端 iAP2 自报 `Mercedes-Benz / MB_D-PP-3`，`/info` 为 `MB_D-PP-4`、`firmwareRevision=4.0.0`、
   AirPlay `srcvers=320.17.7`。车主描述为 2023 年 S 级。
@@ -856,7 +856,7 @@ Pad 已成功覆盖安装最新版。首次测试复现“只补授 Wi-Fi 权限
 3. 20:00:29 与 20:01:49 两次以 SU7 为目标的 CarPlay 连接：ACL 多次连上/断开，连接前 HFP/A2DP 为「未连接」；出站 iAP2 RFCOMM（`…caff`）13 次失败（「车机未就绪或不在无线配对窗口」），车机也未回连，没有 iAP2 `0x1d01`、mDNS `_airplay`、`/info` 或 `COMPAT:` 记录。用户约 77 秒与 2 分钟后取消。
 4. 同时存在两个与本次失败无关但会影响后续的条件：Shizuku 未安装，ctrl 广播使用占位蓝牙地址；「后台弹出界面」未允许。
 
-结论：本轮不能判定 SU7 是否提供无线 CarPlay 接收端——指定目标时连接跳过 SDP 闸门，日志没有记录车机声明的服务。已在 wangxso/andplay#12 为指定目标增加一次 SDP 服务记录；下次实测应同时尝试在车机上进入 CarPlay/手机互联的添加设备界面，并填写本机真实蓝牙地址（`v0.1.3-test.3`）。不据此声明 SU7 不兼容。
+结论：本轮不能判定 SU7 是否提供无线 CarPlay 接收端——指定目标时连接跳过 SDP 闸门，日志没有记录车机声明的服务。已在 wangxso/mcarplay#12 为指定目标增加一次 SDP 服务记录；下次实测应同时尝试在车机上进入 CarPlay/手机互联的添加设备界面，并填写本机真实蓝牙地址（`v0.1.3-test.3`）。不据此声明 SU7 不兼容。
 
 ## 「TTS/VOICE 提示优先」的修正（2026-10-30，代码核对，无新设备证据）
 

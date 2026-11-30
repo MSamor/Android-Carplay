@@ -3,8 +3,10 @@ package com.andplay.app.shizuku
 import android.annotation.SuppressLint
 import android.content.Context
 import android.hardware.input.InputManager
+import android.os.Binder
 import android.os.Build
 import android.os.IBinder
+import android.os.Parcel
 import android.os.SharedMemory
 import android.os.SystemClock
 import android.util.Log
@@ -31,7 +33,20 @@ import java.lang.reflect.Method
  */
 class CarInputServiceImpl(
     private val context: Context,
+    private val ownerUid: Int?,
 ) : ICarInput.Stub() {
+    constructor(context: Context) : this(context, null)
+
+    override fun onTransact(
+        code: Int,
+        data: Parcel,
+        reply: Parcel?,
+        flags: Int,
+    ): Boolean {
+        if (ownerUid != null && Binder.getCallingUid() != ownerUid) throw SecurityException("Wrong caller")
+        return super.onTransact(code, data, reply, flags)
+    }
+
     /**
      * 物理屏是否被我们置为 OFF。服务自尽（APK 升级导致的过期自清）前必须恢复，
      * 否则手机会停在一块「逻辑醒着、物理黑着」的屏上（按电源键两次可恢复）。

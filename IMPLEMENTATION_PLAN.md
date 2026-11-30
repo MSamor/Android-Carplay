@@ -28,6 +28,12 @@ python3 tools/diplay_usb_relay.py emulator-5684 --phone 51ab555f
 仪表编码时等比适配以保留路线和预计到达信息。CarWith 首页也使用同一个小地图输出，因此中继保留该输出的原始尺寸，避免首页地图卡片出现黑边。
 实测结果见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 
+## andplay 应用改版
+
+标准版包名迁移到 `com.andplay.app`，远程调试版为 `com.andplay.app.rd`。首页聚焦车辆选择、连接状态、原生声音和仪表导航，
+六项常用偏好放在设置中，其余诊断和兼容工具从「帮助与排查」进入。CarWith 原生声音默认开启，录屏音频需要单独授权。
+仪表辅助进程使用 Android 无线调试配对，在获授权后由应用启动。稳定版和测试版都从 `MSamor/Android-Carplay` 检查更新。
+
 ## 当前基线与结论
 
 - **11 月 28 日奔驰 MB_E（#117，待实车复测）：** 恢复手动预设的 H.264 专用协商、回原车主页后重建主屏和返回键映射，
