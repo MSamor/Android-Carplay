@@ -85,7 +85,7 @@ class UiTokenContrastTest {
                 "accent_text/card" to contrast(color("ui_accent_text"), card),
                 "ok_text/card" to contrast(color("ui_ok_text"), card),
                 "error_text/card" to contrast(color("ui_error_text"), card),
-                // 主按钮：白字压在蓝底上
+                // 主按钮：文字颜色与实色按钮底
                 "on_accent/accent_fill" to contrast(color("ui_on_accent"), color("ui_accent_fill")),
                 // 次按钮 / 危险按钮：字压在半透明底与页面底混合后的颜色上
                 "accent_text/accent_tint" to contrast(color("ui_accent_text"), color("ui_accent_tint", bg)),

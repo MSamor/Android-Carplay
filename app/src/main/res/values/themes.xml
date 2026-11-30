@@ -11,6 +11,8 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:colorBackground">@color/ui_bg</item>
+        <item name="android:colorAccent">@color/ui_accent_text</item>
+        <item name="colorAccent">@color/ui_accent_text</item>
     </style>
 
     <!-- 静默投屏跳板（audio/SilentProjectionActivity）：全透明、无动画、不抢焦点。
