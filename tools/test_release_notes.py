@@ -18,7 +18,7 @@ class ReleaseNotesTest(unittest.TestCase):
         self.assertIn("### English\n- Added badges.", notes)
         self.assertIn("### 中文\n- 新增徽章。", notes)
         self.assertNotIn("Older notes", notes)
-        self.assertTrue(notes.startswith("# mcarplay v0.1.0-test.4\n"))
+        self.assertTrue(notes.startswith("# andplay v0.1.0-test.4\n"))
 
     def test_extracts_final_entry_without_trailing_newline(self):
         notes = extract_release_notes("## [v0.1.0]\n\nStable notes.", "v0.1.0")

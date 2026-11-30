@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Reproduce while parked, then tap **导出脱敏诊断报告** on mcarplay's main screen.
+        Reproduce while parked, then tap **导出脱敏诊断报告** on andplay's main screen.
         If the app exited, reopen and export before reinstalling or clearing data.
         请先复现，再导出报告；不要上传原始抓包、密码、配对密钥或精确位置截图。
   - type: checkboxes

@@ -18,7 +18,7 @@ def extract_release_notes(changelog: str, tag: str) -> str:
     body = entries[0].strip()
     if not body:
         raise ValueError(f"Empty changelog entry for {tag}")
-    return f"# mcarplay {tag}\n\n{body}\n"
+    return f"# andplay {tag}\n\n{body}\n"
 
 
 def main() -> None:

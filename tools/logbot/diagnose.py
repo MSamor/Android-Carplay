@@ -1,4 +1,4 @@
-"""Rule-based diagnosis of an mcarplay support report or raw runtime log."""
+"""Rule-based diagnosis of an andplay support report or raw runtime log."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from logbot.rules import (
 SEVERITY_ORDER = {"error": 0, "warn": 1, "info": 2}
 SEVERITY_MARK = {"error": "❌", "warn": "⚠️", "info": "ℹ️"}
 BENIGN_CODES = {"NONE", "USER_STOP", "SUPERSEDED", "ENDPOINT_PENDING"}
-MCARPLAY_MARKERS = re.compile(r"mcarplay|CARLIFE:|CarWith|AirPlay|iAP2|VIDEO:|SESSION:|COMPAT:")
+ANDPLAY_MARKERS = re.compile(r"andplay|CARLIFE:|CarWith|AirPlay|iAP2|VIDEO:|SESSION:|COMPAT:")
 INTERESTING_LINE = re.compile(
     r"(?i)exception|error|fail|refused|reset|timeout|timed out|失败|错误|异常|超时|断开|关闭"
     r"|COMPAT:|SESSION:|EVENT:|VIDEO:|TIMING:|STREAM_END|POWER|CARLIFE: 入流门控"
@@ -74,23 +74,23 @@ def parse_environment(section: str) -> dict[str, str]:
 
 def diagnose(text: str) -> Diagnosis:
     text = text.replace("\r\n", "\n")
-    if text.startswith("mcarplay support report"):
+    if text.startswith("andplay support report"):
         return _diagnose_report(text)
-    if MCARPLAY_MARKERS.search(text[:200_000]):
+    if ANDPLAY_MARKERS.search(text[:200_000]):
         diagnosis = Diagnosis(kind="runtime_log")
         _scan_runtime_log(text, diagnosis)
         diagnosis.findings.append(
             Finding(
                 "info",
                 "这是原始运行日志，不含连接时间线和环境信息。",
-                "在 mcarplay 首页点「导出脱敏诊断报告」再发送，能得到更准确的结论。",
+                "在 andplay 首页点「导出脱敏诊断报告」再发送，能得到更准确的结论。",
             )
         )
         diagnosis.excerpt = _excerpt(diagnosis, text)
         return diagnosis
     return Diagnosis(
         kind="unknown",
-        findings=[Finding("info", "没有识别出 mcarplay 日志。", "请发送 mcarplay 导出的 mcarplay-log-…-diagnostics.txt 文件。")],
+        findings=[Finding("info", "没有识别出 andplay 日志。", "请发送 andplay 导出的 andplay-log-…-diagnostics.txt 文件。")],
     )
 
 
@@ -180,7 +180,7 @@ def _check_environment(env: dict[str, str], diagnosis: Diagnosis) -> None:
     ]
     if denied:
         diagnosis.findings.append(
-            Finding("warn", "导出时以下权限未授予：" + "、".join(denied) + "。", "在系统设置 → 应用 → mcarplay → 权限中允许后重试。")
+            Finding("warn", "导出时以下权限未授予：" + "、".join(denied) + "。", "在系统设置 → 应用 → andplay → 权限中允许后重试。")
         )
     if env.get("bluetooth.enabled") == "false":
         diagnosis.findings.append(Finding("warn", "导出时蓝牙是关闭的。", "无线 CarPlay 先走蓝牙，需开启蓝牙。"))
@@ -293,7 +293,7 @@ def _fit(lines: list[str], budget: int) -> list[str]:
 
 
 def format_reply(diagnosis: Diagnosis, ai_text: str = "") -> str:
-    out = ["mcarplay 日志诊断"]
+    out = ["andplay 日志诊断"]
     if diagnosis.facts:
         out.append(" · ".join(f"{k} {v}" for k, v in diagnosis.facts.items()))
     attempt = primary_attempt(diagnosis.attempts)

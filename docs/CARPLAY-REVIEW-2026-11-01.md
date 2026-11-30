@@ -1,4 +1,4 @@
-# CarPlay 资料更新与 mcarplay 优化建议
+# CarPlay 资料更新与 andplay 优化建议
 
 审查日期：2026-11-01（Asia/Shanghai）。代码基线：`aeccca7` 加当前工作区未提交修改；包含正在开发的邀请时效、requestUI 和视频转码候选。本文是资料核对与代码审查，不是认证结论，也不代表候选已通过实车验证。
 
@@ -19,7 +19,7 @@
 | [Meet the next generation of CarPlay architecture，WWDC24](https://developer.apple.com/videos/play/wwdc2024/10111/) | 多显示屏、本地和远端合成、逐帧同步、车辆状态协议 | 属于后续研究方向，不是此次帕萨特失败必须补齐的功能集 |
 | [Rev up your CarPlay app，WWDC26](https://developer.apple.com/videos/play/wwdc2026/212/) | 更新的 iOS CarPlay 应用类别和框架能力 | 不是 Android 发送端的蓝牙、RTSP、视频线协议指南 |
 
-mcarplay 扮演手机侧 controller；Apple 的很多公开系统资料站在车机 accessory 侧讲解。应映射双方职责，不应把车机 AP、接收解码器或 iOS 应用 entitlement 的要求直接搬到本项目。
+andplay 扮演手机侧 controller；Apple 的很多公开系统资料站在车机 accessory 侧讲解。应映射双方职责，不应把车机 AP、接收解码器或 iOS 应用 entitlement 的要求直接搬到本项目。
 
 **当前代码已有的改进**
 
@@ -33,7 +33,7 @@ mcarplay 扮演手机侧 controller；Apple 的很多公开系统资料站在车
 
 **1. P0：建立真正的资源仲裁，统一处理 requestUI 和 changeModes**
 
-代码位置：[`AirPlayClient.assertModes`](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt)、[`SessionController` 的事件命令分发](../app/src/main/java/com/mcarplay/app/SessionController.kt)。
+代码位置：[`AirPlayClient.assertModes`](../app/src/main/java/com/andplay/app/airplay/AirPlayClient.kt)、[`SessionController` 的事件命令分发](../app/src/main/java/com/andplay/app/SessionController.kt)。
 
 当前 `assertModes()` 将主屏和主音频都固定归给手机，并将通话、导航和语音 appStates 写成固定值；`changeModes` 和候选 `requestUI` 都直接调用它。这无法正确表达车机正在取回屏幕、借用音频或返还资源。Apple 公开说明：资源管理器位于手机控制端，`changeModes` 表达请求，`modesChanged` 描述仲裁后的状态；两种资源需要分别管理。[官方资源管理说明](https://developer.apple.com/videos/play/wwdc2016/723/)
 

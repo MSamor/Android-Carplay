@@ -1,11 +1,11 @@
 # App Icon
 
-The mcarplay mark combines a green gradient, a white C-shaped connection ring,
+The andplay mark combines a green gradient, a white C-shaped connection ring,
 and a geometric Mi symbol. It is drawn as vector paths, with no downloaded
 Apple or Xiaomi image file embedded in the application.
 
-- `mcarplay-icon.svg`: editable presentation version of the icon.
-- `mcarplay-icon.png`: 512 x 512 preview for the READMEs and repository page.
+- `andplay-icon.svg`: editable presentation version of the icon.
+- `andplay-icon.png`: 512 x 512 preview for the READMEs and repository page.
 - `app/src/main/res/drawable/ic_launcher_background.xml`: Android gradient layer.
 - `app/src/main/res/drawable/ic_launcher_foreground.xml`: Android foreground mark.
 

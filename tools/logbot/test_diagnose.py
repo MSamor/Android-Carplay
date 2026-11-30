@@ -7,13 +7,13 @@ from logbot.diagnose import diagnose, format_reply, primary_attempt
 from logbot.redact import redact
 from logbot.rules import CODE_ADVICE, STAGE_LABELS
 
-TIMELINE_KT = Path(__file__).resolve().parents[2] / "app/src/main/java/com/mcarplay/app/diagnostics/ConnectionTimeline.kt"
+TIMELINE_KT = Path(__file__).resolve().parents[2] / "app/src/main/java/com/andplay/app/diagnostics/ConnectionTimeline.kt"
 
 
 def report(events=(), env=None, log="", exits="[no exit records available; not proof of no previous termination]"):
     env = env or {"app.version": "0.1.0 (100)", "device": "Xiaomi 23127PN0CC", "carwith.version": "2.0 (200)"}
     return (
-        "mcarplay support report / 诊断报告 schema=1\nreportId=abcdef1234567890\n"
+        "andplay support report / 诊断报告 schema=1\nreportId=abcdef1234567890\n"
         "=== ENVIRONMENT / 导出时环境（不等于故障发生时状态） ===\n"
         + "\n".join(f"{k}={v}" for k, v in env.items())
         + "\n=== CONNECTION SUMMARY / 连接摘要 ===\nsummary\n"

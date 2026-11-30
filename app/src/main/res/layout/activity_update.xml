@@ -104,31 +104,31 @@
 
             <Button
                 android:id="@+id/updateCheck"
-                style="@style/Widget.Mcarplay.UpdateButton"
+                style="@style/Widget.andplay.UpdateButton"
                 android:layout_marginTop="14dp"
                 android:text="@string/update_check" />
 
             <Button
                 android:id="@+id/updateDownload"
-                style="@style/Widget.Mcarplay.UpdateButton.Primary"
+                style="@style/Widget.andplay.UpdateButton.Primary"
                 android:enabled="false"
                 android:text="@string/update_download" />
 
             <Button
                 android:id="@+id/updateInstall"
-                style="@style/Widget.Mcarplay.UpdateButton.Primary"
+                style="@style/Widget.andplay.UpdateButton.Primary"
                 android:enabled="false"
                 android:text="@string/update_install" />
 
             <Button
                 android:id="@+id/updateCancel"
-                style="@style/Widget.Mcarplay.UpdateButton"
+                style="@style/Widget.andplay.UpdateButton"
                 android:text="@string/update_cancel"
                 android:visibility="gone" />
 
             <Button
                 android:id="@+id/updateBrowser"
-                style="@style/Widget.Mcarplay.UpdateButton"
+                style="@style/Widget.andplay.UpdateButton"
                 android:text="@string/update_releases" />
         </LinearLayout>
 

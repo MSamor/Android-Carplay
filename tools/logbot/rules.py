@@ -19,7 +19,7 @@ STAGE_LABELS = {
 
 # code -> (结论, 建议)。结论只说日志能证明的事。
 CODE_ADVICE: dict[str, tuple[str, str]] = {
-    "BT_PERMISSION": ("附近设备/蓝牙权限被拒绝。", "在系统设置里允许 mcarplay 的「附近设备」权限后重试。"),
+    "BT_PERMISSION": ("附近设备/蓝牙权限被拒绝。", "在系统设置里允许 andplay 的「附近设备」权限后重试。"),
     "BT_DISABLED": ("蓝牙处于关闭状态。", "开启蓝牙，确认手机已与接收端配对后重连。"),
     "BT_LINK_CLOSED": (
         "会话建立前蓝牙控制链路已结束。",
@@ -45,15 +45,15 @@ CODE_ADVICE: dict[str, tuple[str, str]] = {
     ),
     "CARWITH_ENTRY_BLOCKED": (
         "应用在后台时系统拦截了 CarWith 入口，CarWith 的监听端口一直没有出现。",
-        "小米手机请在应用权限里允许「后台弹出界面」，或连接时保持 mcarplay 在前台，然后重连。",
+        "小米手机请在应用权限里允许「后台弹出界面」，或连接时保持 andplay 在前台，然后重连。",
     ),
     "CARWITH_ENTRY_NOT_OBSERVED": (
         "通知监听可用，但等待七路连接期间没有观察到 CarWith 通知，端口也没有就绪。",
-        "这不能证明 CarWith 内部从未执行，但入口很可能没有完成初始化。保持 mcarplay 在前台，从 CarWith 设置手动选择百度 CarLife 无线连接后重试。",
+        "这不能证明 CarWith 内部从未执行，但入口很可能没有完成初始化。保持 andplay 在前台，从 CarWith 设置手动选择百度 CarLife 无线连接后重试。",
     ),
     "CARWITH_ENTRY_STATUS_UNKNOWN": (
         "七路端口未就绪，且本进程没有绑定通知监听器，无法判断 CarWith 入口是否执行。",
-        "从 CarWith 设置手动发起百度 CarLife 无线连接；如允许 mcarplay 的通知使用权，下一次报告可区分入口是否启动到通知阶段。",
+        "从 CarWith 设置手动发起百度 CarLife 无线连接；如允许 andplay 的通知使用权，下一次报告可区分入口是否启动到通知阶段。",
     ),
     "CARWITH_LISTENERS_PENDING": (
         "已经观察到 CarWith 通知，但七路 CarLife 监听端口仍未就绪。",
@@ -111,7 +111,7 @@ LOG_PATTERNS = [
         "warn",
         re.compile(r"ENONET|Machine is not on the network"),
         "多次出现 ENONET（套接字不在网络上）。",
-        "通常是进程的网络绑定已失效，而不是配对协议问题：断开重连车机热点，或重启 mcarplay 后重试。",
+        "通常是进程的网络绑定已失效，而不是配对协议问题：断开重连车机热点，或重启 andplay 后重试。",
         min_count=3,
     ),
     LogPattern(
@@ -126,7 +126,7 @@ LOG_PATTERNS = [
         "carlife_refused",
         "info",
         re.compile(r"CARLIFE:.*(?:ECONNREFUSED|Connection refused)"),
-        "CarWith 本地端口暂未就绪，mcarplay 在重试。",
+        "CarWith 本地端口暂未就绪，andplay 在重试。",
         "启动时短暂重试是正常的；最终结论以 CARWITH_* 错误码和通知探针字段为准。",
     ),
     LogPattern(
@@ -157,14 +157,14 @@ LOG_PATTERNS = [
         "warn",
         re.compile(r"STREAM_END_SCREEN_OFF"),
         "推流在手机熄屏期间结束。",
-        "在系统电池设置里把 mcarplay 设为「无限制」，并允许后台运行，再测试熄屏是否断开。",
+        "在系统电池设置里把 andplay 设为「无限制」，并允许后台运行，再测试熄屏是否断开。",
     ),
     LogPattern(
         "battery_opt",
         "warn",
         re.compile(r"POWER: 未豁免电池优化"),
-        "mcarplay 没有被豁免电池优化。",
-        "锁屏后系统可能冻结 mcarplay 并断网：在系统电池设置里把 mcarplay 设为「无限制」。",
+        "andplay 没有被豁免电池优化。",
+        "锁屏后系统可能冻结 andplay 并断网：在系统电池设置里把 andplay 设为「无限制」。",
     ),
     LogPattern(
         "transcode",

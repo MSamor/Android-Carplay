@@ -5,7 +5,7 @@ from analyze_diagnostics import analyze_report
 
 
 def report(*events):
-    return ("mcarplay support report / schema=1\n=== CONNECTION TIMELINE / events ===\n"
+    return ("andplay support report / schema=1\n=== CONNECTION TIMELINE / events ===\n"
             + "\n".join(json.dumps(event) for event in events)
             + "\n=== RUNTIME LOG / log ===\n")
 

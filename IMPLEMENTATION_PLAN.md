@@ -1,8 +1,32 @@
-# mcarplay：CarWith 转无线 CarPlay 实施计划
+# andplay：CarWith 转无线 CarPlay 实施计划
 
-更新：2026-11-27。目标是在小米手机上取得 CarWith 的真实画面、声音和触控，再由 mcarplay 充当 CarPlay 手机端，连接支持无线 CarPlay 的车机。
+更新：2026-11-27。目标是在小米手机上取得 CarWith 的真实画面、声音和触控，再由 andplay 充当 CarPlay 手机端，连接支持无线 CarPlay 的车机。
 
 首版完成范围为：手机内手动发起连接、CarWith 画面、车机扬声器声音、车机触控回传。自动重连、车机麦克风、通话和语音上行不作为首版承诺。未在真实车机验证前，不声明任何车型“已适配”。
+
+## DiPlay 无线双屏
+
+在手机端运行 Shizuku 并授权 andplay，再通过原有蓝牙和 Wi-Fi 流程连接 DiPlay。
+当接收端在 `/info` 声明 `111` 仪表地图显示项时，andplay 使用手机端 Shizuku 服务读取 CarWith 地图虚拟屏，单独编码导航，主画面和音频继续使用原有链路。
+普通无线会话不需要 Mac 中继。用无线调试启动 Shizuku 也不需要插线。若授权或地图源不可用，中控仍可使用原有链路。
+
+2026-11-30，Redmi K70 已通过局域网转发连接 Android 模拟器上的 DiPlay，实测两路视频和音乐音频。
+中控从高德切到 QQ 音乐后，仪表继续显示导航。台架通过手动指定 IP 发起连接，车机蓝牙发现和自动入网待实车验证。
+
+## DiPlay USB 台架的双路视频
+
+手机使用 `usb-minimap` 模式，DiPlay 使用 USB 调试包。连接两台测试设备后，在 Mac 上运行：
+
+```sh
+adb -s 51ab555f reverse tcp:18880 tcp:18880
+adb -s 51ab555f reverse tcp:18881 tcp:18881
+python3 tools/diplay_usb_relay.py emulator-5684 --phone 51ab555f
+```
+
+在手机调试包选择「启动连接 → 仅视频」。`110` 使用 CarWith 主视频，`111` 使用地图专用虚拟屏的原始画面。
+将手机调试包的台架模式改成 `usb-local-map` 可验证手机本地取图，这时只需要 `18880` 转发主连接。
+仪表编码时等比适配以保留路线和预计到达信息。CarWith 首页也使用同一个小地图输出，因此中继保留该输出的原始尺寸，避免首页地图卡片出现黑边。
+实测结果见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 
 ## 当前基线与结论
 
@@ -41,7 +65,7 @@
   `disconnect` 三路径恢复策略，私有锁串行化与日志文案逐字保持）；消除 3.1 节与 `ArchitectureRulesTest` 允许清单中的
   4 处引擎→上层反向依赖（`CarLifeDiagnostics` 改为注入 `CarLifeDiagnosticsHost`、`ExternalHuController` 改为注入 `log`、
   `BtSnoopActivity` 迁入 `ui/` 并同步 Manifest 与 `MainActivity` 入口），允许清单缩减至 3.1 节明确保留的唯一静态广播入口
-  `bt/CarBluetoothReceiver.kt -> com.mcarplay.app.service`。未提前做 Phase 1c 统一 `endAttempt` 或 Phase 3 `AttemptScope`，
+  `bt/CarBluetoothReceiver.kt -> com.andplay.app.service`。未提前做 Phase 1c 统一 `endAttempt` 或 Phase 3 `AttemptScope`，
   `SessionUiPort` 45/10/2/1/1 计数不变；新增 `SessionLogTest`、`ScreenPowerControllerTest`（含 B-13 与三路径恢复）及
   `Phase2hSourceContractTest`。完整门禁与测试计数见 PR，不以离线测试宣称任何车型兼容性。
 
@@ -157,7 +181,7 @@
 - **11 月 5 日手机端界面重构（`feat/ui-redesign`，仅界面与死代码清理，未做真车回归）：** 手机端改为「连接 / 设置 / 诊断」三标签，Apple 风格令牌并跟随系统浅/深色；首页英雄卡去掉大车图。移除了从 CarDeck 继承、现行 CarWith 路径无法到达的虚拟屏桌面（`launcher/`、Dock、Grid、壁纸等），保留「车机显示」设置面板；HID 方向键因此只记日志不再注入。截图来自 Android 模拟器（HyperOS_3 AVD），门禁通过；DiPlay、WinPlay、macplay、艾瑞泽 8 的回归尚未进行，合并前必须补做。详见 `docs/UI-REDESIGN.md`。
 
 - **11 月 5 日相关项目调研：** 对照 CarPToCarL `70db71e`、AuDiCar AMCar `ce35062`（均为 MIT）和 hypercar
-  `739c6b0`（GPL-3.0，只参考思路）。它们修过的 IDR 起流、晚到 `0x4301`、前台请求和音频 SETUP 字段，mcarplay 已覆盖。
+  `739c6b0`（GPL-3.0，只参考思路）。它们修过的 IDR 起流、晚到 `0x4301`、前台请求和音频 SETUP 字段，andplay 已覆盖。
   同日已实现两项，单元测试通过，未上车验证：
   - 有序断开时补发 `0xEA01` StopEASession（参数照抄 `0xEA00`，后台发送后等 200 ms 再关链路；`0xEA03` 日志记录参数形状）；
   - 网关兜底在所有默认路由中优先选 IPv4，剔除未指定地址。
@@ -202,27 +226,27 @@
   `VIDEO_INIT_DONE` 可成功，但编码器 0 帧）、OS1 上的 `3.8.2` CarWith Surface 空指针崩溃，以及
   `4.0.20-20261009` 的 OS3-only 门禁。OS4 / Android 17 按本轮要求不测全局最低版，只从系统初始 CarWith
   `4.0.16-20260907` 开始测该初始版及其后取得的 4 个构建：4 个持续出流，
-  `4.0.20-20261009` 因 APK 内固定 `SDK_INT == 36` 而只能用于 OS3。OS4 的有效结果是在接受 mcarplay 首次免责声明后重跑所得；
+  `4.0.20-20261009` 因 APK 内固定 `SDK_INT == 36` 而只能用于 OS3。OS4 的有效结果是在接受 andplay 首次免责声明后重跑所得；
   此前免责声明未处理时产生的 `listener_timeout` 不计兼容性。OS1–OS3 矩阵使用 SHA-256 `42a827a792ef843a92d9d10e7d58ae56b8b148a0c13750ae0dba8ce0d2908aba`
-  的 mcarplay 构建；OS4 又在当前完整构建 `dff6481f484e04ec6c9ba89c7209b91b7998fd0221f6a249cc89d148f2562b7c`
+  的 andplay 构建；OS4 又在当前完整构建 `dff6481f484e04ec6c9ba89c7209b91b7998fd0221f6a249cc89d148f2562b7c`
   上复测同一组 5 项，结论不变。CarLife 固定为 `8.6.8/260`。这些均为源端 AVD
   证据，不能证明接收端解码、声音、触控或实体 Qualcomm vendor/kernel 等价性。完整矩阵和逐项限制见
   `docs/CARWITH-ENTRY-FINDINGS.md`。
 
 - **11 月 3 日 CarWith 2.x / 3.x 矩阵（37 个构建，已完成）：** 在 OS1 混合 AVD 上逐版测得 18 个构建在当前日期下
-  由 mcarplay 公开入口完成七路、RSA/AES、手机渠道准入与 `VIDEO_INIT_DONE 1280x720@30`，访问单元持续增长 20–24 秒；
+  由 andplay 公开入口完成七路、RSA/AES、手机渠道准入与 `VIDEO_INIT_DONE 1280x720@30`，访问单元持续增长 20–24 秒；
   9 个内测包因内置截止日期已过而主动退出，把隔离 AVD 时钟调进有效期后这 9 项全部出流；`3.8.2-20260117` 在收到
   1–4 个访问单元后崩溃，已定位为 `CastController.displayConnectedInNormalCast` 在 SDK<34 分支先于
   `mSurface = surface` 赋值调用 `mSurface.setFrameRate()`，3.8.3 改为传入的 `surface` 后不再崩溃；14 个 2.0–3.0 构建
-  没有 mcarplay 当前调用的 `CarlifeAdbActivity`，用 root 强制启动内部服务的对照探针显示 2.3.1 起开始出流、
+  没有 andplay 当前调用的 `CarlifeAdbActivity`，用 root 强制启动内部服务的对照探针显示 2.3.1 起开始出流、
   2.3.0 及更早零视频的原因是 CarLife 编码器拿不到输入帧（`DQoutput: 0 success out of ~95 tries`），
   3.0.1／3.0.2 的 H.264 经 ffprobe 确认为 1280×720 且可完整解码。另把 `CarLifeDiagnostics` 临时切到已有的
-  `ATTACH_EXISTING` 策略实测：mcarplay 自己的代码在 CarWith 2.3.1 上完成七路、RSA、ENCRYPT_READY、渠道准入与
+  `ATTACH_EXISTING` 策略实测：andplay 自己的代码在 CarWith 2.3.1 上完成七路、RSA、ENCRYPT_READY、渠道准入与
   `VIDEO_INIT_DONE 1280x720@30`，40 秒收到 613 个访问单元（测试后已还原该文件）。因此旧版出流不需要改协议代码，
   缺的是入口策略——旧版没有 `CarlifeAdbActivity`，而 `ATTACH_EXISTING` 在仓库里已定义但没有调用方。
   详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 
-- **11 月 3 日 HyperOS 1 混合 AVD 排查：** 以小米 10S `OS1.0.4.0.TGACNXM` 的系统分区和 Android 13 模拟器 vendor/kernel 构建 6 GiB root AVD，SELinux 为 permissive。原厂 CarWith `2.0.1-20231207` 缺少 mcarplay 当前调用的 `CarlifeAdbActivity`，自检返回 `ENTRY=MISSING`；另用 root 强制启动内部服务并由 Python 探针连接，七路及 RSA/AES、手机渠道准入通过，收到视频初始化响应，但 0 个视频包。覆盖安装 CarWith `4.0.4-20260522` 后，mcarplay 自检完成七路、RSA/AES、准入和 `VIDEO_INIT_DONE 1280x720@30`，持续 301 秒收到 4,481 个访问单元及 71,549,028 字节；虚拟屏处于运行状态。模拟器 Wi-Fi 已关闭，混合 AVD 与实机不等价，结果不能证明真实手机、车机音频及触控兼容。详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
+- **11 月 3 日 HyperOS 1 混合 AVD 排查：** 以小米 10S `OS1.0.4.0.TGACNXM` 的系统分区和 Android 13 模拟器 vendor/kernel 构建 6 GiB root AVD，SELinux 为 permissive。原厂 CarWith `2.0.1-20231207` 缺少 andplay 当前调用的 `CarlifeAdbActivity`，自检返回 `ENTRY=MISSING`；另用 root 强制启动内部服务并由 Python 探针连接，七路及 RSA/AES、手机渠道准入通过，收到视频初始化响应，但 0 个视频包。覆盖安装 CarWith `4.0.4-20260522` 后，andplay 自检完成七路、RSA/AES、准入和 `VIDEO_INIT_DONE 1280x720@30`，持续 301 秒收到 4,481 个访问单元及 71,549,028 字节；虚拟屏处于运行状态。模拟器 Wi-Fi 已关闭，混合 AVD 与实机不等价，结果不能证明真实手机、车机音频及触控兼容。详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 
 - **11 月 3 日 HyperOS 3 模拟器出流与 OS1 边界：** Apple Silicon AVD 上通过 KernelSU 普通系统应用模块解决 CarWith 的 CTA 白名单拒绝，并在 `vendor.perfservice` 运行状态下完成 CarWith `4.0.4-20260522` → 小米 CarLife `8.6.8/260` 的七路连接、RSA/AES、准入、`VIDEO_INIT_DONE 1280x720@30` 与连续 H.264。实跑约 142 秒累计 2,001 个访问单元、51 个关键帧、31,378,042 字节，CarWith 与 CarLife 进程未被 LMKD 杀死；这排除了 OS3 / Android 16 AVD 的入口、CTA、七口监听和视频源到达阻塞。自检未保存连续 Annex-B，也没有 CarPlay 接收端、有效音频或触控证据。默认 2.5 GiB 内存在 CTA 较慢时曾杀死 CarWith，重复测试建议 6 GiB。公开 HyperOS-AVD 目前只有 OS3/A16 与 OS4/A17，不提供 OS1/A13；普通 AOSP A13 不能替代小米安全中心与 CARWITH 系统集成。详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 
@@ -243,7 +267,7 @@
 
 - **11 月 2 日艾瑞泽 8 来源名与 speechMode（实车 22:57 复测）：** 修正 bplist 负整数编码（`speechMode=-1` 曾被读成 255），CHERY 车机加 `X-Apple-Client-Name`/`X-Apple-ProtocolVersion`；车机已记 `From=iPhone`、`speech (none)`，但断开后 20 s 仍崩溃。剩余差异：会话内 MFi auth-setup、辅音频流。
 
-- **11 月 2 日艾瑞泽 8 崩溃线索：type-130（离线通过，未上车验证）：** 每次 mcarplay 会话结束后车机 +10 s 记 `Idle for 10 seconds`、+20 s 崩溃；真 iPhone 会话结束后两者皆无。只有 mcarplay 在会话开始时请求车机不支持的 type-130 流。CHERY 车机改为不 SETUP iAP 隧道；22:44 实车复测后仍崩溃，假设被否定（修改保留，与 iPhone 一致）。剩余差异：会话来源名为空、无会话内 MFi auth-setup、无辅音频流、speech 模式为 `?`。
+- **11 月 2 日艾瑞泽 8 崩溃线索：type-130（离线通过，未上车验证）：** 每次 andplay 会话结束后车机 +10 s 记 `Idle for 10 seconds`、+20 s 崩溃；真 iPhone 会话结束后两者皆无。只有 andplay 在会话开始时请求车机不支持的 type-130 流。CHERY 车机改为不 SETUP iAP 隧道；22:44 实车复测后仍崩溃，假设被否定（修改保留，与 iPhone 一致）。剩余差异：会话来源名为空、无会话内 MFi auth-setup、无辅音频流、speech 模式为 `?`。
 
 - **11 月 2 日艾瑞泽 8 偶发配对失败与修改（离线通过，未上车验证）：** 中控重启后需在车机蓝牙设置点手机才会发起 CarPlay；一次 pair-setup 被车机判 `bad setup code`，重点后通过。SRP 客户端改为 A、S 恒满长，B 不满长时提交证明前重取，消除补零约定差异。另：系统 WLAN 保存车机热点时手机走无互联网的热点。
 
@@ -251,17 +275,17 @@
 
 - **11 月 2 日艾瑞泽 8 修改包实车复测（20:44）与 SETUP macAddress 修改（未上车验证）：** `disableBluetooth` 生效（车机关蓝牙、会话保持），有序断开后车机记 `noErr` 并按正常路径收尾，但断开后约 20 s 原厂 `_PerformPeriodTasks` 仍崩溃。车机把 SETUP 的占位 `macAddress` 记为自动重连地址，真 iPhone 填真实 Wi-Fi 地址；现对 CHERY 车机改填本机在车机热点上的 Wi-Fi 地址（接口硬件地址 / sysfs / Shizuku / EUI-64 依次尝试，失败保留占位）。需上车验证断开后是否仍崩溃。
 
-- **11 月 2 日艾瑞泽 8 真 iPhone 对照与「照 iPhone 做」三项修改（未上车验证）：** 同一辆艾瑞泽 8（固件 `…387_250619_R`）接车机 ADB 抓 logcat。真 iPhone 四次断开（关无线局域网的有序断开、直接离开热点）车机均未崩溃；有序断开为 `0x4E0D` 不可用 → `TEARDOWN` 屏幕流 → `TEARDOWN` 会话，车机记正常断开。iPhone 每次会话开始约 0.1–0.6 s 发 `disableBluetooth`，车机随即关闭自身蓝牙。小米 `2509FPN0BC` 用 mcarplay 连接正常出画，用户断开后 20.4 s 车机原厂 `_PerformPeriodTasks+640` 空指针崩溃（与 10-31 相同），重启后的进程在下一次会话中 `SIGILL` 再崩，CarPlay 停摆至重启中控。另见车机读 MFi 芯片 I2C 挂起导致的认证卡住，真 iPhone 也遇到过。分支 `fix/chery-inbound-wait`：CHERY 车机在 SETUP 后发 `disableBluetooth` 且其后蓝牙断开不收会话；用户断开时按 iPhone 顺序后台拆会话，车机不确认则先离开热点；已知成功的 MFi 挑战长度等待 40 s。需上车验证会话保持、断开后不崩溃与直接重连。详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
+- **11 月 2 日艾瑞泽 8 真 iPhone 对照与「照 iPhone 做」三项修改（未上车验证）：** 同一辆艾瑞泽 8（固件 `…387_250619_R`）接车机 ADB 抓 logcat。真 iPhone 四次断开（关无线局域网的有序断开、直接离开热点）车机均未崩溃；有序断开为 `0x4E0D` 不可用 → `TEARDOWN` 屏幕流 → `TEARDOWN` 会话，车机记正常断开。iPhone 每次会话开始约 0.1–0.6 s 发 `disableBluetooth`，车机随即关闭自身蓝牙。小米 `2509FPN0BC` 用 andplay 连接正常出画，用户断开后 20.4 s 车机原厂 `_PerformPeriodTasks+640` 空指针崩溃（与 10-31 相同），重启后的进程在下一次会话中 `SIGILL` 再崩，CarPlay 停摆至重启中控。另见车机读 MFi 芯片 I2C 挂起导致的认证卡住，真 iPhone 也遇到过。分支 `fix/chery-inbound-wait`：CHERY 车机在 SETUP 后发 `disableBluetooth` 且其后蓝牙断开不收会话；用户断开时按 iPhone 顺序后台拆会话，车机不确认则先离开热点；已知成功的 MFi 挑战长度等待 40 s。需上车验证会话保持、断开后不崩溃与直接重连。详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 
 - **11 月 2 日艾瑞泽 8 雅蓝牙复测与「等车机回连」修改（未上车验证）：** 同一用户 `M2102J2SC` / HyperOS OS1.0 用 remote `0.1.3-rd-diag3-debug` 复测三轮，均停在蓝牙阶段。车机 SDP 实时查询无 `…caff`、有 `ec884348…`（与 10-31 那台相同），手机主动连入 34 次全部在 43–127 ms 内 `READ_FAILED`，车机始终未回连，配对还被删除过一次。新分支 `fix/chery-inbound-wait`：这类快速失败后改为只等车机回连（带 `ec884348…` 首次即转，否则连续 3 次；每 60 s 仍试一次出站），并在界面提示用户在车机上点选本机；修正指定目标未配对时的「没有已配对设备」误报。需完整重启中控、两侧删除配对后由车机点选手机复测。详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 
 - **11 月 2 日明文诊断第三版（按用户要求，仅 remote/debug；离线通过）：** 导出摘要、时间线、运行日志和本应用退出记录保留原文，文件带 `-raw` 后缀与明文标记；默认运行日志尾部增至约 4MB。追加存储的蓝牙身份/目标与配对服务缓存、Wi-Fi/网络地址和路由、指定组件的 UID/路径/签名/权限/服务、本进程线程栈及原始系统异常。编译变体策略同时核对 flavor、build type 和 debug 标志，standard 及所有 release 保持脱敏；远程扩展采集器不进入 standard，服务器只读日志 API 的脱敏保持原样。调试页、已有重装续接和导出前告知范围，数据只由既有调试桥与手动分享路径传递。诊断版本为 `0.1.3-rd-diag3-debug`；standard debug、remote debug、remote release 各 695 项 JVM 测试，Spotless、两 debug 变体 lint/构建及 12 项只读日志 API 测试通过。APK 已核对 standard 不含扩展采集器且导出文案仍脱敏，remote/debug 文案为完整未脱敏，签名与用户现有 remote 相同。remote lint 的两项 HardwareIds warning 对应本轮明确要求采集的原始地址，未修改 lint baseline。尚未在该用户手机复测，不声称修复出流故障。
 
-- **11 月 2 日源端诊断第二版（离线通过，待用户复测）：** 用户进一步确认 CarWith 独立出流自检也失败，截图停在“等待 CarWith 七口监听”、源帧为零。已在同一个 remote 诊断包加入原有七路连接的等待时间/失败端口/部分连入进度、入口请求结果、CarWith/CarLife 启用与权限状态、最近一次自检摘要及只读 `get_carlife_diagnostics`；不额外探测端口，不修改原厂授权或媒体协议。新构建参数 `-Pmcarplay.diagnosticsBuild=true` 生成 `0.1.3-rd-diag2-debug`，旧 `btDiagnosticsBuild` 参数保留为别名。standard/remote 各 691 项 JVM 测试、两变体 lint/构建、Spotless 及 12 项只读日志 API 测试通过；签名与用户现有 remote 一致，bridge 与两个远程只读命令均未进入 standard。截图不足以判断具体端口或权限根因，用户设备仍待复测。
+- **11 月 2 日源端诊断第二版（离线通过，待用户复测）：** 用户进一步确认 CarWith 独立出流自检也失败，截图停在“等待 CarWith 七口监听”、源帧为零。已在同一个 remote 诊断包加入原有七路连接的等待时间/失败端口/部分连入进度、入口请求结果、CarWith/CarLife 启用与权限状态、最近一次自检摘要及只读 `get_carlife_diagnostics`；不额外探测端口，不修改原厂授权或媒体协议。新构建参数 `-Pandplay.diagnosticsBuild=true` 生成 `0.1.3-rd-diag2-debug`，旧 `btDiagnosticsBuild` 参数保留为别名。standard/remote 各 691 项 JVM 测试、两变体 lint/构建、Spotless 及 12 项只读日志 API 测试通过；签名与用户现有 remote 一致，bridge 与两个远程只读命令均未进入 standard。截图不足以判断具体端口或权限根因，用户设备仍待复测。
 
-- **11 月 2 日 CarWith 4.0.4 APK 静态核对：** 用户提供的 `4.0.4-20260522` / 104000004（SHA-256 `a20bd237…`）保留了已导出的 `CarlifeAdbActivity`，mcarplay 的普通 Intent 入口匹配。该路径自行转为 `startType=3`，再由 CarWith 请求小米 CarLife 服务；组件版本门槛为 versionCode ≥220，用户的 8.6.8 / 260 不会仅因这一门槛被否决。两份旧报告没有覆盖源端自检，无法据此定位所称无流；同版本搭配 8.8.5 在另一台手机已有 180 帧源端证据。未执行 APK、未修改协议，Android 13 / 8.6.8 组合仍待自检报告；详见 `docs/CARWITH-4.0.4-ANALYSIS.md`。
+- **11 月 2 日 CarWith 4.0.4 APK 静态核对：** 用户提供的 `4.0.4-20260522` / 104000004（SHA-256 `a20bd237…`）保留了已导出的 `CarlifeAdbActivity`，andplay 的普通 Intent 入口匹配。该路径自行转为 `startType=3`，再由 CarWith 请求小米 CarLife 服务；组件版本门槛为 versionCode ≥220，用户的 8.6.8 / 260 不会仅因这一门槛被否决。两份旧报告没有覆盖源端自检，无法据此定位所称无流；同版本搭配 8.8.5 在另一台手机已有 180 帧源端证据。未执行 APK、未修改协议，Android 13 / 8.6.8 组合仍待自检报告；详见 `docs/CARWITH-4.0.4-ANALYSIS.md`。
 
-- **11 月 2 日蓝牙建链诊断包（待用户复测）：** 用户提供的小米 `M2102J2SC` / Android 13、CarWith `4.0.4-20260522`、小米 CarLife `8.6.8` 的两份报告，分别为 standard/release 与 remote/debug；车型由用户补充为 2022 款艾瑞泽 8 雅，HyperOS 与车机固件未提供。两份均停在蓝牙阶段，没有 iAP2 成功、车机回连或媒体输入，不能据此判定 Android 13 不兼容。已补本地 SDP 注册/监听、配对/ACL、SDP 结果、RFCOMM 阶段/耗时/固定异常、回连接受/拒绝及取消计数；同轮摘要进入脱敏报告和远程只读命令。异常任意原文不写日志，晚到的旧轮事件不能覆盖新轮。`-Pmcarplay.btDiagnosticsBuild=true` 构建 `0.1.3-rd-btdiag1-debug`（包名仍为 `com.mcarplay.app.rd`），不新增权限或协议兜底。standard/remote 各 686 项 JVM 测试、两变体 lint/构建、Spotless 及 12 项只读日志 API 测试通过；已核对 APK 的远程命令与 bridge 代码未进入 standard，诊断包签名与用户现有 remote 报告一致。尚未在该用户手机/车机验证，不能把本地公告成功视为车机识别成功。用法见 `docs/DIAGNOSTICS.md`。
+- **11 月 2 日蓝牙建链诊断包（待用户复测）：** 用户提供的小米 `M2102J2SC` / Android 13、CarWith `4.0.4-20260522`、小米 CarLife `8.6.8` 的两份报告，分别为 standard/release 与 remote/debug；车型由用户补充为 2022 款艾瑞泽 8 雅，HyperOS 与车机固件未提供。两份均停在蓝牙阶段，没有 iAP2 成功、车机回连或媒体输入，不能据此判定 Android 13 不兼容。已补本地 SDP 注册/监听、配对/ACL、SDP 结果、RFCOMM 阶段/耗时/固定异常、回连接受/拒绝及取消计数；同轮摘要进入脱敏报告和远程只读命令。异常任意原文不写日志，晚到的旧轮事件不能覆盖新轮。`-Pandplay.btDiagnosticsBuild=true` 构建 `0.1.3-rd-btdiag1-debug`（包名仍为 `com.andplay.app.rd`），不新增权限或协议兜底。standard/remote 各 686 项 JVM 测试、两变体 lint/构建、Spotless 及 12 项只读日志 API 测试通过；已核对 APK 的远程命令与 bridge 代码未进入 standard，诊断包签名与用户现有 remote 报告一致。尚未在该用户手机/车机验证，不能把本地公告成功视为车机识别成功。用法见 `docs/DIAGNOSTICS.md`。
 
 - **10 月 31 日艾瑞泽 8 remote 长时使用与直接重连验收通过（日志已补证）：** 同一小米 `2509FPN0BC`、2022 款奇瑞艾瑞泽 8 / 固件 `M1E_IC2172/82_03_21.387_250619_R`，候选 `6417263` / APK `d4772ea9…`。remote 只读 API 的 12,069 条记录确认两轮媒体激活累计 106 分 59 秒，最长一轮 98 分 59 秒；用户确认 13:05 手动锁屏退出，约 26 秒后重新出画，14:44 结束测试，使用中无其他异常。长会话发送端音频时间轴跨 5882.335 秒的端点差约 -0.67ms，有 292 条 TTS 初始化与一次 MEDIA STOP/INIT 后持续发包。锁屏退出仍须修复；自动触发、完整冷启动、同步 UDP/控制协商问题及此前原厂崩溃仍未验证解决。详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 
@@ -281,7 +305,7 @@
 - **10 月 26 日晚间连接回归排查：** 小米 `0.1.1` 正式包向 DiPlay 同局域网模式连接失败。23:28 曾完成 AirPlay 配对、SETUP 和 RECORD，但 CarWith 七路端口未启动；后续进程保留失效网络句柄，反复报 `ENONET`。已修复网络断开按对象引用匹配、失效句柄复用和过期回调重新绑定问题，并修正同步查询拿不到 SSID 的同局域网识别；无位置权限时提供用户明确确认当前同局域网的手动路径。455 项 JVM 测试、Spotless、standard debug lint/构建通过；修复包尚未覆盖安装，首次 CarWith 端口未启动的原因与恢复出画仍待设备验证。临时位置权限对照已恢复原状态，详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 - **GitHub 更新（本轮离线验证）：** 首页新增检查更新，支持正式版/预发布筛选、更新说明、可取消的 APK 下载、哈希与包/版本/签名校验，再由用户授权 Android 系统安装器。来源固定为本项目 GitHub Releases；连接和自检期间阻止更新，不自动卸载、清数据或上传日志。标签构建记录精确发行标签；旧包同基础版本无法判断预发布先后时提供发行页入口。手机端权限、覆盖安装及断网回归待完成，机制与验收见 `docs/UPDATES.md`。
 - **连接体验与诊断：** 首页新增会话编号、连接阶段、错误码与处置提示，可直接导出脱敏报告；“已连接”需视频发送器实际写出帧，不再只凭发送线程启动。报告包含 APK/签名指纹、组件/权限/网络快照、最近进程关键事件、输入/发送媒体计数、内存采样、堆栈及本应用系统退出记录。提供离线摘要脚本与 GitHub 反馈表。日志有界滚动并保留前一段，不自动上传。本轮已从手机上的 0.1.1 正式包真实导出报告，并通过离线摘要和双端日志定位连接阶段；其余权限交互与修复后连接回归仍待完成。详见 `docs/DIAGNOSTICS.md`。
-- **10 月 26 日退出排查：** 已修复 `CarLifeSession` 心跳睡眠被 `stop()` 中断时未捕获 `InterruptedException` 的问题；新增实际心跳线程停止回归，连续 20 次启停不进入未捕获异常处理器。CarPlay 视频结束时现在同时停止本轮 CarLife 源并释放所有权、停止原生音频桥，旧轮回调不得清理新轮状态。覆盖安装前的小米系统退出记录未显示对应时段的崩溃/ANR；Pad 在 00:24 被系统以 `LOW_MEMORY / single-cleaner` 清理，00:38 为链路重置及 DiPlay 主动拆链记录，不能混为一次 mcarplay 进程崩溃。详情见 `docs/CARWITH-ENTRY-FINDINGS.md`。
+- **10 月 26 日退出排查：** 已修复 `CarLifeSession` 心跳睡眠被 `stop()` 中断时未捕获 `InterruptedException` 的问题；新增实际心跳线程停止回归，连续 20 次启停不进入未捕获异常处理器。CarPlay 视频结束时现在同时停止本轮 CarLife 源并释放所有权、停止原生音频桥，旧轮回调不得清理新轮状态。覆盖安装前的小米系统退出记录未显示对应时段的崩溃/ANR；Pad 在 00:24 被系统以 `LOW_MEMORY / single-cleaner` 清理，00:38 为链路重置及 DiPlay 主动拆链记录，不能混为一次 andplay 进程崩溃。详情见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 - **修复版设备回归：** 覆盖安装并由用户确认免责声明后，在 DiPlay 上恢复 1920×1140、约 20fps 画面；有意关闭接收端后手机关闭七路通道，观察 10 秒无残留视频帧。重新打开接收端可再出画，手机内手动断开后也可再次连接；同一手机进程保持存活，未新增 FATAL。仅为定向回归，不替代 10 分钟/实车验收。
 - **10 月 26 日 00:07 更新：音乐音频已打通并获用户听感确认。** 小米原生 9240 INIT 为加密参数、混合模式 MEDIA_DATA 为明文 PCM；修正按帧类型解析，补齐 44.1kHz → 48kHz 双声道重采样、AAC 编码和 RTP 节奏。00:00:46–00:07:23 持续约 6 分 36 秒；DiPlay 解码输出 18,538 个缓冲，累计写入 18,982,912 样本帧，播放游标正常增长，解码丢包、欠载及写入错误均为 0。用户确认“能听到，音调和速度正常”。视频约 20fps、recoveries=0。该结果来自 Pad 仿真；导航提示、暂停恢复专项、完整 10 分钟和真实车机验收仍待完成。
 - **修正前轮音频判断：** 23:51 起已观察到连续 MEDIA 帧，被统一 AES 解密规则拒绝。小米实际走 `RemoteMediaAudioProcessor → CarLifeAudioManager → PcmHoldHelper`；`AppRecorder` 不是这条通路的必经入口。现有 RSA/AES 顺序已与原厂一致，本轮没有增加特性或逆向发送 MD 请求。详见 `docs/CARWITH-ENTRY-FINDINGS.md`。
@@ -293,7 +317,7 @@
 以下为早期诊断记录；其中“ADB 入口必然 10 秒失败”和“握手不是第一阻塞”的判断已被本轮成功实验修正：
 
 - 测试机为 `2509FPN0BC`，HyperOS `OS4.0.4.0.XPBCNXM`，CarWith `4.0.20-20260923`，百度 CarLife 小米组件 `8.8.4`。
-- 七路端口 `7240/8240/9240/9241/9242/9340/9440` 由 CarWith/CarLife 监听，mcarplay 已能作为客户端连接。严格签名鉴权、AES 交换和视频解析已有实现及单测覆盖，但当前 ADB 入口下未走到 `MD_AUTH_RESPONSE`，实机端到端仍未验证。
+- 七路端口 `7240/8240/9240/9241/9242/9340/9440` 由 CarWith/CarLife 监听，andplay 已能作为客户端连接。严格签名鉴权、AES 交换和视频解析已有实现及单测覆盖，但当前 ADB 入口下未走到 `MD_AUTH_RESPONSE`，实机端到端仍未验证。
 - **CarLife 握手不是当前第一阻塞。** 最新一次已确认设备处于解锁、亮屏状态，但 CarWith 自己宣告投屏失败：
 
 ```text
@@ -305,26 +329,26 @@
 10:09:26.007 completeDisconnect
 ```
 
-- 从 `CarlifeAdbActivity` 启动后，10:12:56 七路 TCP 已连接，mcarplay 发出协议版本、前台、设备和鉴权消息；10:13:09 连接被 CarWith 重置。期间没有 `MD_AUTH_RESPONSE`、特性协商、RSA/AES 或视频初始化。七路连接只是传输层证据，不能视为投屏成功。
-- `CarlifeAdbActivity` 是当前可见的导出入口，但会触发上述合成投屏生命周期；正常的 `CastingActivity` 和 `CarLifeConnectActivity` 不导出。CarWith 的 `CarlifeConnService` 只接受匹配的 CarLife UID/包，mcarplay 不能冒充系统 UID。
+- 从 `CarlifeAdbActivity` 启动后，10:12:56 七路 TCP 已连接，andplay 发出协议版本、前台、设备和鉴权消息；10:13:09 连接被 CarWith 重置。期间没有 `MD_AUTH_RESPONSE`、特性协商、RSA/AES 或视频初始化。七路连接只是传输层证据，不能视为投屏成功。
+- `CarlifeAdbActivity` 是当前可见的导出入口，但会触发上述合成投屏生命周期；正常的 `CastingActivity` 和 `CarLifeConnectActivity` 不导出。CarWith 的 `CarlifeConnService` 只接受匹配的 CarLife UID/包，andplay 不能冒充系统 UID。
 - 真实 CarWith 视频依赖 CarWith 的虚拟显示、`prepareCast()` 和编码器 Surface。只启动 CarLife 权限页或连接端口，不足以产生媒体。
 - OcarPlay 的经验只证明“本机 CarLife 七通道 → CarPlay 桥接”这个结构可行；它启动的是 OPPO 原生 Car+，且对 OPPO 包和签名有硬编码检查，不能直接用于小米。其日志也没有把通道连接等同于鉴权或媒体成功。
 - 10:27 复查：CarWith 导出的设置页可进入 `CarLife连接 → 无线连接 → 热点连接`，当前设备提示“未连接任何车机蓝牙”，七口均未监听。`--attach` 探针在建立转发前返回码 `3`；无 H.264。入口与设备证据见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 - 10:48 使用 Android Pad `Test-HU` 模拟车机：Pad 上 `dev.h3bridge.hu` 的 CarLife 接收端 SDK 已启动，但反复连接小米的蓝牙串口失败。debug 专用 `BtAnchorService` 在两机之间建立真实 RFCOMM 链路后，手机已显示 Pad 的经典蓝牙 ACL 连接；此时仍未观察到七口或视频。该辅助链路只用于排查模拟环境，不计入阶段 0A 的无 ADB 验收或实车兼容性证据。
-- 10:55 Pad 通过 CarWith 公开的 WLAN 直连流程成功连接：七路通道均已与 Pad 建立 TCP 连接，CarWith 创建 1280×720 虚拟显示，Pad 解码并显示真实 CarWith 画面。150 秒内解码帧数从 71 增至 3077，丢帧/解码错误为 0。阶段 0A 已有一次成功的仿真证据，但 3 次冷启动的验收尚未完成。CarLife 服务对同名通道的第二个连接会重置整个会话，故不能在 Pad 投屏时直接运行 `--attach`；阶段 0B 的 mcarplay 自行出流仍未通过。脱敏证据见 `docs/CARWITH-ENTRY-FINDINGS.md`。
+- 10:55 Pad 通过 CarWith 公开的 WLAN 直连流程成功连接：七路通道均已与 Pad 建立 TCP 连接，CarWith 创建 1280×720 虚拟显示，Pad 解码并显示真实 CarWith 画面。150 秒内解码帧数从 71 增至 3077，丢帧/解码错误为 0。阶段 0A 已有一次成功的仿真证据，但 3 次冷启动的验收尚未完成。CarLife 服务对同名通道的第二个连接会重置整个会话，故不能在 Pad 投屏时直接运行 `--attach`；阶段 0B 的 andplay 自行出流仍未通过。脱敏证据见 `docs/CARWITH-ENTRY-FINDINGS.md`。
 - APK 默认改为附着已有 CarWith 会话；首页“设置”打开 CarWith 的导出设置页，“自检”等待已有七口，不再自动请求会 10 秒超时的 ADB 入口。正式链路在首帧前保留手机可见，日志只称“等待已有会话”。此改动已构建和通过本地测试，尚未在真实 CarLife 车机上验收。
 - 19:22 重新核对哈希匹配的 APK/JADX 结果：`SdpBluetoothUtil`、UUID `9f03b326-5d75-46f1-9a39-b71f144d1d97`、`_EasyConn._tcp.local.` 和 10930 属于亿连路径；其客户端主动连接 HU。百度 CarLife 的 `BluetoothClient.ListenThread` 则监听 SPP/SPP_PLUS，且启动受 `isCarLifeApp()` 等条件约束。两条路径必须分别验证；原先将 EasyConn 发现链视作 CarLife 前置的判断撤回。
 - 首页现已接入“副机 HU 模拟”前台服务：真实 SDP 监听、Wi-Fi Direct group owner、P2P 身份、JmDNS 发布和 10930 应答共用一条状态链。纯协议、身份/组就绪和 EasyConn 帧已有 JVM 单测。该入口要求另一台设备扮演 HU；同一部手机的蓝牙适配器不能作为自己的 RFCOMM 对端，因此它不是单机 CarWith 直连方案，也不代表 CarLife 视频或 CarPlay 已出流。
 
-**当前状态（2026-10-31）：mcarplay 已能独立取得 CarWith 视频/音频，并在 WinPlay/DiPlay 及本轮艾瑞泽 8 实车显示。实车环境、两张用户实拍、长时媒体和锁屏后直接重连均已记录；`v0.1.3` 正式版按这一手动连接范围发布，2026-11-04 的 `v0.1.4` 正式版沿用同一已验证实车范围。锁屏保持连接、异常断开清理、完整冷启动与更完整的方向盘控制转入后续版本。**
+**当前状态（2026-10-31）：andplay 已能独立取得 CarWith 视频/音频，并在 WinPlay/DiPlay 及本轮艾瑞泽 8 实车显示。实车环境、两张用户实拍、长时媒体和锁屏后直接重连均已记录；`v0.1.3` 正式版按这一手动连接范围发布，2026-11-04 的 `v0.1.4` 正式版沿用同一已验证实车范围。锁屏保持连接、异常断开清理、完整冷启动与更完整的方向盘控制转入后续版本。**
 
 ## 架构与安全边界
 
 ```text
-mcarplay 界面 / 受支持的用户入口
+andplay 界面 / 受支持的用户入口
   → CarWith 建立虚拟显示与编码器
   → 本机七路 CarLife 通道
-  → mcarplay 严格鉴权、解密、解析 H.264/PCM
+  → andplay 严格鉴权、解密、解析 H.264/PCM
   → 蓝牙 iAP2 + Wi-Fi/AirPlay + HID
   → 无线 CarPlay 车机
 ```
@@ -354,7 +378,7 @@ mcarplay 界面 / 受支持的用户入口
 
 ## 阶段 0B：取得真实 8240 媒体流
 
-**目标：** 证明 CarWith 在稳定投屏状态下确实向本机 8240 输出经鉴权加密的 H.264，并能被 mcarplay 解析。
+**目标：** 证明 CarWith 在稳定投屏状态下确实向本机 8240 输出经鉴权加密的 H.264，并能被 andplay 解析。
 
 **实施：**
 
@@ -366,7 +390,7 @@ python3 -m venv .venv
 .venv/bin/pip install cryptography
 .venv/bin/python tools/carlife_probe.py 192.0.2.10:37123 \
   --attach --seconds 35 --full --video \
-  --save-h264 /tmp/mcarplay-carwith.h264
+  --save-h264 /tmp/andplay-carwith.h264
 ```
 
 3. 核对真实顺序：协议匹配后发送完整统计消息；收到 `MD_INFO` 后发送 HU 信息及 2.0 挑战。特性请求可能先到，需等手机证明校验通过再响应；随后完成 `RSA → AES → ENCRYPT_READY`。4.x 的 `MD_AUTH_RESULT` 在加密就绪后到达，需解密、校验为通过并回 ACK，才允许视频初始化。任何证明、准入或填充错误均失败，不用准入结果反向阻塞必需的 RSA/AES 协商。
@@ -413,7 +437,7 @@ python3 -m venv .venv
 **验收：**
 
 - JVM 测试覆盖 SDP 帧、EasyConn 帧、实例名、TXT 字段、P2P 组就绪门槛和错误帧拒绝。
-- 在至少一组已系统蓝牙配对的测试设备上，CarWith 能完成 `BUILD_NET_FINISH`；10930 收到真实请求后，mcarplay 日志记录 `accepted`，且可观察到 mDNS 记录与监听端口。
+- 在至少一组已系统蓝牙配对的测试设备上，CarWith 能完成 `BUILD_NET_FINISH`；10930 收到真实请求后，andplay 日志记录 `accepted`，且可观察到 mDNS 记录与监听端口。
 - 停止后 10930、RFCOMM、JmDNS 和 P2P 组均释放；再次启动可复现，且无端口占用或残留前台服务。
 - 全流程不启动未导出 Activity、不伪造 UID/包名、不 root、不跳过签名校验。
 - 真实 8240 媒体流仍须按阶段 0B 单独验收；本阶段通过不等于 CarPlay 实车可用。
@@ -437,9 +461,9 @@ python3 -m venv .venv
 1. 小米接入后记录系统、CarWith/CarLife 版本、当前会话和七口状态，先保留已有会话证据。
 2. 从 CarWith 的公开设置进入百度 CarLife WLAN 直连；该用户流程内部以 `startType=4`、`carlife_wireless_type=Baidu_wlan` 启动服务。继续复用已有 Pad 接收端完成阶段 0A 的冷启动复测。
 3. 核对小米 Mix 组件是否实际启动 SPP/SPP_PLUS。通用 CarLife SDK 中的监听受 `ConnectClient.startTcpListener()` 条件限制；没有设备监听证据前，不默认存在可连接的蓝牙串口，也不新增一个相同 UUID 的手机监听器来冒充原厂行为。
-4. 在受控、单客户端条件下由 mcarplay 取得 8240 媒体；若需要实现副机 CarLife HU 建链，应依据百度的 8 字节命令帧及无线 protobuf 消息，独立实现，不能复用亿连的 16 字节 JSON 发现帧。
+4. 在受控、单客户端条件下由 andplay 取得 8240 媒体；若需要实现副机 CarLife HU 建链，应依据百度的 8 字节命令帧及无线 protobuf 消息，独立实现，不能复用亿连的 16 字节 JSON 发现帧。
 
-**验收仍按 0A/0B：** 原厂虚拟显示持续活动，mcarplay 自行收到并严格鉴权解密至少 30 秒可解码、随页面变化的 H.264。蓝牙配对、P2P 建组或亿连 10930 单项通过均不替代此门槛。
+**验收仍按 0A/0B：** 原厂虚拟显示持续活动，andplay 自行收到并严格鉴权解密至少 30 秒可解码、随页面变化的 H.264。蓝牙配对、P2P 建组或亿连 10930 单项通过均不替代此门槛。
 
 ## 阶段 2：视频进入 CarPlay
 
@@ -485,7 +509,7 @@ python3 -m venv .venv
 CarWith 硬按键，其余交手机媒体会话）；补 0xCD 播放/暂停、0xB7 停止，0xB9 按 HID 规范改为随机播放并忽略。
 锁屏方面先补只读观测：推流期间的息屏/亮屏/解锁/Doze 与锁屏、电池优化豁免状态写入日志和诊断时间线，
 息屏期间结束的会话记录距息屏的毫秒数。同日 16:44 艾瑞泽 8 锁屏复现：CarWith 息屏后照常出帧，
-未豁免电池优化的 mcarplay 在锁屏约 9 秒后整进程无输出、亮屏时全部套接字已被系统关闭，与 HyperOS 冻结断网一致；
+未豁免电池优化的 andplay 在锁屏约 9 秒后整进程无输出、亮屏时全部套接字已被系统关闭，与 HyperOS 冻结断网一致；
 连接前改为在未豁免时提示一次并打开系统豁免页（HyperOS 4 重定向到单应用省电策略），待「无限制」后锁屏复测验收。
 
 进展（2026-10-31 晚，仅代码与单测，未上车）：大众车机诊断报告显示蓝牙 iAP2 认证完成、车机经 WiFi 发出 ctrl 邀请，
@@ -509,7 +533,7 @@ CarWith 硬按键，其余交手机媒体会话）；补 0xCD 播放/暂停、0x
 
 异常断开/原厂 AirPlay 恢复仍作为稳定性问题持续验证。原始实拍发布使用时先整理其中的位置等个人信息。
 
-- 将应用名、首页、日志目录和 README 统一为 mcarplay；移除会误导的 OPPO/Car+ 或“自动适配”文案。
+- 将应用名、首页、日志目录和 README 统一为 andplay；移除会误导的 OPPO/Car+ 或“自动适配”文案。
 - 启动时提示 CarWith/CarLife 版本、蓝牙、Wi-Fi 和所需权限；CarWith 主链路不得暗依赖 Shizuku。
 - 补充上游 MIT 许可、第三方组件说明和隐私说明；保护签名密钥、配对数据和日志。
 - 发布前在测试机完成 3 次冷启动、30 分钟导航/音乐/触控及断线重连；在真实车机完成相同验证并记录型号与固件。
@@ -519,7 +543,7 @@ CarWith 硬按键，其余交手机媒体会话）；补 0xCD 播放/暂停、0x
 1. 在小米上验证蓝牙关闭、附近设备权限拒绝、原厂组件不可用、配对/SETUP 失败时，界面提示与报告阶段、错误码一致。
 2. 正常连接后核对 CarWith 输入、视频实际发送、PCM 输入及音频包计数，不能把写入计数视为接收端已显示或有声。
 3. 关闭接收端、手动取消、重启应用后立即导出：区分故障、用户操作和未知中断，并保留最近上一进程证据。
-4. 验证关闭“显示日志”后仍可导出，文件在 Download/mcarplay 可见、能分享；检查真实日志脱敏效果和导出耗时。
+4. 验证关闭“显示日志”后仍可导出，文件在 Download/andplay 可见、能分享；检查真实日志脱敏效果和导出耗时。
 5. 将实际脱敏文件交给 `python3 tools/analyze_diagnostics.py <报告>`，确认摘要与手机/接收端观察一致；缺证据时补取接收端日志，不臆测根因。
 
 ## 验证、证据与完成定义
@@ -529,12 +553,12 @@ CarWith 硬按键，其余交手机媒体会话）；补 0xCD 播放/暂停、0x
 ```bash
 ./gradlew spotlessCheck :app:testStandardDebugUnitTest \
   :app:lintStandardDebug :app:assembleStandardDebug \
-  :app:testRemoteDebugUnitTest --tests 'com.mcarplay.app.bridge.*'
+  :app:testRemoteDebugUnitTest --tests 'com.andplay.app.bridge.*'
 ```
 
 当前网络修复基线：455 项 JVM 测试、Spotless、standard debug lint 和 standard debug 构建通过，其中新增 6 项网络生命周期回归。按用户要求暂不安装修复 APK，设备恢复出画仍未验证。
 
-前轮更新功能离线基线：449 项 JVM 测试（其中 37 项覆盖更新功能）、26 项 Python 测试全部通过；Spotless、standard debug/release lint、standard debug/release 和 remote debug 构建通过。更新专项覆盖标签/频道、可信地址、下载边界、哈希、取消/失败清理，以及包名/版本/签名拒绝；诊断专项覆盖脱敏、会话代际隔离、失败原因保留、媒体计数、历史滚动、导出事务清理，以及实际 TCP/UDP 回环中的观察回调异常隔离。该轮 Gradle 检查使用 `--offline`。测试 APK 为 `dist/mcarplay-debug.apk`，校验值在 `dist/mcarplay-debug.apk.sha256`；未在手机验证该 APK。前轮音乐稳定性观察来自构建 `94ae9756b71327a3cd991c4c9c007c41194a52e0d0acf4c29c8167c11d133dab`，不与后续离线结果合并计算稳定性。
+前轮更新功能离线基线：449 项 JVM 测试（其中 37 项覆盖更新功能）、26 项 Python 测试全部通过；Spotless、standard debug/release lint、standard debug/release 和 remote debug 构建通过。更新专项覆盖标签/频道、可信地址、下载边界、哈希、取消/失败清理，以及包名/版本/签名拒绝；诊断专项覆盖脱敏、会话代际隔离、失败原因保留、媒体计数、历史滚动、导出事务清理，以及实际 TCP/UDP 回环中的观察回调异常隔离。该轮 Gradle 检查使用 `--offline`。测试 APK 为 `dist/andplay-debug.apk`，校验值在 `dist/andplay-debug.apk.sha256`；未在手机验证该 APK。前轮音乐稳定性观察来自构建 `94ae9756b71327a3cd991c4c9c007c41194a52e0d0acf4c29c8167c11d133dab`，不与后续离线结果合并计算稳定性。
 
 验收证据统一记录：日期、手机型号与系统、CarWith/CarLife 版本、APK 与 H.264 的 SHA-256、完整命令、脱敏时序日志、`ffprobe` 结果和车机型号/固件。认证签名、AES 密钥、配对材料和个人日志不得入仓。
 

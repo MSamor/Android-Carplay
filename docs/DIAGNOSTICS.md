@@ -11,13 +11,13 @@ disclosed `remote/debug` diagnostic export described below is unredacted.
    No computer, root or Shizuku is required.
 2. If the app disappeared, reopen and export immediately. Do not reinstall or
    clear app data first: recent previous-process evidence is included automatically.
-3. Review the text, then choose **分享文件**. Files are in `Download/mcarplay/`.
+3. Review the text, then choose **分享文件**. Files are in `Download/andplay/`.
    Nothing is automatically uploaded.
 4. Include the report ID, local failure time, reproduction steps, receiver model
    and firmware, screen message, and whether video, audio and touch work.
    Do not include passwords, pairing material or location screenshots.
 
-For CarWith entry-stage failures, allowing **Notification access** for mcarplay
+For CarWith entry-stage failures, allowing **Notification access** for andplay
 lets the report show whether a CarWith notification was observed while the seven
 ports were closed. This reuses the existing media/music permission; it records
 only the fixed CarWith package presence, foreground-service flag and timing, not
@@ -239,7 +239,7 @@ Apps cannot enable or read the Bluetooth HCI snoop log, so the main screen's
 "Bluetooth capture analysis" page (`diagnostics/btsnoop/`) analyzes a bug report
 instead. The user sets the HCI log to *Enabled* (on Android 13 the GD stack treats
 *Filtered* as off), restarts Bluetooth, reproduces, takes a bug report and shares it
-to mcarplay (`ACTION_SEND_MULTIPLE`, `application/vnd.android.bugreport`) or picks the
+to andplay (`ACTION_SEND_MULTIPLE`, `application/vnd.android.bugreport`) or picks the
 zip or a raw `btsnoop_hci.log`. The page streams `FS/data/misc/bluetooth/logs/btsnoop_hci.log*`
 out of the zip (one nested zip level) without copying, storing or uploading it.
 
@@ -263,7 +263,7 @@ A capture shows only what was on the air during that run; it is not vehicle-comp
 ## Maintainer workflow
 
 ```bash
-python3 tools/analyze_diagnostics.py /path/to/mcarplay-log-...-diagnostics.txt
+python3 tools/analyze_diagnostics.py /path/to/andplay-log-...-diagnostics.txt
 ```
 
 The offline tool summarizes the last five retained attempts. `python3 tools/compare_diagnostics.py baseline.txt candidate.txt`
@@ -280,11 +280,11 @@ only a denial is.
 ### Remote connection/source diagnostic APK
 
 ```bash
-./gradlew -Pmcarplay.diagnosticsBuild=true :app:assembleRemoteDebug
+./gradlew -Pandplay.diagnosticsBuild=true :app:assembleRemoteDebug
 ```
 
 This produces `app/build/outputs/apk/remote/debug/app-remote-debug.apk`, package
-`com.mcarplay.app.rd`, version `0.1.3-rd-diag3-debug`. It can update the existing
+`com.andplay.app.rd`, version `0.1.3-rd-diag3-debug`. It can update the existing
 remote debug app when signed with the same debug key. Bridge settings and phone
 identity stay in that app's storage; it does not update the standard app.
 Stop the standard app before a controlled test. Start the diagnostic app, select
@@ -293,10 +293,10 @@ list. After about a minute, export the report and note whether the head unit
 labels the phone as supporting wireless CarPlay.
 
 For a standalone source failure, stop CarPlay and other CarLife sessions, keep
-the phone unlocked and mcarplay in front, then run **CarWith 出流自检** for about
+the phone unlocked and andplay in front, then run **CarWith 出流自检** for about
 30 s and export. This does not require a head unit. The snapshot distinguishes
 which of the seven ports is still pending from handshake/first-frame failures.
-The older `-Pmcarplay.btDiagnosticsBuild=true` flag remains an alias for this
+The older `-Pandplay.btDiagnosticsBuild=true` flag remains an alias for this
 diagnostic build; it no longer produces the earlier `btdiag1` version.
 
 The existing bridge log stream and support export both include the diagnostics.
@@ -321,8 +321,8 @@ vehicle compatibility; the affected user's phone/head unit must still be reteste
 | `PAIRING_FAILED` | AirPlay pairing responses and receiver state. |
 | `SETUP_FAILED` | SETUP status and advertised capabilities. |
 | `CARWITH_FAILED` | Component versions, entry, original permissions, handshake and source video. |
-| `CARWITH_ENTRY_BLOCKED` | CarWith's seven listeners never appeared and the entry was requested while mcarplay was not in the foreground. Android/MIUI can drop such a background activity start without an error; on Xiaomi allow "Display pop-up windows while running in the background" (后台弹出界面) or keep mcarplay in front, then reconnect. When the Xiaomi permission is denied, mcarplay offers a shortcut to it before connecting. |
-| `CARWITH_ENTRY_NOT_OBSERVED` | The notification listener was bound, no CarWith notification was observed during the wait, and the seven ports stayed closed. This is not proof that CarWith's code never ran, but it points to entry/activation rather than the later protocol. Keep mcarplay in front and start Baidu CarLife wireless connection from CarWith settings. |
+| `CARWITH_ENTRY_BLOCKED` | CarWith's seven listeners never appeared and the entry was requested while andplay was not in the foreground. Android/MIUI can drop such a background activity start without an error; on Xiaomi allow "Display pop-up windows while running in the background" (后台弹出界面) or keep andplay in front, then reconnect. When the Xiaomi permission is denied, andplay offers a shortcut to it before connecting. |
+| `CARWITH_ENTRY_NOT_OBSERVED` | The notification listener was bound, no CarWith notification was observed during the wait, and the seven ports stayed closed. This is not proof that CarWith's code never ran, but it points to entry/activation rather than the later protocol. Keep andplay in front and start Baidu CarLife wireless connection from CarWith settings. |
 | `CARWITH_ENTRY_STATUS_UNKNOWN` | The seven ports stayed closed and no notification listener was bound. The report cannot decide whether the CarWith entry ran. Use the CarWith settings entry manually; allowing notification access improves only future diagnostics. |
 | `CARWITH_LISTENERS_PENDING` | A CarWith notification was observed, but the seven ports stayed closed. CarWith reached at least its notification/service phase; check the CarWith and Xiaomi CarLife versions and restart the factory wireless connection. |
 | `CARWITH_PROTOCOL_SILENT` | All seven ports connected but the command channel delivered no CarLife frames. Listening sockets are not a valid cast session. Stop the existing CarWith connection and restart Baidu CarLife wireless connection from CarWith settings. |
@@ -401,7 +401,7 @@ standard 和所有 release 保持脱敏；服务器只读日志 API 仍按原规
 
 蓝牙抓包分析：普通应用不能开启或读取 HCI 日志，所以主界面「蓝牙抓包分析」改为分析系统错误报告。
 开发者选项里把「蓝牙 HCI 信息收集日志」设为「已启用」（Android 13 的「已过滤」等于关闭），关开一次蓝牙后复现，
-再「提交错误报告」并分享给 mcarplay，或在页面里选择 zip / `btsnoop_hci.log`。文件只在本机流式解析，不复制、不保存、不上传；
+再「提交错误报告」并分享给 andplay，或在页面里选择 zip / `btsnoop_hci.log`。文件只在本机流式解析，不复制、不保存、不上传；
 结果以 `BTSNOOP:` 写入诊断日志，只含时间、计数、CoD、服务 UUID 和结论（EIR 是否含 CarPlay、车机 SDP 是否收到 CarPlay 记录或中途停止续传），
 不含地址、设备名、服务名和链路密钥。错误报告原件含大量个人信息，不要转发。
 
@@ -417,8 +417,8 @@ There is no arbitrary remote shell or ADB command execution field.
 Choose either an already running, authorized Shizuku instance, or grant the remote package development permissions from a computer:
 
 ```sh
-adb shell pm grant com.mcarplay.app.rd android.permission.READ_LOGS
-adb shell pm grant com.mcarplay.app.rd android.permission.DUMP
+adb shell pm grant com.andplay.app.rd android.permission.READ_LOGS
+adb shell pm grant com.andplay.app.rd android.permission.DUMP
 ```
 
 Root is not required for the ADB grant route. Keep the remote app in the foreground and allow the system's device-log prompt
@@ -427,8 +427,8 @@ Without Shizuku or READ_LOGS, export stops with these instructions rather than p
 Without DUMP, the ADB route marks service sections unavailable. To revoke these development grants:
 
 ```sh
-adb shell pm revoke com.mcarplay.app.rd android.permission.READ_LOGS
-adb shell pm revoke com.mcarplay.app.rd android.permission.DUMP
+adb shell pm revoke com.andplay.app.rd android.permission.READ_LOGS
+adb shell pm revoke com.andplay.app.rd android.permission.DUMP
 ```
 
 The report contains up to 2,000 recent logcat records for fixed CarWith/CarLife, CTA/security-center, activity-manager,
@@ -437,5 +437,5 @@ System activity-manager tags can also mention other apps. Each command retains a
 concurrent draining and a deadline (5 seconds; 30 seconds for the ADB logcat consent prompt). Exit, timeout and truncation
 are reported independently; a saved file or missing event does not establish successful/failed component execution.
 Files are always passed through `DiagnosticRedactor`, including on raw remote-debug builds, and saved separately to
-`Download/mcarplay/mcarplay-carwith-system-*.txt`. Review before sharing; arbitrary third-party log text may contain private data.
+`Download/andplay/andplay-carwith-system-*.txt`. Review before sharing; arbitrary third-party log text may contain private data.
 The permissions, UI, collector and bridge command are all in `src/remote`; standard builds do not include them.

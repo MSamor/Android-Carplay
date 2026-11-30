@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from logbot.redact import redact
 
-SYSTEM_PROMPT = """你是 mcarplay 的日志诊断助手。mcarplay 是安卓 APK：从小米 CarWith 取画面/声音/触控，再作为 CarPlay 手机端
+SYSTEM_PROMPT = """你是 andplay 的日志诊断助手。andplay 是安卓 APK：从小米 CarWith 取画面/声音/触控，再作为 CarPlay 手机端
 （蓝牙 iAP2 + Wi-Fi/AirPlay）连接无线 CarPlay 接收端（车机或盒子）。连接阶段依次为：连接准备、等待车机蓝牙、连接车机网络、
 解析接收端、AirPlay 配对、建立 CarPlay 会话、等待 CarWith 首帧、传输画面。
 

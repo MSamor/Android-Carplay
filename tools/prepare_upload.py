@@ -46,9 +46,9 @@ def source_files() -> list[Path]:
 def main() -> None:
     files = source_files()
     output = ROOT / "dist" / "github-upload"
-    archive = ROOT / "dist" / "mcarplay-source.zip"
+    archive = ROOT / "dist" / "andplay-source.zip"
     if output.exists() or output.is_symlink() or archive.exists() or archive.is_symlink():
-        raise SystemExit("Upload output already exists; move or remove dist/github-upload and dist/mcarplay-source.zip first.")
+        raise SystemExit("Upload output already exists; move or remove dist/github-upload and dist/andplay-source.zip first.")
     output.mkdir(parents=True)
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
         for path in files:

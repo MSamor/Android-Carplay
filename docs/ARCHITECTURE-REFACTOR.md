@@ -44,7 +44,7 @@ Phase 2h（2026-11-25，已合入 `dev` @ `9772b7f` / #132）完成 Phase 2 收�
 `retireSession`/B-13 `VideoSender.onEnded`/`disconnect` 三路径恢复策略，锁与日志逐字保持）；
 同时消除 3.1 节与 `ArchitectureRulesTest` 允许清单中的 4 处引擎→上层反向依赖（`CarLifeDiagnostics` 改为注入
 `CarLifeDiagnosticsHost`、`ExternalHuController` 改为注入 `log`、`BtSnoopActivity` 迁入 `ui/` 并同步清单与入口），
-`ArchitectureRulesTest` 允许清单缩减至 3.1 节明确保留的唯一静态广播入口 `bt/CarBluetoothReceiver.kt -> com.mcarplay.app.service`。
+`ArchitectureRulesTest` 允许清单缩减至 3.1 节明确保留的唯一静态广播入口 `bt/CarBluetoothReceiver.kt -> com.andplay.app.service`。
 Phase 3a（本 PR，2026-11-25，基线 `dev` @ `9772b7f`，已合入 2h / #132）落位真实 `AttemptScope` 与并行双判（零行为变化）：
 补全 `session/AttemptScope` 契约（`AttemptCancelled`、`cancelReason`/`cancel`/`checkActive`/`own`/`await`/`sleep`），
 新增 `session/RealAttemptScope`（单调取消、独立 `supersede`、锁外 LIFO 资源清理、无中断污染 `sleep`、Per-Waiter 叶锁 `await`）、
@@ -59,7 +59,7 @@ Phase 3b（2026-11-26，已合入 `dev` @ `9ac1b4c` / #135）把阻塞等待迁�
 ## 1. 背景与目标
 
 协议层（`carlife/`、`iap2/`、`airplay/`、`bt/`、`net/`、`video/`、`audio/`）的分包和单测覆盖整体健康；问题集中在把它们串起来的
-编排层 [`SessionController.kt`](../app/src/main/java/com/mcarplay/app/SessionController.kt)。近几个版本的回归（「连上约 3 秒即断」
+编排层 [`SessionController.kt`](../app/src/main/java/com/andplay/app/SessionController.kt)。近几个版本的回归（「连上约 3 秒即断」
 「僵尸轮次堵门」「SETUP 后控制通道被关」「旧轮迟到回调停掉新一轮发送端」）都出在**轮次归属与收尾时机**上，而这部分恰好没有
 单元测试，只能靠实车回归兜底。
 
@@ -79,11 +79,11 @@ Phase 3b（2026-11-26，已合入 `dev` @ `9ac1b4c` / #135）把阻塞等待迁�
 ### 2.1 保留的设计
 
 - **按协议边界分包**，底层大多可单测（123 个测试文件、约 1.57 万行，含 `replay/` 协议回放）。
-- **兼容策略集中**：[`ReceiverCompatibility.Policy`](../app/src/main/java/com/mcarplay/app/compat/ReceiverCompatibility.kt)
+- **兼容策略集中**：[`ReceiverCompatibility.Policy`](../app/src/main/java/com/andplay/app/compat/ReceiverCompatibility.kt)
   「协议事实 → 可解释策略」，车机例外以带日期证据的字段登记。重构后要让它成为流程读取车型差异的**唯一**入口。
 - **诊断体系独立**：`ConnectionTimeline` / `DiagnosticCode` / `DiagnosticRedactor` 与 `tools/logbot/rules.py` 对齐。
 - **会话归进程级单例**（2026-10-11 决策）：Activity 只挂屏，销毁重建不影响管线。这条保留，只是单例变薄。
-- **[`CarLifeStateMachine`](../app/src/main/java/com/mcarplay/app/carlife/CarLifeStateMachine.kt) 是现成范本**：
+- **[`CarLifeStateMachine`](../app/src/main/java/com/andplay/app/carlife/CarLifeStateMachine.kt) 是现成范本**：
   「socket I/O 与定时器在 `CarLifeSession`，本类只管协议顺序、一次性守卫与转移」。CarPlay 侧照此分离。
 
 ### 2.2 问题与数据
@@ -91,13 +91,13 @@ Phase 3b（2026-11-26，已合入 `dev` @ `9ac1b4c` / #135）把阻塞等待迁�
 | 项 | 数据（基线） |
 | --- | --- |
 | `SessionController` 体量 | 4216 行；46 个 `@Volatile`、100+ 个可变状态；近 400 次提交中 39 次改动（全仓最高） |
-| 会话主流程 | [`onCarPlayEndpoint`](../app/src/main/java/com/mcarplay/app/SessionController.kt:3149) 单个闭包约 980 行，最深缩进 64 列（约 16 层），`Bg.run` 内再嵌 `Bg.run`，内部定义 `newClient()`/`newScreenSender()`/`failure()` |
+| 会话主流程 | [`onCarPlayEndpoint`](../app/src/main/java/com/andplay/app/SessionController.kt:3149) 单个闭包约 980 行，最深缩进 64 列（约 16 层），`Bg.run` 内再嵌 `Bg.run`，内部定义 `newClient()`/`newScreenSender()`/`failure()` |
 | 单测覆盖 | 只有尾部纯函数 `pairingFallback` 有测试；另两处测试直接改写单例字段（`currentClient`、`connectCancelled`、`videoSender`） |
 | 取消方式 | `connectCancelled` 62 处、`wasCancelled()` 23 处、`ownsConnection()` 17 处、`sessionStarting` 27 处；24 处 latch/sleep/await 阻塞等待，取消只能等它们自己醒来后查标志 |
-| 收尾语义混用 | [`retireSession()`](../app/src/main/java/com/mcarplay/app/SessionController.kt:1165) 既是每轮配对起步的重置，也是终态收尾的一部分；注释里记着「绝不能 detach BT」「绝不能 resetAll」 |
+| 收尾语义混用 | [`retireSession()`](../app/src/main/java/com/andplay/app/SessionController.kt:1165) 既是每轮配对起步的重置，也是终态收尾的一部分；注释里记着「绝不能 detach BT」「绝不能 resetAll」 |
 | 车型名散落 | 非注释代码行出现车型/接收端名：`SessionController` 132、`AirPlayClient` 65、`AudioSender` 53、`MainActivity` 47 |
 | UI 读状态 | 英雄卡靠轮询 `isSessionRunning() \|\| sessionStarting.get()` 与 `videoSender?.framesSentTotal` 推断状态；`ConnectionStage` 只用于诊断展示，不驱动逻辑 |
-| 其他大类 | [`AirPlayClient.kt`](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt) 3609 行、69 个可变字段（RTSP、配对、info 探测、iAP 隧道、音频协商、屏幕流、event channel 同类）；`MainActivity` 2317 行 |
+| 其他大类 | [`AirPlayClient.kt`](../app/src/main/java/com/andplay/app/airplay/AirPlayClient.kt) 3609 行、69 个可变字段（RTSP、配对、info 探测、iAP 隧道、音频协商、屏幕流、event channel 同类）；`MainActivity` 2317 行 |
 
 ### 2.3 现存的轮次归属机制
 
@@ -140,7 +140,7 @@ Phase 3b（2026-11-26，已合入 `dev` @ `9ac1b4c` / #135）把阻塞等待迁�
 收尾步骤目前分三处手工维护，彼此不同步；2026-10-19「会话断了 45 秒后手机屏突然变黑」与 2026-10-23「熄火后 shell 兜底网络遗留」
 都是其中一处漏了步骤（附录 B-13、B-14）。
 
-| 步骤 | 每轮重置 [`retireSession()`](../app/src/main/java/com/mcarplay/app/SessionController.kt:1165) | 车机拆流 `VideoSender.onEnded`（[3833](../app/src/main/java/com/mcarplay/app/SessionController.kt:3833) 起） | 终态 [`disconnect()`](../app/src/main/java/com/mcarplay/app/SessionController.kt:972) |
+| 步骤 | 每轮重置 [`retireSession()`](../app/src/main/java/com/andplay/app/SessionController.kt:1165) | 车机拆流 `VideoSender.onEnded`（[3833](../app/src/main/java/com/andplay/app/SessionController.kt:3833) 起） | 终态 [`disconnect()`](../app/src/main/java/com/andplay/app/SessionController.kt:972) |
 | --- | --- | --- | --- |
 | 停视频发送端 | ✓ | 自身已结束 | ✓ |
 | 停 CarLife 源并释放 lease | ✓ | ✓ | ✓ |
@@ -240,8 +240,8 @@ enum class EndReason { ROUND_RESET, RECEIVER_ENDED, TERMINAL }
 
 | 场景 | 基线位置 | 条件 |
 | --- | --- | --- |
-| 配对降级的「BT 退役重试」 | [3420](../app/src/main/java/com/mcarplay/app/SessionController.kt:3420) | `pairingFallback().useBtRetireHack`：`Policy.allowBluetoothRetireRetry`、本轮尝试过配对、pair-setup 未被拒、未遇 403 |
-| 空端点等待超时 | [2725](../app/src/main/java/com/mcarplay/app/SessionController.kt:2725) | 等晚到 0x4301 满 5 分钟且没有新一轮接手 |
+| 配对降级的「BT 退役重试」 | [3420](../app/src/main/java/com/andplay/app/SessionController.kt:3420) | `pairingFallback().useBtRetireHack`：`Policy.allowBluetoothRetireRetry`、本轮尝试过配对、pair-setup 未被拒、未遇 403 |
+| 空端点等待超时 | [2725](../app/src/main/java/com/andplay/app/SessionController.kt:2725) | 等晚到 0x4301 满 5 分钟且没有新一轮接手 |
 
 因此 `Attempt` 不直接持有 BT 句柄，但可以通过 `ConnectionSession` 提供的两个具名请求触发：
 `retireBluetoothForPairingRetry()` 与 `dropBluetoothAfterEndpointTimeout()`。除这两个入口外，流程代码没有其他 detach 途径；
@@ -390,7 +390,7 @@ interface SessionEnvironment {
 
 ### Phase 0：护栏（不改行为，可随时合入）
 
-已完成（`app/src/test/java/com/mcarplay/app/architecture/`）：
+已完成（`app/src/test/java/com/andplay/app/architecture/`）：
 
 - `ArchitectureRulesTest`：扫描主源码中去掉注释与字符串后的代码，断言 3.1 的依赖方向，并执行 3.6 的车型名规则；
   允许清单登记 6 处现有例外，例外修复后若不删清单条目，测试同样失败；每个顶层包都必须归类。
@@ -399,7 +399,7 @@ interface SessionEnvironment {
   `POWER: 未豁免电池优化`、`VIDEO: 转码统计`）必须仍出现在主源码的字符串字面量里；`STAGE_LABELS` 与 `ConnectionStage` 的名称和
   文案一致，`CODE_ADVICE` 覆盖全部 `DiagnosticCode`。
 - `KotlinSourceTest`：覆盖上面两项依赖的词法拆分（嵌套块注释、字符串模板、原始字符串、字符字面量、转义引号）。
-- 已做反向验证：在 `net/EndpointHosts.kt` 加一行 `import com.mcarplay.app.SessionController`，并把 `VIDEO: 转码统计` 改成别的措辞，
+- 已做反向验证：在 `net/EndpointHosts.kt` 加一行 `import com.andplay.app.SessionController`，并把 `VIDEO: 转码统计` 改成别的措辞，
   对应两个测试都失败；验证后已还原。
 - 历史事故对照表（附录 B）。
 - 对比脚本 `tools/compare_diagnostics.py`（附 `test_compare_diagnostics.py`），用法与判据见第 6 节。`LogContractTest` 同时守住它依赖的
@@ -539,7 +539,7 @@ python3 tools/compare_diagnostics.py 基准报告.txt 候选报告.txt
 
 ## 9. 待确认问题
 
-1. 新包名用 `session/` 是否可以，还是倾向放在根包 `com.mcarplay.app` 下？
+1. 新包名用 `session/` 是否可以，还是倾向放在根包 `com.andplay.app` 下？
 2. `SessionSnapshot` 用简单的监听器回调（与现有 `logListener` 一致），还是引入 `androidx.lifecycle` 的 `LiveData`/`StateFlow`？
    方案默认前者，不新增依赖。
 3. 分级回归（T1 只跑一台测试台接收端的 3 个场景）是否可以接受？这改变了「合并 main 必跑四台」的惯例，仅限标为行为保持的 PR。
@@ -550,7 +550,7 @@ python3 tools/compare_diagnostics.py 基准报告.txt 候选报告.txt
 ## 附录 A：回归记录模板
 
 T1、T2 以及 Phase 0 的基线，每台接收端填一份，贴进 PR 描述。支持报告保持脱敏，存放在仓库之外（例如本机
-`~/mcarplay-regression/<日期>-<接收端>/`），这里只写文件名。真车上观察到的新现象按 AGENTS.md 另记到 `docs/CARWITH-ENTRY-FINDINGS.md`。
+`~/andplay-regression/<日期>-<接收端>/`），这里只写文件名。真车上观察到的新现象按 AGENTS.md 另记到 `docs/CARWITH-ENTRY-FINDINGS.md`。
 T1 只填前三个场景。
 
 ```text

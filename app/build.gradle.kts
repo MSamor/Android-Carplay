@@ -12,25 +12,25 @@ plugins {
  * 经典原因（系统只看 versionCode，填小了用户装不上新包，且不会有任何提示）。
  * 0.x 表示实验性阶段；发布前只需改这一行。
  *
- * Optional signed build suffix: -Pmcarplay.buildNumber=N.
+ * Optional signed build suffix: -Pandplay.buildNumber=N.
  * Tagged releases use the base version; update it before publishing a new tag.
  */
 val appVersionName = "0.1.7"
 // 可覆盖安装的 remote 诊断包；兼容第一版诊断包的构建参数。
 val diagnosticsBuild =
     providers
-        .gradleProperty("mcarplay.diagnosticsBuild")
-        .orElse(providers.gradleProperty("mcarplay.btDiagnosticsBuild"))
+        .gradleProperty("andplay.diagnosticsBuild")
+        .orElse(providers.gradleProperty("andplay.btDiagnosticsBuild"))
         .orNull == "true"
 val releaseTag =
-    providers.gradleProperty("mcarplay.releaseTag").orNull
+    providers.gradleProperty("andplay.releaseTag").orNull
         ?: if (providers.environmentVariable("GITHUB_REF_TYPE").orNull == "tag") {
             providers.environmentVariable("GITHUB_REF_NAME").orNull.orEmpty()
         } else {
             ""
         }
 check(releaseTag.isEmpty() || Regex("v${Regex.escape(appVersionName)}(?:-test\\.[0-9]+)?").matches(releaseTag)) {
-    "mcarplay.releaseTag must match the application base version"
+    "andplay.releaseTag must match the application base version"
 }
 val appVersionCode =
     appVersionName
@@ -38,7 +38,7 @@ val appVersionCode =
         .let { (major, minor, patch) -> major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt() }
 
 /**
- * 预发布构建号（CI 每次推送传 `-Pmcarplay.buildNumber=<run_number>`）。
+ * 预发布构建号（CI 每次推送传 `-Pandplay.buildNumber=<run_number>`）。
  *
  *  - `versionName` 追加 `.N`：`0.1.13` → `0.1.13.42`；
  *  - `versionCode` 把低 4 位留给构建号：`113` → `1_130_042`。
@@ -52,15 +52,15 @@ val appVersionCode =
  */
 val buildNumberText =
     providers
-        .gradleProperty("mcarplay.buildNumber")
+        .gradleProperty("andplay.buildNumber")
         .orNull
         ?.takeIf { it.isNotBlank() }
 val buildNumber = buildNumberText?.toIntOrNull()
 check(buildNumberText == null || buildNumber != null) {
-    "mcarplay.buildNumber 必须是整数（收到 \"$buildNumberText\"）"
+    "andplay.buildNumber 必须是整数（收到 \"$buildNumberText\"）"
 }
 check(buildNumber == null || buildNumber in 1..9_999) {
-    "mcarplay.buildNumber 必须在 1..9999（versionCode 的低 4 位留给构建号），当前=$buildNumber"
+    "andplay.buildNumber 必须在 1..9999（versionCode 的低 4 位留给构建号），当前=$buildNumber"
 }
 val effectiveVersionName = if (buildNumber == null) appVersionName else "$appVersionName.$buildNumber"
 val effectiveVersionCode =
@@ -69,7 +69,7 @@ val effectiveVersionCode =
 /**
  * 发布签名配置：从仓库外的 `keystore.properties` 读取（已在 .gitignore 排除）。
  * 文件缺失时 release 退回 **debug 签名**——只给 fork 者/本地验证用；
- * CI 预发布构建（带 `-Pmcarplay.buildNumber`）会直接失败，不会出 debug 签名的「正式版」。
+ * CI 预发布构建（带 `-Pandplay.buildNumber`）会直接失败，不会出 debug 签名的「正式版」。
  *
  * 密钥泄露 = 任何人可签发你的更新，因此 keystore 与密码**绝不入库**。
  */
@@ -78,7 +78,7 @@ val keystoreProps =
     Properties().apply {
         if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
     }
-val releaseStoreFile = keystoreProps.getProperty("storeFile") ?: providers.environmentVariable("MCARPLAY_KEYSTORE_FILE").orNull
+val releaseStoreFile = keystoreProps.getProperty("storeFile") ?: providers.environmentVariable("ANDPLAY_KEYSTORE_FILE").orNull
 val releaseStorePassword = keystoreProps.getProperty("storePassword") ?: providers.environmentVariable("KEYSTORE_PASSWORD").orNull
 val releaseKeyAlias = keystoreProps.getProperty("keyAlias") ?: providers.environmentVariable("KEY_ALIAS").orNull
 val releaseKeyPassword = keystoreProps.getProperty("keyPassword") ?: providers.environmentVariable("KEY_PASSWORD").orNull
@@ -87,7 +87,7 @@ val hasReleaseKeystore = listOf(releaseStoreFile, releaseStorePassword, releaseK
 /**
  * 远程调试版预置服务器（仅 remoteDebug 写入 BuildConfig；首次打开仍弹确认框）。
  * 地址与密钥属于私有部署信息，只从不入库的 `local.properties` 或 Gradle 属性读取：
- * `mcarplay.bridgeUrl=ws://host:8787`、`mcarplay.bridgeKey=…`。缺省时退回手动填写。
+ * `andplay.bridgeUrl=ws://host:8787`、`andplay.bridgeKey=…`。缺省时退回手动填写。
  */
 val localProps =
     Properties().apply {
@@ -96,12 +96,12 @@ val localProps =
     }
 
 fun bridgePreset(name: String): String = (providers.gradleProperty(name).orNull ?: localProps.getProperty(name)).orEmpty().trim()
-val bridgePresetUrl = bridgePreset("mcarplay.bridgeUrl")
-val bridgePresetKey = bridgePreset("mcarplay.bridgeKey")
+val bridgePresetUrl = bridgePreset("andplay.bridgeUrl")
+val bridgePresetKey = bridgePreset("andplay.bridgeKey")
 check(Regex("""(wss?://[^\s"\\]+)?""").matches(bridgePresetUrl) && Regex("""[A-Za-z0-9_-]*""").matches(bridgePresetKey)) {
-    "mcarplay.bridgeUrl must be a ws:// or wss:// URL and mcarplay.bridgeKey must be alphanumeric"
+    "andplay.bridgeUrl must be a ws:// or wss:// URL and andplay.bridgeKey must be alphanumeric"
 }
-val requireReleaseSigning = providers.gradleProperty("mcarplay.requireReleaseSigning").orNull == "true"
+val requireReleaseSigning = providers.gradleProperty("andplay.requireReleaseSigning").orNull == "true"
 
 // 预发布/CI 构建（带构建号）禁止落到 debug 签名：宁可构建失败，也不要把一个
 // 日后无法被正式包覆盖安装的「正式版」发出去。
@@ -110,12 +110,20 @@ check((buildNumber == null && !requireReleaseSigning) || hasReleaseKeystore) {
 }
 
 android {
-    namespace = "com.mcarplay.app"
+    namespace = "com.andplay.app"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
+    ndkVersion = "27.0.12077973"
+    packaging.resources.excludes.add("META-INF/versions/**/OSGI-INF/MANIFEST.MF")
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/shizuku/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
 
     defaultConfig {
-        applicationId = "com.mcarplay.app"
+        applicationId = "com.andplay.app"
         minSdk = 31
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -164,7 +172,7 @@ android {
         debug {
             // **不要加 applicationIdSuffix**：本项目 debug 包就是日常使用的包——
             // Shizuku 授权是按包名授予的，改包名会要求重新授权；AGENTS.md 里的
-            // `run-as com.mcarplay.app` 调试链路也会一起失效。
+            // `run-as com.andplay.app` 调试链路也会一起失效。
             versionNameSuffix = "-debug"
         }
     }
@@ -180,6 +188,7 @@ android {
 
     buildFeatures {
         aidl = true
+        prefab = true
         // remote 变体读 BuildConfig.VERSION_NAME 上报服务器（AGP 8 默认关闭）
         buildConfig = true
     }
@@ -285,6 +294,9 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.7")
     runtimeOnly("org.slf4j:slf4j-nop:2.0.7")
     // 隐形屏模式：shell 权限（无线调试激活，免 root）
+    implementation("io.github.vvb2060.ndk:boringssl:20250114")
+    implementation("org.conscrypt:conscrypt-android:2.5.3")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
 

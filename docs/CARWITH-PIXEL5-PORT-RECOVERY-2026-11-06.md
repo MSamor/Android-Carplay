@@ -1,29 +1,29 @@
 # Pixel 5 / AOSP 上 CarWith 七口恢复说明（2026-11-06）
 
 本文记录一次台架排查：为什么 Pixel 5 上的 CarWith 一直没有出现七个 CarLife 监听端口，以及最终怎样让端口出现。
-结论只适用于受控测试台，不是 mcarplay 的产品修复、无 root 方案或真车兼容性证明。
+结论只适用于受控测试台，不是 andplay 的产品修复、无 root 方案或真车兼容性证明。
 
 ## 结论摘要
 
-七个端口由 CarWith/CarLife 创建并监听，mcarplay 只是客户端。`7240` 返回 `ECONNREFUSED` 时，mcarplay 的连接代码
-还没有进入协议阶段，不能把它当成 mcarplay 的 TCP 或 CarLife 解析失败。
+七个端口由 CarWith/CarLife 创建并监听，andplay 只是客户端。`7240` 返回 `ECONNREFUSED` 时，andplay 的连接代码
+还没有进入协议阶段，不能把它当成 andplay 的 TCP 或 CarLife 解析失败。
 
 本次端口不出现有三层原因，必须同时处理：
 
 1. **CarWith 在 AOSP 上尝试创建 MIUI 私有窗口，进程被拒绝后崩溃或提前退出。**
 2. **绕开正常 UI 直接启动服务后，`ConnectTypeUtil` 仍为 `none`，没有进入 CarLife Wi-Fi AP 准备路径。**
-3. **mcarplay 切到前台启动接收端时，CarWith 的 `CastingActivity.onStop()` 主动拆掉投屏并清理连接。**
+3. **andplay 切到前台启动接收端时，CarWith 的 `CastingActivity.onStop()` 主动拆掉投屏并清理连接。**
 
 台架上的恢复方式是：用 Frida 临时修改 CarWith 的连接状态、跳过两个 AOSP 不支持的窗口辅助调用，并在 CarLife
 会话存续期间阻止 `onStop()` 清链；随后由 root 启动 CarWith 的 `CarlinkService`。处理后七口持续监听，
-mcarplay 能附着七路并持续收到、发送视频。
+andplay 能附着七路并持续收到、发送视频。
 
 ## 测试环境
 
 - 发射端：Google Pixel 5，LineageOS/AOSP Android 16。
 - CarWith：`3.0.1-20240722`。
 - 接收端：vivo Pad Air 上的 DiPlay。
-- 桥接端：mcarplay debug 构建。
+- 桥接端：andplay debug 构建。
 - 设备序列、无线 ADB 端口、配对码、手机和接收端 IP 均不记录；复现时使用 `<device>`、`<phone-ip>` 和
   `<receiver-ip>` 占位。
 
@@ -46,14 +46,14 @@ mcarplay 能附着七路并持续收到、发送视频。
 
 ## 现象与最早失败点
 
-现象是 CarWith 没有可用投屏会话，mcarplay 日志反复出现 `7240 ECONNREFUSED`。设备上执行：
+现象是 CarWith 没有可用投屏会话，andplay 日志反复出现 `7240 ECONNREFUSED`。设备上执行：
 
 ```bash
 adb -s <device> shell "su -c 'ss -ltn'" |
   rg ':(7240|8240|9240|9241|9242|9340|9440)\b'
 ```
 
-没有任何七口监听。`ECONNREFUSED` 的含义是目标端口没有监听者；此时失败发生在 mcarplay 建立 TCP 之前，
+没有任何七口监听。`ECONNREFUSED` 的含义是目标端口没有监听者；此时失败发生在 andplay 建立 TCP 之前，
 因此不能通过修改 CarLife 协议、认证、AES 或视频解析来解决。
 
 ## 为什么端口没有出现
@@ -85,7 +85,7 @@ com.carwith.common.utils.d.i()     // type 2006, surface refresh helper
 这些窗口不是 CarLife 媒体协议的一部分，但异常发生在 CarWith 进程内。进程退出后，CarLife 监听线程不会启动，
 外部只会看到七口不存在和 `7240 ECONNREFUSED`。
 
-因此第一层不是“mcarplay 没连上”，而是**源端没有活到能监听七口的状态**。
+因此第一层不是“andplay 没连上”，而是**源端没有活到能监听七口的状态**。
 
 ### 2. 直接启动服务绕过了正常 UI 的连接状态
 
@@ -113,9 +113,9 @@ ConnectTypeUtil.j()  // 类型包含 wifi
 
 只有 `Baidu_ap` 而没有 `wifi_ap_carlife_connect`，服务虽然收到启动命令，仍可能停在错误状态。
 
-### 3. mcarplay 切到前台时 CarWith 主动清链
+### 3. andplay 切到前台时 CarWith 主动清链
 
-即使前两层已经处理，七口仍可能在 mcarplay 进入前台后立即消失。原因是 CarWith 的
+即使前两层已经处理，七口仍可能在 andplay 进入前台后立即消失。原因是 CarWith 的
 `CastingActivity.onStop()` 在亮屏、已解锁且交互状态下调用 `e1()`。`e1()` 会：
 
 1. 清理当前连接；
@@ -123,7 +123,7 @@ ConnectTypeUtil.j()  // 类型包含 wifi
 3. 调用 `CarlinkService.k()` 结束投屏状态机；
 4. 执行 `finishAndRemoveTask()`。
 
-这适合手机端 CarWith 的正常交互，却和当前台架拓扑冲突：mcarplay 必须在前台启动接收端并连接源端，而 CarWith
+这适合手机端 CarWith 的正常交互，却和当前台架拓扑冲突：andplay 必须在前台启动接收端并连接源端，而 CarWith
 把它视为“用户离开了投屏”。
 
 现场 Frida 输出重复确认了这条路径：
@@ -133,7 +133,7 @@ ConnectTypeUtil.j()  // 类型包含 wifi
 [preserve] ignore connection type reset none (was wifi_ap_carlife_connect)
 ```
 
-因此第三层是**CarWith 自己拆链**，不是 mcarplay 主动断开。
+因此第三层是**CarWith 自己拆链**，不是 andplay 主动断开。
 
 ## 最小 Frida hook 做了什么
 
@@ -202,7 +202,7 @@ setInterval(function () {}, 1000);
 | `q.b = true` | 保持连接状态可用，避免旧会话或错误初始化残留 |
 | 跳过 `wms.a.r()` | 不创建 AOSP 拒绝的 `2998` 导航栏窗口 |
 | 跳过两个 `2006` 辅助方法 | 不因 1×1 刷新窗口异常退出 CarWith |
-| 拦截 CarLife 模式下的 `CastingActivity.e1()` | mcarplay 切前台时不主动拆链 |
+| 拦截 CarLife 模式下的 `CastingActivity.e1()` | andplay 切前台时不主动拆链 |
 | 忽略 CarLife 模式下的 `q.k("none")` | 防止其他生命周期路径在台架会话中把状态重置 |
 
 最后保留一个空的 `setInterval`，避免 Frida 脚本注入后因事件循环退出而失去 hook。
@@ -220,7 +220,7 @@ Requires permission not exported from uid 10242
 ```bash
 DEVICE=<device>
 adb -s "$DEVICE" shell '
-  am force-stop com.mcarplay.app
+  am force-stop com.andplay.app
   am force-stop com.miui.carlink
   am force-stop com.baidu.carlife.xiaomi
   logcat -c
@@ -249,7 +249,7 @@ adb -s "$DEVICE" shell "su -c \
    -n com.miui.carlink/com.miui.carlink.castfwk.CarlinkService \
    --ei startType 4 \
    --es carlife_wireless_type Baidu_ap \
-   --es carlife_wireless_type_name mcarplay'"
+   --es carlife_wireless_type_name andplay'"
 ```
 
 成功时 Frida 至少应输出：
@@ -265,36 +265,36 @@ adb -s "$DEVICE" shell "su -c 'ss -ltn'" |
   rg ':(7240|8240|9240|9241|9242|9340|9440)\b'
 ```
 
-应当同时看到七个本地监听端口。只有 `7240` 出现还不算完整，必须等七路都铺好再让 mcarplay 接入。
+应当同时看到七个本地监听端口。只有 `7240` 出现还不算完整，必须等七路都铺好再让 andplay 接入。
 
-### 5. 启动 mcarplay
+### 5. 启动 andplay
 
-让 mcarplay 先附着已经存在的七口，不要让它再把 CarWith 切到另一个新会话。接入后检查 debug 日志：
+让 andplay 先附着已经存在的七口，不要让它再把 CarWith 切到另一个新会话。接入后检查 debug 日志：
 
 ```bash
-adb -s "$DEVICE" shell run-as com.mcarplay.app \
+adb -s "$DEVICE" shell run-as com.andplay.app \
   cat files/main_debug.log |
   rg '7240|8240|9240|9241|9242|9340|9440|allConnected|VIDEO|CARLIFE'
 ```
 
 调试日志可能出现 `allConnectedOnce=true`，随后出现 CarLife 认证、AES 就绪和视频帧计数。这里的帧计数是
-mcarplay 收到的源端帧，不等于接收端已完成长时间动态画面验收。
+andplay 收到的源端帧，不等于接收端已完成长时间动态画面验收。
 
 ## 本次实际观察
 
 - 七个端口 `7240/8240/9240/9241/9242/9340/9440` 均处于监听状态。
-- mcarplay 已建立七路连接并持续发送视频，没有停留在 `7240 ECONNREFUSED`。
+- andplay 已建立七路连接并持续发送视频，没有停留在 `7240 ECONNREFUSED`。
 - 截至 10:54（Asia/Shanghai），源端累计约 `43,821` 帧、`729 MB`，观察时长约 `4,361` 秒。
-- mcarplay 和 CarWith 进程在观察窗口内保持运行。
+- andplay 和 CarWith 进程在观察窗口内保持运行。
 - 会话期间曾意外打开音频，但音频不属于本轮端口恢复的验收范围，不能据此声明音频通过。
 
-这组结果证明：七口缺失问题已被绕过，源端媒体链路能够持续产出并被 mcarplay 消费。它不证明接收端画面长时间
+这组结果证明：七口缺失问题已被绕过，源端媒体链路能够持续产出并被 andplay 消费。它不证明接收端画面长时间
 持续变化、触摸稳定、音频正常或真实车机兼容。
 
 ## 同类表面现象：正常小米手机也可能没有七口
 
 2026-11-04 的一份脱敏报告来自正常小米环境：Xiaomi `M2102J2SC`、Android 13、CarWith
-`4.0.4-20260522`、小米 CarLife `8.6.8`、mcarplay `0.1.4`。它也有 `7240 ECONNREFUSED`，但**不能套用本页
+`4.0.4-20260522`、小米 CarLife `8.6.8`、andplay `0.1.4`。它也有 `7240 ECONNREFUSED`，但**不能套用本页
 Pixel 5 的窗口崩溃结论**。
 
 ### 报告观察
@@ -304,7 +304,7 @@ Pixel 5 的窗口崩溃结论**。
 - 最终一轮导出时的环境显示「后台弹出界面」已允许，CarWith 导出的入口为
   `exported=true enabled=true`，功能开关为 `DEFAULT_ON`，CarWith/CarLife 的关键权限也已授予。
   因此这份报告不能把失败归因于后台启动限制或缺少常规权限；“后台弹出界面”在本轮不是主因。
-- 16:57:44 曾出现另一条路径：mcarplay 在 13 ms 内连接了已经存在的七口，
+- 16:57:44 曾出现另一条路径：andplay 在 13 ms 内连接了已经存在的七口，
   `entry=ATTACHED`、`allConnectedOnce=true`。它发送了 `0x18001`，但 8 秒内没有视频帧；
   自检随后“补请求入口”，到 16:59:07（总计 83.332 秒）七路全部断开，仍是 `frames=0`。
 
@@ -327,7 +327,7 @@ CarWith `4.0.4` 的入口自身还有以下门槛：
 - 首次 CTA、隐私或权限页面尚未确认时，入口等待或退出；
 - 入口启动内部服务失败，或 CarWith 进程随后退出。
 
-这份报告只能看到 mcarplay 的环境快照，无法读取 CarWith 的私有偏好、当前 Activity、进程存活和 logcat，
+这份报告只能看到 andplay 的环境快照，无法读取 CarWith 的私有偏好、当前 Activity、进程存活和 logcat，
 也没有系统退出记录或入口页面截图。因此，当前证据**只能证明入口没有产出七口**，不能确定是上述哪一项。
 
 16:57 的七口附着另说明：端口存在也可能只是遗留会话、单独打开的 CarLife 监听或未完成的 CarWith 投射状态。
@@ -335,18 +335,18 @@ CarWith `4.0.4` 的入口自身还有以下门槛：
 
 ### 当前实现的诊断边界
 
-在 `COMPATIBLE` 策略下，`requestPublicEntry()` 返回 `REQUESTED` 后，mcarplay 会继续等待 25 秒，不会因为
+在 `COMPATIBLE` 策略下，`requestPublicEntry()` 返回 `REQUESTED` 后，andplay 会继续等待 25 秒，不会因为
 没有七口而改走 CarWith 设置页；只有入口结果本身不是 `REQUESTED` 时才回退。对于“`startActivity()` 成功、
 CarWith 入口静默结束”的情况，当前报告只能给出 `entry=REQUESTED`、`lastFailedPort=7240`，不能进一步指明
 CarWith 内部停在哪一个门槛。
 
-如果要在正常小米上继续定位，应先做一次不经过 mcarplay 的 CarWith 原厂路径对照：
+如果要在正常小米上继续定位，应先做一次不经过 andplay 的 CarWith 原厂路径对照：
 
 1. 保持亮屏解锁，打开 CarWith，确认无线开关和百度 CarLife 隐私/授权已完成；
 2. 在 CarWith 中选择百度 CarLife 的无线连接，观察是否进入“正在连接”状态；
-3. 保持该状态，再回到 mcarplay 做自检；
+3. 保持该状态，再回到 andplay 做自检；
 4. 若仍失败，保留 CarWith 入口画面截图，并采集 CarWith 的 logcat、进程和前台 Activity，而不只是
-   mcarplay 自己的诊断报告。
+   andplay 自己的诊断报告。
 
 有 ADB 时，最小补充证据是：
 
@@ -376,8 +376,8 @@ adb -s <device> logcat -b all -d -v threadtime |
 
 ## 边界与后续
 
-- Frida 和 root 仅用于 bench 验证。它们没有进入 mcarplay APK，也不是普通用户的安装步骤。
-- mcarplay 没有创建这七个端口，也没有替代 CarWith 的 CarLife 投屏准备；本次修复的是测试台运行条件。
+- Frida 和 root 仅用于 bench 验证。它们没有进入 andplay APK，也不是普通用户的安装步骤。
+- andplay 没有创建这七个端口，也没有替代 CarWith 的 CarLife 投屏准备；本次修复的是测试台运行条件。
 - 这不是完整的 OS1 移植。要变成可交付方案，需要修补 CarWith 的 AOSP 兼容问题，或在 CarWith 侧提供正式入口；
   不能把 `frida` hook 当作产品功能。
 - 本结果不能声明 Pixel 5、LineageOS 或该 CarWith 版本已被支持，也不能作为真车、无 root、音频、触控或长时间

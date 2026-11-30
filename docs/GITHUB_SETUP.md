@@ -6,7 +6,7 @@
 
 1. Run `python3 tools/prepare_upload.py` from the repository root.
 2. Create an empty GitHub repository, then upload the contents of
-   `dist/github-upload/`. If using `dist/mcarplay-source.zip`, extract it first;
+   `dist/github-upload/`. If using `dist/andplay-source.zip`, extract it first;
    uploading the ZIP alone does not install the source or workflows.
 3. Include `.github/workflows/`, `.gitignore`, `.gitattributes`, `.editorconfig`,
    the Gradle Wrapper JAR and both `gradlew` scripts. Do not upload the enclosing
@@ -14,7 +14,7 @@
 4. Commit the files. The **Android CI** workflow runs on branch pushes and PRs.
    If Actions is disabled, enable it under repository settings. You can also
    choose **Actions → Android CI → Run workflow**.
-5. After a successful run, download `mcarplay-debug-<run number>` from **Artifacts**.
+5. After a successful run, download `andplay-debug-<run number>` from **Artifacts**.
    Extract it to obtain the APK and `SHA256SUMS.txt`. No secrets are needed.
 
 The upload script uses an explicit source-file allowlist. It preserves file
@@ -32,20 +32,20 @@ requires uninstalling the old app, which can remove its local settings.
 Generate a key outside the repository, using interactive password prompts:
 
 ```bash
-mkdir -p "$HOME/.config/mcarplay"
+mkdir -p "$HOME/.config/andplay"
 keytool -genkeypair -v \
-  -keystore "$HOME/.config/mcarplay/mcarplay-release.jks" \
-  -alias mcarplay -keyalg RSA -keysize 4096 -validity 10000
+  -keystore "$HOME/.config/andplay/andplay-release.jks" \
+  -alias andplay -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 Encode the file for the `KEYSTORE_BASE64` secret:
 
 ```bash
 # macOS: copy the encoded value to the clipboard, without printing it.
-base64 -i "$HOME/.config/mcarplay/mcarplay-release.jks" | tr -d '\n' | pbcopy
+base64 -i "$HOME/.config/andplay/andplay-release.jks" | tr -d '\n' | pbcopy
 
 # Linux: paste this output directly into the repository secret.
-base64 -w 0 "$HOME/.config/mcarplay/mcarplay-release.jks"
+base64 -w 0 "$HOME/.config/andplay/andplay-release.jks"
 ```
 
 Under **Settings → Secrets and variables → Actions → New repository secret**, add:
@@ -54,7 +54,7 @@ Under **Settings → Secrets and variables → Actions → New repository secret
 | --- | --- |
 | `KEYSTORE_BASE64` | Entire encoded keystore, not its path |
 | `KEYSTORE_PASSWORD` | Keystore password |
-| `KEY_ALIAS` | `mcarplay`, or your chosen alias |
+| `KEY_ALIAS` | `andplay`, or your chosen alias |
 | `KEY_PASSWORD` | Password for that private key |
 
 Secrets belong in **Secrets**, not repository variables or source files.
@@ -62,11 +62,11 @@ The workflow restores the key into the runner's temporary directory and removes
 it in its final cleanup step. PR builds never restore release-signing material.
 
 For a local signed build, use `keystore.properties.example` as a template or set
-`MCARPLAY_KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` in the
+`ANDPLAY_KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` in the
 environment. Then run:
 
 ```bash
-./gradlew -Pmcarplay.requireReleaseSigning=true :app:assembleStandardRelease
+./gradlew -Pandplay.requireReleaseSigning=true :app:assembleStandardRelease
 ```
 
 ## Publish a release
@@ -94,13 +94,13 @@ when run on a branch. Reusing an existing release tag does not overwrite its ass
 publish a new version for an update. Signed artifacts are kept for 30 days;
 release assets remain available until removed from the release.
 
-The optional `-Pmcarplay.buildNumber=N` suffix is available for local signed
+The optional `-Pandplay.buildNumber=N` suffix is available for local signed
 development builds (`N` is 1–9999). Tag workflows use the base version.
 Do not mix numbered development builds and stable builds of the same base version
 when testing Android upgrade ordering.
 
 Tag builds also record the release tag for the [in-app updater](UPDATES.md).
-Retain `mcarplay-<base>.apk`, `SHA256SUMS.txt` and the same signing key. Forks must
+Retain `andplay-<base>.apk`, `SHA256SUMS.txt` and the same signing key. Forks must
 change `UpdateSource.REPOSITORY` before distributing APKs that check for updates.
 标签构建同时记录应用内更新所需的发行标签；请保持上述资产命名与签名密钥，Fork 发布前修改更新仓库常量。
 

@@ -70,7 +70,7 @@
     <string name="sc_known_ssid_body">Only the hotspot name \"%1$s\" was received, without a security type or password, so it cannot be joined automatically as an open network. Join it in system Wi-Fi settings, then return to this app.</string>
     <string name="sc_bt_link_closed_while_joining">The Bluetooth link closed, so waiting for the car network has stopped; waiting for the head unit to reconnect…</string>
     <string name="sc_join_title">Join the car hotspot</string>
-    <string name="sc_join_body">mcarplay will join the \"%1$s\" hotspot. It has no internet, so the system may switch back to the previous Wi-Fi.\n\nIf the connection drops, join \"%2$s\" yourself in Wi-Fi settings (a manual connection is not switched back).</string>
+    <string name="sc_join_body">andplay will join the \"%1$s\" hotspot. It has no internet, so the system may switch back to the previous Wi-Fi.\n\nIf the connection drops, join \"%2$s\" yourself in Wi-Fi settings (a manual connection is not switched back).</string>
     <string name="sc_join_continue">Join automatically</string>
     <string name="sc_detected_title">Connected to %1$s</string>
     <string name="sc_detected_body">The head unit has not sent connection info over Bluetooth yet (0x4301). Treat the current network \"%1$s\" as the car hotspot and try mDNS/gateway now? (Keep waiting keeps Bluetooth alive until the head unit sends it.)</string>
@@ -78,5 +78,5 @@
     <string name="sc_keep_waiting">Keep waiting</string>
     <string name="sc_audio_all_incompatible">Audio is not compatible with this head unit; the next connection sends video only</string>
     <string name="sc_audio_profile_rejected">This audio profile caused a disconnect and was recorded; reconnecting switches profiles automatically</string>
-    <string name="ma_legacy_carwith_setup">In CarWith, select Baidu CarLife and start a wireless connection, then return to mcarplay</string>
+    <string name="ma_legacy_carwith_setup">In CarWith, select Baidu CarLife and start a wireless connection, then return to andplay</string>
 </resources>

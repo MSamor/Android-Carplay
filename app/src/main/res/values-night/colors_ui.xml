@@ -8,12 +8,12 @@
     <color name="ui_text">#F5F5F7</color>
     <color name="ui_text_secondary">#98989D</color>
     <color name="ui_text_disabled">#636366</color>
-    <color name="ui_accent">#0A84FF</color>
-    <color name="ui_accent_fill">#0062CC</color>
-    <color name="ui_accent_text">#0A84FF</color>
+    <color name="ui_accent">#00736A</color>
+    <color name="ui_accent_fill">#00736A</color>
+    <color name="ui_accent_text">#70E5CA</color>
     <color name="ui_on_accent">#FFFFFF</color>
-    <color name="ui_accent_tint">#2E0A84FF</color>
-    <color name="ui_accent_soft">#660A84FF</color>
+    <color name="ui_accent_tint">#1A00736A</color>
+    <color name="ui_accent_soft">#6600736A</color>
     <color name="ui_ok">#30D158</color>
     <color name="ui_ok_text">#30D158</color>
     <color name="ui_error">#FF453A</color>

@@ -42,7 +42,7 @@ def report(events, entries, generated="2026-11-10T03:30:00Z", tz="Asia/Shanghai"
         entries = list(entries) + [(-30, f"DIAGNOSTICS: schema=1 process=405441f7 timeMs={ms(boot)}")]
     lines = render_log(entries, start)
     return "\n".join([
-        "mcarplay support report / 诊断报告 schema=1",
+        "andplay support report / 诊断报告 schema=1",
         "reportId=r1",
         f"generatedAt={generated} timezone={tz}",
         "=== ENVIRONMENT / 导出时环境（不等于故障发生时状态） ===",
@@ -212,7 +212,7 @@ class LogTest(unittest.TestCase):
     def test_ignored_tags_lines_and_continuations(self):
         cand = BASE_LOG + [
             (10, "ENV: wifi=-52dBm thermal=1"),
-            (11, "TIMING: 时钟偏移 3ms\n    at com.mcarplay.app.Foo.bar(Foo.kt:12)"),
+            (11, "TIMING: 时钟偏移 3ms\n    at com.andplay.app.Foo.bar(Foo.kt:12)"),
             (12, "VIDEO: 转码统计（已发 300 帧）"),
         ]
         self.assertTrue(any("转码统计" in line for line in messages(self.compare_logs(BASE_LOG, cand))))

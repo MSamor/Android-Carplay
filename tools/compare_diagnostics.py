@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two mcarplay support reports (baseline vs candidate) offline.
+"""Compare two andplay support reports (baseline vs candidate) offline.
 
 Regression oracle for behaviour-preserving refactors (docs/ARCHITECTURE-REFACTOR.md, section 6). It checks two things:
 
@@ -134,7 +134,7 @@ class Result:
 
 def parse_report(text: str, track: str | None = "carplay") -> Report:
     """Split a support report into timeline attempts and runtime log. A file without report sections is treated as a bare log."""
-    is_report = text.startswith("mcarplay support report")
+    is_report = text.startswith("andplay support report")
     sections: dict[str, list[str]] = {}
     header: list[str] = []
     current: list[str] | None = None

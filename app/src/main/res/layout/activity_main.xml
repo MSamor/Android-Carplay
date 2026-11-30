@@ -37,6 +37,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/andplayPageTitle"
                         android:text="@string/app_name"
                         android:textColor="@color/ui_text"
                         android:textSize="21sp"
@@ -69,6 +70,19 @@
                     android:textColor="@color/m3_on_var"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/shizukuChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/andplayNavigate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/andplay_settings"
+                    android:textAllCaps="false" />
             </LinearLayout>
 
             <!-- 内容区容器：竖屏时 ScrollView 包住英雄卡与详情；
@@ -195,7 +209,8 @@
                 <LinearLayout
                     android:id="@+id/ctaButton"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
                     android:layout_marginTop="18dp"
                     android:background="@drawable/bg_cta_fill"
                     android:clickable="true"
@@ -239,7 +254,7 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
                 <!-- 分层进度：七段色条（StepperView）+ 蓝牙 › 入网 › … › 画面 的文字行，加最近里程碑与当前缺的一步 -->
-                <com.mcarplay.app.ui.kit.StepperView
+                <com.andplay.app.ui.kit.StepperView
                     android:id="@+id/connectionStepper"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1518,7 +1533,7 @@
                 android:gravity="center"
                 android:textColor="@color/ui_text_secondary"
                 android:textSize="10.5sp"
-                tools:text="mcarplay v0.0.0" />
+                tools:text="andplay v0.0.0" />
 
             </LinearLayout>
         </ScrollView>
@@ -2210,109 +2225,7 @@
         </ScrollView>
             </FrameLayout>
 
-        <!-- 底部标签：连接 / 设置 / 诊断（见 MainActivity.setTab），通栏 -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/ui_track" />
 
-        <LinearLayout
-            android:id="@+id/tabBar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/ui_card"
-            android:orientation="horizontal">
-
-        <LinearLayout
-            android:id="@+id/tabConnect"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_tbtn"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_car"
-                app:tint="@color/ui_tab_tint" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:duplicateParentState="true"
-                android:text="@string/main_tab_connect"
-                android:textColor="@color/ui_tab_tint"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/tabSettings"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_tbtn"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_tab_settings"
-                app:tint="@color/ui_tab_tint" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:duplicateParentState="true"
-                android:text="@string/main_tab_settings"
-                android:textColor="@color/ui_tab_tint"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/tabDiagnostics"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_tbtn"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_tab_diagnostics"
-                app:tint="@color/ui_tab_tint" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:duplicateParentState="true"
-                android:text="@string/main_tab_diagnostics"
-                android:textColor="@color/ui_tab_tint"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-        </LinearLayout>
         </LinearLayout>
 
     <!-- Snackbar（自绘 M3 反色胶囊） -->

@@ -1,7 +1,7 @@
 # 艾瑞泽 8：协议报告适用性与回归矩阵
 
-更新：2026-11-06。本文把用户提供的固件/协议报告转换为 mcarplay **手机发送端**的检查点和测试项。
-报告中的真 iPhone 成功会话是接收端行为参考；本轮仅做源码核对和离线测试，没有新增 MCarPlay 实车验收。
+更新：2026-11-06。本文把用户提供的固件/协议报告转换为 andplay **手机发送端**的检查点和测试项。
+报告中的真 iPhone 成功会话是接收端行为参考；本轮仅做源码核对和离线测试，没有新增 andplay 实车验收。
 
 ## 对当前链路的帮助
 
@@ -33,7 +33,7 @@ MCU 为 `M1E_IC2172_18_01_41.11_250609_R`，与仓库已有艾瑞泽 8 证据的
 
 ## 使用报告时的边界
 
-- mcarplay 是手机端：车机保留 pair 失败状态直至 TimerThread 超时，不要求手机在明确拒绝后继续使用失败会话。
+- andplay 是手机端：车机保留 pair 失败状态直至 TimerThread 超时，不要求手机在明确拒绝后继续使用失败会话。
   不能照搬报告末尾按车机侧框架提出的“保留底层状态机”建议，更不能把 30 s 改成所有接收端的断开期限。
 - 车机日志的 TCP 7000、5 GHz / 149、`192.168.33.0/24` 是该次环境的观测值。控制监听口、媒体口、DHCP 租约、
   mDNS/`0x4301` 声明地址与端口仍动态获取。Android `authType`、native `wifiAPsecurity` 和 iAP2 `securityType` 分属不同枚举。
@@ -108,13 +108,13 @@ A8-07 / A8-08 / A8-09 的断开稳定性记录补充以下判据：
 定向运行新增场景及相邻生命周期用例：
 
 ```bash
-./gradlew :app:testStandardDebugUnitTest --tests 'com.mcarplay.app.iap2.Iap2SenderSessionTest' --tests 'com.mcarplay.app.diagnostics.Arrizo8ConnectionRegressionTest' --tests 'com.mcarplay.app.airplay.Arrizo8ProtocolRegressionTest' --tests 'com.mcarplay.app.airplay.AirPlayRecordLifecycleTest' --tests 'com.mcarplay.app.airplay.AirPlayPairingTest'
+./gradlew :app:testStandardDebugUnitTest --tests 'com.andplay.app.iap2.Iap2SenderSessionTest' --tests 'com.andplay.app.diagnostics.Arrizo8ConnectionRegressionTest' --tests 'com.andplay.app.airplay.Arrizo8ProtocolRegressionTest' --tests 'com.andplay.app.airplay.AirPlayRecordLifecycleTest' --tests 'com.andplay.app.airplay.AirPlayPairingTest'
 ```
 
 仓库完整门禁：
 
 ```bash
-./gradlew spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardDebug :app:assembleStandardDebug :app:testRemoteDebugUnitTest --tests 'com.mcarplay.app.bridge.*'
+./gradlew spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardDebug :app:assembleStandardDebug :app:testRemoteDebugUnitTest --tests 'com.andplay.app.bridge.*'
 ```
 
 ## 88 阶段对应的实车测试项
@@ -135,7 +135,7 @@ A8-07 / A8-08 / A8-09 的断开稳定性记录补充以下判据：
 | A8-09 / 75 | 按“断开后约 20 秒崩溃”一节验收：手动断开、动态开声音后断开、自然掉网结束各记录；可复现场景至少三轮，每轮核对屏幕 TEARDOWN → 会话 TEARDOWN 并独立观察至少 60 s 后再重连。 | RECORD/SessionStart 与 timer 关联（如可见）、断开原因、TEARDOWN/Finalize、Idle、PID/重启、tombstone、下次新 attempt；未自然出现的场景或缺失证据标记未验证。 |
 | A8-10 / 76–84 | 合成接收端注入 pair 拒绝、EOF、超时；实车自然失败时按 TimerThread begin 算约 30 s，核对 `0 → 6 → 5`、Stop、Bonjour 注销，再看上层是否有新 Start。 | 每次尝试单独时间轴，失败原因及完整清理；不能只见随后成功就记“同一轮无缝恢复”。 |
 | A8-11 / 会话后补充 | 一次连续至少 30 min，覆盖导航/音乐/触控及返回原生车机后再进 CarPlay；测试锁屏、未主动断开直接 ACC OFF/ON（核对下次上车车机蓝牙保持开启）。结果按动作分别记录，不沿用旧会话通过结论。 | 媒体计数、听感/同步、返回后触摸、退出原因、ACC ON 后车机蓝牙状态；断开后另观察至少 60 s。 |
-| A8-W / 14、86–88 | 有线 CarPlay 单列选测：只有用户实际插 iPhone 并观察 USB 枚举、iAP 会话、画面/声音/触控后才能改“未验证”。不算 mcarplay 无线回归的通过条件。 | USB 物理口、枚举与有线会话；`iPodDeviceIO=2`、`usb0`、函数名含 USB 均不能单独证明。 |
+| A8-W / 14、86–88 | 有线 CarPlay 单列选测：只有用户实际插 iPhone 并观察 USB 枚举、iAP 会话、画面/声音/触控后才能改“未验证”。不算 andplay 无线回归的通过条件。 | USB 物理口、枚举与有线会话；`iPodDeviceIO=2`、`usb0`、函数名含 USB 均不能单独证明。 |
 
 报告给出的 9.690 / 11.347 / 13.864 s 是参考样本，不是硬性通过阈值；从 AP READY、Wireless Start、Timer begin、手机按键开始的计时必须各自标明。
 `ScreenStreamStart` 表示车机屏幕流启动，本身也不足以确认用户已看到首张正确画面。
@@ -151,7 +151,7 @@ A8-07 / A8-08 / A8-09 的断开稳定性记录补充以下判据：
 
 每台至少记录：测试日期/时区、手机型号、HyperOS、CarWith、小米 CarLife、接收端与固件、APK SHA-256、
 车型预设（自动/手动）、操作步骤、各阶段结果、画面/声音/触摸用户确认、断开后观察秒数、重连结果和证据等级。
-结果追加到 [设备证据](CARWITH-ENTRY-FINDINGS.md)，失败同样记录；不得把 iPhone 参考样本或本机写出计数填成 MCarPlay 实车通过。
+结果追加到 [设备证据](CARWITH-ENTRY-FINDINGS.md)，失败同样记录；不得把 iPhone 参考样本或本机写出计数填成 andplay 实车通过。
 
 ## 本轮验证记录
 
@@ -160,7 +160,7 @@ A8-07 / A8-08 / A8-09 的断开稳定性记录补充以下判据：
 - 新增 **9 项** `@Test`：iAP2 2 项、AirPlay 3 项、诊断 4 项；未删除既有用例。
 - 定向回归 **49 项通过**，0 失败、0 错误、0 跳过；包含上述 9 项与相邻配对/生命周期用例。
 - 完整 `testStandardDebugUnitTest`：**848 项通过**，0 失败、0 错误、0 跳过。
-- 过滤后的 `testRemoteDebugUnitTest --tests 'com.mcarplay.app.bridge.*'`：**24 项通过**，0 失败、0 错误、0 跳过；同时编译 remote 源码。
+- 过滤后的 `testRemoteDebugUnitTest --tests 'com.andplay.app.bridge.*'`：**24 项通过**，0 失败、0 错误、0 跳过；同时编译 remote 源码。
 - `spotlessCheck`、`lintStandardDebug`、`assembleStandardDebug` 全部通过。lint 为 0 Error/Fatal、61 Warning、2 Information；未改 lint 基线。
 - `git diff --check` 通过；5 个输入报告指纹与 9 个新增用例索引均已核对。
 

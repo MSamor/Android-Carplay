@@ -6,7 +6,7 @@
 SHA-256 为 `a20bd237534d82df08d561974365dc7da66e36899d3e64cc1b137cac0b084605`。
 清单声明 minSdk 29、targetSdk 33。
 
-本轮静态核对确认：mcarplay 使用的公开入口仍存在，名称、导出状态和启动方式匹配。
+本轮静态核对确认：andplay 使用的公开入口仍存在，名称、导出状态和启动方式匹配。
 不能仅按 CarWith 版本号解释用户“无法出流”，也没有证据把 Android 13 定为根因。
 此前同版本在另一台手机搭配小米 CarLife 8.8.5 时已有独立源端出流证据；
 当前用户的 Android 13 + CarLife 8.6.8 组合已确认独立自检失败，待新版诊断报告定位。
@@ -26,7 +26,7 @@ SHA-256 为 `a20bd237534d82df08d561974365dc7da66e36899d3e64cc1b137cac0b084605`�
 1. 清单将 `com.miui.carlink.castfwk.usb.CarlifeAdbActivity` 声明为 enabled/exported。
    它的 `onCreate()` 检查 CarWith 开关、功能开关、已有连接状态以及首次授权。
    CarWith 自己处理授权和 CarLife 声明，完成后生成 `startType=3` 并请求内部服务。
-   mcarplay 通过普通显式 Intent 打开该入口，与这条路径相符；名称含 Adb 不代表调用方需要 ADB。
+   andplay 通过普通显式 Intent 打开该入口，与这条路径相符；名称含 Adb 不代表调用方需要 ADB。
 2. `com.miui.carlink.castfwk.CarlinkService.onStartCommand()` 的 `startType=3`
    分支进入 CarLife USB/ADB 兼容路径，经过初始化与组件检查后调用 `c2.f.J()`。
 3. `n2.j.l()`（反编译标注 `MarketManager`）检查 `com.baidu.carlife.xiaomi`
@@ -59,8 +59,8 @@ SHA-256 为 `a20bd237534d82df08d561974365dc7da66e36899d3e64cc1b137cac0b084605`�
 
 ## 下一次复现所需证据
 
-先停止 CarPlay 连接和其他 CarLife 会话，保持手机解锁、mcarplay 在前台。
-通过 CarWith 自己的设置确认开关并完成正常授权，再在 mcarplay 点 **CarWith 出流自检**。
+先停止 CarPlay 连接和其他 CarLife 会话，保持手机解锁、andplay 在前台。
+通过 CarWith 自己的设置确认开关并完成正常授权，再在 andplay 点 **CarWith 出流自检**。
 自检独立于车机和 CarPlay，无需先建立蓝牙连接。约 30 秒后停止自检并导出脱敏报告。
 
 | 自检最后到达的证据 | 后续检查 |
@@ -76,7 +76,7 @@ SHA-256 为 `a20bd237534d82df08d561974365dc7da66e36899d3e64cc1b137cac0b084605`�
 ## 2026-11-06 非 root 入口阶段探针（代码已实现，待真机复测）
 
 公开入口的 `startActivity()` 返回仍只记为 `REQUESTED`，不能证明 CarWith 接收了 Intent。
-为解决普通手机用户只能提供 mcarplay 报告、无法再操作手机取日志的问题，新增了复用现有
+为解决普通手机用户只能提供 andplay 报告、无法再操作手机取日志的问题，新增了复用现有
 「通知使用权」的只读探针：
 
 - 只观察 `com.miui.carlink` 的通知是否存在、是否带 `FLAG_FOREGROUND_SERVICE`、活动数量、

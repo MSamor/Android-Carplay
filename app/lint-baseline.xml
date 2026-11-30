@@ -7,7 +7,7 @@
         errorLine1="                AudioRecord"
         errorLine2="                ^">
         <location
-            file="src/main/java/com/mcarplay/app/audio/AudioSender.kt"
+            file="src/main/java/com/andplay/app/audio/AudioSender.kt"
             line="261"
             column="17"/>
     </issue>
@@ -18,7 +18,7 @@
         errorLine1="            context"
         errorLine2="            ^">
         <location
-            file="src/main/java/com/mcarplay/app/util/DeviceIdentity.kt"
+            file="src/main/java/com/andplay/app/util/DeviceIdentity.kt"
             line="70"
             column="13"/>
     </issue>
@@ -29,7 +29,7 @@
         errorLine1="                adapter.listenUsingRfcommWithServiceRecord(SDP_NAME, IPHONE_IAP2_UUID),"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/bt/Iap2BluetoothServer.kt"
+            file="src/main/java/com/andplay/app/bt/Iap2BluetoothServer.kt"
             line="86"
             column="17"/>
     </issue>
@@ -40,7 +40,7 @@
         errorLine1="                String.format(&quot;%.2f&quot;, dashSplitFraction) + &quot;）&quot;,"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/VirtualLauncher.kt"
+            file="src/main/java/com/andplay/app/launcher/VirtualLauncher.kt"
             line="1059"
             column="17"/>
     </issue>
@@ -51,7 +51,7 @@
         errorLine1="            BluetoothProfile.LE_AUDIO,"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/bt/BtProfiles.kt"
+            file="src/main/java/com/andplay/app/bt/BtProfiles.kt"
             line="40"
             column="13"/>
     </issue>
@@ -73,7 +73,7 @@
         errorLine1="            val cls = Class.forName(&quot;android.hardware.input.InputManagerGlobal&quot;)"
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/shizuku/CarInputServiceImpl.kt"
+            file="src/main/java/com/andplay/app/shizuku/CarInputServiceImpl.kt"
             line="108"
             column="23"/>
     </issue>
@@ -84,7 +84,7 @@
         errorLine1="                Class"
         errorLine2="                ^">
         <location
-            file="src/main/java/com/mcarplay/app/shizuku/CarInputServiceImpl.kt"
+            file="src/main/java/com/andplay/app/shizuku/CarInputServiceImpl.kt"
             line="330"
             column="17"/>
     </issue>
@@ -95,7 +95,7 @@
         errorLine1="            Class"
         errorLine2="            ^">
         <location
-            file="src/main/java/com/mcarplay/app/shizuku/CarInputServiceImpl.kt"
+            file="src/main/java/com/andplay/app/shizuku/CarInputServiceImpl.kt"
             line="334"
             column="13"/>
     </issue>
@@ -106,7 +106,7 @@
         errorLine1="            val factory = Class.forName(&quot;com.android.internal.os.ClassLoaderFactory&quot;)"
         errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/shizuku/CarInputServiceImpl.kt"
+            file="src/main/java/com/andplay/app/shizuku/CarInputServiceImpl.kt"
             line="676"
             column="27"/>
     </issue>
@@ -117,7 +117,7 @@
         errorLine1="            val cls = loader.loadClass(&quot;com.android.server.display.DisplayControl&quot;)"
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/shizuku/CarInputServiceImpl.kt"
+            file="src/main/java/com/andplay/app/shizuku/CarInputServiceImpl.kt"
             line="704"
             column="23"/>
     </issue>
@@ -128,7 +128,7 @@
         errorLine1="            val sp = Class.forName(&quot;android.os.SystemProperties&quot;)"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1775"
             column="22"/>
     </issue>
@@ -139,7 +139,7 @@
         errorLine1="        val row = layoutInflater.inflate(R.layout.item_target_device, null)"
         errorLine2="                                                                      ~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1412"
             column="71"/>
     </issue>
@@ -183,7 +183,7 @@
         errorLine1="                    background = activity.getDrawable(R.drawable.bg_cta_fill)"
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/ui/DarkMessageDialog.kt"
+            file="src/main/java/com/andplay/app/ui/DarkMessageDialog.kt"
             line="137"
             column="34"/>
     </issue>
@@ -194,7 +194,7 @@
         errorLine1="                    background = activity.getDrawable(R.drawable.bg_cta_fill)"
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/ui/DarkMessageDialog.kt"
+            file="src/main/java/com/andplay/app/ui/DarkMessageDialog.kt"
             line="137"
             column="34"/>
     </issue>
@@ -205,7 +205,7 @@
         errorLine1="                        activity.getDrawable("
         errorLine2="                        ^">
         <location
-            file="src/main/java/com/mcarplay/app/ui/DarkMessageDialog.kt"
+            file="src/main/java/com/andplay/app/ui/DarkMessageDialog.kt"
             line="155"
             column="25"/>
     </issue>
@@ -216,7 +216,7 @@
         errorLine1="                        activity.getDrawable("
         errorLine2="                        ^">
         <location
-            file="src/main/java/com/mcarplay/app/ui/DarkMessageDialog.kt"
+            file="src/main/java/com/andplay/app/ui/DarkMessageDialog.kt"
             line="155"
             column="25"/>
     </issue>
@@ -227,7 +227,7 @@
         errorLine1="                getDrawable(out.resourceId)"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/SettingsActivity.kt"
+            file="src/main/java/com/andplay/app/launcher/SettingsActivity.kt"
             line="104"
             column="17"/>
     </issue>
@@ -238,7 +238,7 @@
         errorLine1="            menu.background = if (i == index) getDrawable(R.drawable.bg_menu_item) else ripple"
         errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/SettingsActivity.kt"
+            file="src/main/java/com/andplay/app/launcher/SettingsActivity.kt"
             line="107"
             column="47"/>
     </issue>
@@ -249,7 +249,7 @@
         errorLine1="            menu.background = if (i == index) getDrawable(R.drawable.bg_menu_item) else ripple"
         errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/SettingsActivity.kt"
+            file="src/main/java/com/andplay/app/launcher/SettingsActivity.kt"
             line="107"
             column="47"/>
     </issue>
@@ -260,7 +260,7 @@
         errorLine1="                view.background = if (active) requireActivity().getDrawable(R.drawable.bg_segment_sel) else null"
         errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="148"
             column="47"/>
     </issue>
@@ -271,7 +271,7 @@
         errorLine1="                view.background = if (active) requireActivity().getDrawable(R.drawable.bg_segment_sel) else null"
         errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="148"
             column="47"/>
     </issue>
@@ -359,7 +359,7 @@
         errorLine1="                acquire()"
         errorLine2="                ~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/service/CarPlayService.kt"
+            file="src/main/java/com/andplay/app/service/CarPlayService.kt"
             line="39"
             column="17"/>
     </issue>
@@ -370,7 +370,7 @@
         errorLine1="        pager?.adapter?.notifyDataSetChanged()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/GridActivity.kt"
+            file="src/main/java/com/andplay/app/launcher/GridActivity.kt"
             line="524"
             column="9"/>
     </issue>
@@ -381,7 +381,7 @@
         errorLine1="        adapter.notifyDataSetChanged()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="63"
             column="9"/>
     </issue>
@@ -392,7 +392,7 @@
         errorLine1="                listAdapter.notifyDataSetChanged()"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="193"
             column="17"/>
     </issue>
@@ -403,7 +403,7 @@
         errorLine1="                listAdapter.notifyDataSetChanged()"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="202"
             column="17"/>
     </issue>
@@ -414,7 +414,7 @@
         errorLine1="                                    listAdapter.notifyDataSetChanged()"
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="279"
             column="37"/>
     </issue>
@@ -425,7 +425,7 @@
         errorLine1="            adapter.notifyDataSetChanged()"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsPanelFragment.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsPanelFragment.kt"
             line="62"
             column="13"/>
     </issue>
@@ -436,7 +436,7 @@
         errorLine1="                MotionEvent.obtain("
         errorLine2="                            ~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/shizuku/CarInputServiceImpl.kt"
+            file="src/main/java/com/andplay/app/shizuku/CarInputServiceImpl.kt"
             line="197"
             column="29"/>
     </issue>
@@ -458,7 +458,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/service/CarPlayService.kt"
+            file="src/main/java/com/andplay/app/service/CarPlayService.kt"
             line="241"
             column="13"/>
     </issue>
@@ -469,7 +469,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/audio/SilentProjectionActivity.kt"
+            file="src/main/java/com/andplay/app/audio/SilentProjectionActivity.kt"
             line="59"
             column="13"/>
     </issue>
@@ -480,7 +480,7 @@
         errorLine1="        if (Build.VERSION.SDK_INT &lt; 26) {"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/net/TcpLiveness.kt"
+            file="src/main/java/com/andplay/app/net/TcpLiveness.kt"
             line="48"
             column="13"/>
     </issue>
@@ -491,7 +491,7 @@
         errorLine1="            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/net/TcpLiveness.kt"
+            file="src/main/java/com/andplay/app/net/TcpLiveness.kt"
             line="53"
             column="17"/>
     </issue>
@@ -502,7 +502,7 @@
         errorLine1="    @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/net/TcpLiveness.kt"
+            file="src/main/java/com/andplay/app/net/TcpLiveness.kt"
             line="74"
             column="5"/>
     </issue>
@@ -520,7 +520,7 @@
         errorLine1="/**"
         errorLine2="^">
         <location
-            file="src/main/java/com/mcarplay/app/ui/ScreenDimmer.kt"
+            file="src/main/java/com/andplay/app/ui/ScreenDimmer.kt"
             line="21"
             column="1"/>
     </issue>
@@ -531,7 +531,7 @@
         errorLine1="    private var dimView: View? = null"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/ui/ScreenDimmer.kt"
+            file="src/main/java/com/andplay/app/ui/ScreenDimmer.kt"
             line="52"
             column="5"/>
     </issue>
@@ -542,7 +542,7 @@
         errorLine1="    private var watchView: View? = null"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/ui/ScreenDimmer.kt"
+            file="src/main/java/com/andplay/app/ui/ScreenDimmer.kt"
             line="53"
             column="5"/>
     </issue>
@@ -553,7 +553,7 @@
         errorLine1="    private var wifiConnector: WifiCarPlayConnector? = null"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/SessionController.kt"
+            file="src/main/java/com/andplay/app/SessionController.kt"
             line="235"
             column="5"/>
     </issue>
@@ -564,7 +564,7 @@
         errorLine1="    /** DCL 双检锁的可发布字段（无 volatile 的双检锁是坏发布——虽然当前仅主线程调用，别留隐患）。 */"
         errorLine2="    ^">
         <location
-            file="src/main/java/com/mcarplay/app/SessionController.kt"
+            file="src/main/java/com/andplay/app/SessionController.kt"
             line="253"
             column="5"/>
     </issue>
@@ -575,7 +575,7 @@
         errorLine1="    private var bluetoothClient: Iap2BluetoothClient? = null"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/SessionController.kt"
+            file="src/main/java/com/andplay/app/SessionController.kt"
             line="256"
             column="5"/>
     </issue>
@@ -586,7 +586,7 @@
         errorLine1="    private var ctrlAdvertiser: CarPlayCtrlAdvertiser? = null"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/SessionController.kt"
+            file="src/main/java/com/andplay/app/SessionController.kt"
             line="257"
             column="5"/>
     </issue>
@@ -597,7 +597,7 @@
         errorLine1="    @Volatile"
         errorLine2="    ^">
         <location
-            file="src/main/java/com/mcarplay/app/SessionController.kt"
+            file="src/main/java/com/andplay/app/SessionController.kt"
             line="278"
             column="5"/>
     </issue>
@@ -608,7 +608,7 @@
         errorLine1="    @Volatile"
         errorLine2="    ^">
         <location
-            file="src/main/java/com/mcarplay/app/SessionController.kt"
+            file="src/main/java/com/andplay/app/SessionController.kt"
             line="284"
             column="5"/>
     </issue>
@@ -619,7 +619,7 @@
         errorLine1="    /** Xiaomi CarWith&apos;s local CarLife socket session; independent of CarPlay transport. */"
         errorLine2="    ^">
         <location
-            file="src/main/java/com/mcarplay/app/SessionController.kt"
+            file="src/main/java/com/andplay/app/SessionController.kt"
             line="287"
             column="5"/>
     </issue>
@@ -1070,7 +1070,7 @@
         errorLine1="    override fun onTouchEvent(event: MotionEvent): Boolean {"
         errorLine2="                 ~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/DashSplitHandle.kt"
+            file="src/main/java/com/andplay/app/launcher/DashSplitHandle.kt"
             line="47"
             column="18"/>
     </issue>
@@ -1081,7 +1081,7 @@
         errorLine1="        logText.setOnTouchListener { v, event ->"
         errorLine2="        ^">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="600"
             column="9"/>
     </issue>
@@ -1092,7 +1092,7 @@
         errorLine1="        logText.setOnTouchListener { v, event ->"
         errorLine2="                                   ^">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="600"
             column="36"/>
     </issue>
@@ -1103,7 +1103,7 @@
         errorLine1="                setOnTouchListener { _, event ->"
         errorLine2="                                   ^">
         <location
-            file="src/main/java/com/mcarplay/app/ui/ScreenDimmer.kt"
+            file="src/main/java/com/andplay/app/ui/ScreenDimmer.kt"
             line="279"
             column="36"/>
     </issue>
@@ -1114,7 +1114,7 @@
         errorLine1="            subtitle.text = &quot;你可以随时回来查看本声明（当前版本 v${DisclaimerPrefs.CURRENT_VERSION}）。&quot;"
         errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/legal/DisclaimerDialog.kt"
+            file="src/main/java/com/andplay/app/legal/DisclaimerDialog.kt"
             line="63"
             column="29"/>
     </issue>
@@ -1125,7 +1125,7 @@
         errorLine1="            batteryText?.text = (if (charging) &quot;⚡&quot; else &quot;&quot;) + &quot;$percent%&quot;"
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/DockActivity.kt"
+            file="src/main/java/com/andplay/app/launcher/DockActivity.kt"
             line="260"
             column="33"/>
     </issue>
@@ -1136,7 +1136,7 @@
         errorLine1="            batteryText?.text = (if (charging) &quot;⚡&quot; else &quot;&quot;) + &quot;$percent%&quot;"
         errorLine2="                                                              ~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/DockActivity.kt"
+            file="src/main/java/com/andplay/app/launcher/DockActivity.kt"
             line="260"
             column="63"/>
     </issue>
@@ -1147,7 +1147,7 @@
         errorLine1="                    &quot;${formatTime(now.displayPositionAt(android.os.SystemClock.elapsedRealtime()))} / &quot; +"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/GridActivity.kt"
+            file="src/main/java/com/andplay/app/launcher/GridActivity.kt"
             line="239"
             column="21"/>
     </issue>
@@ -1158,7 +1158,7 @@
         errorLine1="                    &quot;${formatTime(now.displayPositionAt(android.os.SystemClock.elapsedRealtime()))} / &quot; +"
         errorLine2="                    ^">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/GridActivity.kt"
+            file="src/main/java/com/andplay/app/launcher/GridActivity.kt"
             line="239"
             column="21"/>
     </issue>
@@ -1166,10 +1166,10 @@
     <issue
         id="SetTextI18n"
         message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="        appVersionFooter.text = &quot;mcarplay v${BuildConfig.VERSION_NAME}&quot;"
+        errorLine1="        appVersionFooter.text = &quot;andplay v${BuildConfig.VERSION_NAME}&quot;"
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="559"
             column="33"/>
     </issue>
@@ -1177,10 +1177,10 @@
     <issue
         id="SetTextI18n"
         message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="        appVersionFooter.text = &quot;mcarplay v${BuildConfig.VERSION_NAME}&quot;"
+        errorLine1="        appVersionFooter.text = &quot;andplay v${BuildConfig.VERSION_NAME}&quot;"
         errorLine2="                                 ~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="559"
             column="34"/>
     </issue>
@@ -1191,7 +1191,7 @@
         errorLine1="                    &quot;Shizuku 未就绪（${ShizukuGate.guidanceOf(gate).title}）——&quot; +"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1019"
             column="21"/>
     </issue>
@@ -1202,7 +1202,7 @@
         errorLine1="                    &quot;Shizuku 未就绪（${ShizukuGate.guidanceOf(gate).title}）——&quot; +"
         errorLine2="                    ^">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1019"
             column="21"/>
     </issue>
@@ -1213,7 +1213,7 @@
         errorLine1="                    &quot;Shizuku 未就绪（${ShizukuGate.guidanceOf(gate).title}）——&quot; +"
         errorLine2="                     ~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1019"
             column="22"/>
     </issue>
@@ -1224,7 +1224,7 @@
         errorLine1="                    &quot;无法连接，点下方「Shizuku」查看怎么处理&quot;"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1020"
             column="22"/>
     </issue>
@@ -1235,7 +1235,7 @@
         errorLine1="            &quot;分辨率 ${SessionController.activeScalePercent}% · &quot; +"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1041"
             column="13"/>
     </issue>
@@ -1246,7 +1246,7 @@
         errorLine1="            &quot;分辨率 ${SessionController.activeScalePercent}% · &quot; +"
         errorLine2="            ^">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1041"
             column="13"/>
     </issue>
@@ -1257,7 +1257,7 @@
         errorLine1="            &quot;$fps/${SessionController.activeTargetFps} fps&quot;"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1042"
             column="13"/>
     </issue>
@@ -1268,7 +1268,7 @@
         errorLine1="            &quot;$fps/${SessionController.activeTargetFps} fps&quot;"
         errorLine2="                                                      ~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1042"
             column="55"/>
     </issue>
@@ -1279,7 +1279,7 @@
         errorLine1="                    btDesc.text = &quot;目标「${target.name}」已不在配对列表——请重新选择设备&quot;"
         errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1227"
             column="35"/>
     </issue>
@@ -1290,7 +1290,7 @@
         errorLine1="        readyCount.text = &quot;$ready/4&quot;"
         errorLine2="                          ~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1247"
             column="27"/>
     </issue>
@@ -1301,7 +1301,7 @@
         errorLine1="                text = &quot;✓ $action&quot;"
         errorLine2="                       ~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1427"
             column="24"/>
     </issue>
@@ -1312,7 +1312,7 @@
         errorLine1="            text = &quot;继续扫描中…已发现 ${scannedTargets.size} 台未配对设备&quot;"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1541"
             column="20"/>
     </issue>
@@ -1323,7 +1323,7 @@
         errorLine1="        deviceSubtitle.text = &quot;${deviceName()} · ${if (ready) &quot;Shizuku 就绪&quot; else &quot;Shizuku 未就绪&quot;}&quot;"
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="1796"
             column="31"/>
     </issue>
@@ -1334,7 +1334,7 @@
         errorLine1="                    shellStateText.text = &quot;Shizuku 未就绪——shell 状态读取需要 Shizuku&quot;"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="2072"
             column="44"/>
     </issue>
@@ -1345,7 +1345,7 @@
         errorLine1="                runOnUiThread { shellStateText.text = &quot;Shizuku 未就绪——shell 复位需要 Shizuku&quot; }"
         errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="2244"
             column="56"/>
     </issue>
@@ -1356,7 +1356,7 @@
         errorLine1="                shellStateText.text = &quot;复位结果：\n&quot; + results.joinToString(&quot;\n&quot;) +"
         errorLine2="                                      ~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="2274"
             column="39"/>
     </issue>
@@ -1367,7 +1367,7 @@
         errorLine1="                shellStateText.text = &quot;复位结果：\n&quot; + results.joinToString(&quot;\n&quot;) +"
         errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="2274"
             column="39"/>
     </issue>
@@ -1378,7 +1378,7 @@
         errorLine1="                shellStateText.text = &quot;复位结果：\n&quot; + results.joinToString(&quot;\n&quot;) +"
         errorLine2="                                      ^">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="2274"
             column="39"/>
     </issue>
@@ -1389,7 +1389,7 @@
         errorLine1="                shellStateText.text = &quot;复位结果：\n&quot; + results.joinToString(&quot;\n&quot;) +"
         errorLine2="                                      ^">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="2274"
             column="39"/>
     </issue>
@@ -1400,7 +1400,7 @@
         errorLine1="                    &quot;\n残留虚拟屏: 释放 $released/${ids.size}（保留当前会话屏）\n&quot; +"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="2275"
             column="21"/>
     </issue>
@@ -1411,7 +1411,7 @@
         errorLine1="                    &quot;提示：letterbox 调优会在下次连接时自动重新应用&quot;"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/MainActivity.kt"
+            file="src/main/java/com/andplay/app/MainActivity.kt"
             line="2276"
             column="22"/>
     </issue>
@@ -1422,7 +1422,7 @@
         errorLine1="        countText?.text = &quot;已选 ${selected.size} 个&quot;"
         errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="51"
             column="27"/>
     </issue>
@@ -1433,7 +1433,7 @@
         errorLine1="            &quot;本机系统不支持该功能：需要 Android 14 及以上&quot; +"
         errorLine2="            ^">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="227"
             column="13"/>
     </issue>
@@ -1444,7 +1444,7 @@
         errorLine1="            &quot;本机系统不支持该功能：需要 Android 14 及以上&quot; +"
         errorLine2="            ^">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="227"
             column="13"/>
     </issue>
@@ -1455,7 +1455,7 @@
         errorLine1="            &quot;本机系统不支持该功能：需要 Android 14 及以上&quot; +"
         errorLine2="            ^">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="227"
             column="13"/>
     </issue>
@@ -1466,7 +1466,7 @@
         errorLine1="            &quot;本机系统不支持该功能：需要 Android 14 及以上&quot; +"
         errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="227"
             column="14"/>
     </issue>
@@ -1477,7 +1477,7 @@
         errorLine1="            &quot;（这两个横屏兼容项自 Android 14 起才进入平台）。\n&quot; +"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="228"
             column="13"/>
     </issue>
@@ -1488,7 +1488,7 @@
         errorLine1="            &quot;（这两个横屏兼容项自 Android 14 起才进入平台）。\n&quot; +"
         errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="228"
             column="14"/>
     </issue>
@@ -1499,7 +1499,7 @@
         errorLine1="            &quot;当前 Android ${android.os.Build.VERSION.RELEASE}&quot; +"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="229"
             column="13"/>
     </issue>
@@ -1510,7 +1510,7 @@
         errorLine1="            &quot;当前 Android ${android.os.Build.VERSION.RELEASE}&quot; +"
         errorLine2="             ~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="229"
             column="14"/>
     </issue>
@@ -1521,7 +1521,7 @@
         errorLine1="            &quot;（SDK ${android.os.Build.VERSION.SDK_INT}），开关置灰不可用。&quot;"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="230"
             column="13"/>
     </issue>
@@ -1532,7 +1532,7 @@
         errorLine1="            &quot;（SDK ${android.os.Build.VERSION.SDK_INT}），开关置灰不可用。&quot;"
         errorLine2="             ~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="230"
             column="14"/>
     </issue>
@@ -1543,7 +1543,7 @@
         errorLine1="        banner.text = &quot;另有 ${orphans.size} 个列表外的横屏残留：$summary\n点击清除&quot;"
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="258"
             column="23"/>
     </issue>
@@ -1554,7 +1554,7 @@
         errorLine1="        widthValue.text = &quot;$savedWidth%&quot;"
         errorLine2="                          ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="447"
             column="27"/>
     </issue>
@@ -1565,7 +1565,7 @@
         errorLine1="                    widthValue.text = &quot;${DockPrefs.WIDTH_MIN + progress * DockPrefs.WIDTH_STEP}%&quot;"
         errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="456"
             column="39"/>
     </issue>
@@ -1576,7 +1576,7 @@
         errorLine1="                    widthValue.text = &quot;${DockPrefs.WIDTH_MIN + progress * DockPrefs.WIDTH_STEP}%&quot;"
         errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="456"
             column="42"/>
     </issue>
@@ -1587,7 +1587,7 @@
         errorLine1="        scrimValue.text = &quot;${scrimSeek.progress}%&quot;"
         errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="473"
             column="27"/>
     </issue>
@@ -1598,7 +1598,7 @@
         errorLine1="                    scrimValue.text = &quot;$value%&quot;"
         errorLine2="                                      ~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="482"
             column="39"/>
     </issue>
@@ -1609,7 +1609,7 @@
         errorLine1="        blurValue.text = &quot;${blurSeek.progress}%&quot;"
         errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="496"
             column="26"/>
     </issue>
@@ -1620,7 +1620,7 @@
         errorLine1="                    blurValue.text = &quot;$value%&quot;"
         errorLine2="                                     ~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="505"
             column="38"/>
     </issue>
@@ -1631,7 +1631,7 @@
         errorLine1="        scaleValue.text = &quot;$saved%&quot;"
         errorLine2="                          ~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="703"
             column="27"/>
     </issue>
@@ -1642,7 +1642,7 @@
         errorLine1="                    scaleValue.text = &quot;${percentOf(progress)}%&quot;"
         errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/mcarplay/app/launcher/settings/SettingsFragments.kt"
+            file="src/main/java/com/andplay/app/launcher/settings/SettingsFragments.kt"
             line="727"
             column="39"/>
     </issue>
@@ -1671,8 +1671,8 @@
 
     <issue
         id="HardcodedText"
-        message="Hardcoded string &quot;mcarplay&quot;, should use `@string` resource"
-        errorLine1="                        android:text=&quot;mcarplay&quot;"
+        message="Hardcoded string &quot;andplay&quot;, should use `@string` resource"
+        errorLine1="                        android:text=&quot;andplay&quot;"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_main.xml"
@@ -1715,8 +1715,8 @@
 
     <issue
         id="HardcodedText"
-        message="Hardcoded string &quot;mcarplay&quot;, should use `@string` resource"
-        errorLine1="                        android:text=&quot;mcarplay&quot;"
+        message="Hardcoded string &quot;andplay&quot;, should use `@string` resource"
+        errorLine1="                        android:text=&quot;andplay&quot;"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_main.xml"

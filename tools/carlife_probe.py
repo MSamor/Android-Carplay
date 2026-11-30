@@ -300,7 +300,7 @@ class Probe:
         self.rsa_private_key = None
         self.aes_key: bytes | None = None
         self.encryption_ready = False
-        self.logcat_path = Path("/tmp/mcarplay-carwith-logcat.txt")
+        self.logcat_path = Path("/tmp/andplay-carwith-logcat.txt")
         self.logcat_since = ""
 
     def run(self, seconds: float) -> int:
@@ -596,7 +596,7 @@ class Probe:
 def hu_info_payload() -> bytes:
     return (
         pb_string(1, "Android")
-        + pb_string(4, "mcarplay")
+        + pb_string(4, "andplay")
         + pb_string(14, "Xiaomi")
         + pb_string(20, "CarWith")
     )
@@ -604,7 +604,7 @@ def hu_info_payload() -> bytes:
 
 def hu_statistics_payload() -> bytes:
     return (
-        pb_string(1, "mcarplay-local")
+        pb_string(1, "andplay-local")
         + pb_string(2, "0.1.0")
         + pb_int(3, 1)
         + pb_string(4, "29999999")

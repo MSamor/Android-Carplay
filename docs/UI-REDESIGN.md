@@ -243,7 +243,7 @@
   `PhoneSettingsActivity` 列表页、`WallpaperStore` 与默认壁纸、`AppOrientationCompat` 相关调用，以及约 120 个随之失效的
   布局、图片、动画、颜色和字符串（用 `scratchpad/unused.py` 对照 HEAD 逐轮清理）。
 - **保留并迁移**：「车机显示」面板（流分辨率、帧率、息屏、兼容兜底、导航压低音量）仍在用，
-  迁到 `com.mcarplay.app.settings`，由 `SettingsContentActivity` 承载，改用 `ui_*` 令牌，随系统浅/深色。
+  迁到 `com.andplay.app.settings`，由 `SettingsContentActivity` 承载，改用 `ui_*` 令牌，随系统浅/深色。
   设置标签里的「车机设置」行直接进入该页；车机壁纸行已删。
 - **行为变化**：HID 方向键/旋钮不再有注入处（CarWith 流不承载方向键），现在只记一行日志。
 - **未处理**：`CarInputServiceImpl`（Shizuku AIDL）里仍有虚拟显示相关方法，`MediaListenerService` / `NotificationAccess`

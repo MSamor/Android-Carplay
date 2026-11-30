@@ -1,12 +1,12 @@
 # Repository Guidelines
 
-mcarplay is an experimental Android APK that bridges Xiaomi CarWith to a wireless CarPlay receiver: it consumes CarWith's native
+andplay is an experimental Android APK that bridges Xiaomi CarWith to a wireless CarPlay receiver: it consumes CarWith's native
 video, audio and touch over local CarLife channels and acts as the CarPlay phone side (Bluetooth iAP2 + Wi-Fi/AirPlay). It is
 derived from CarDeck (MIT); keep upstream notices in `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md`.
 
 ## Project Structure & Module Organization
 
-`app/` is the only Gradle module. Main Kotlin code lives in `app/src/main/java/com/mcarplay/app/`:
+`app/` is the only Gradle module. Main Kotlin code lives in `app/src/main/java/com/andplay/app/`:
 
 - `carlife/`: CarWith/CarLife bridge — seven-channel connector, authentication and seed exchange, protocol, state machine,
   video/audio parsers, touch, session registry, plus EasyConn/External-HU discovery, mDNS and Wi-Fi Direct (P2P) helpers.
@@ -20,12 +20,12 @@ derived from CarDeck (MIT); keep upstream notices in `LICENSE`, `NOTICE` and `TH
 - `SessionController.kt` orchestrates a connection; `MainActivity.kt` is the main connection screen.
 
 Resources and assets are in `app/src/main/res/` and `app/src/main/assets/`; the Shizuku AIDL interface is
-`app/src/main/aidl/com/mcarplay/app/shizuku/ICarInput.aidl`. Other source sets:
+`app/src/main/aidl/com/andplay/app/shizuku/ICarInput.aidl`. Other source sets:
 
 - `app/src/debug/`: debug-only `BtAnchorService`, used only for bench emulation; it is not evidence for no-ADB or vehicle support.
 - `app/src/remote/`: the `remote` flavor's remote-debug bridge (`bridge/`); it must never leak into `standard`.
 - `app/src/test/java/`: JVM unit tests, including protocol replay under `replay/`; fixtures notes in `app/src/test/resources/carplay/fixtures/`.
-- `app/src/testRemote/java/`: JVM tests for `remote`-only code (package `com.mcarplay.app.bridge`), run by the filtered
+- `app/src/testRemote/java/`: JVM tests for `remote`-only code (package `com.andplay.app.bridge`), run by the filtered
   `:app:testRemoteDebugUnitTest` in the gate.
 
 Python tools in `tools/`: `carlife_probe.py` (CarLife loopback probe, writes raw H.264), `analyze_diagnostics.py` (offline summary
@@ -38,7 +38,7 @@ the external remote-debug bridge server mounts; its redactor mirrors `Diagnostic
 `handle()` serves the static viewer in `tools/debug-bridge/viewer/` at `/log-viewer/` (browse, filter, follow and export via
 `/api/v1/export`, which redacts a whole file with one redactor); deploy that directory beside the module.
 `tools/debug-bridge/local-viewer.mjs` runs the viewer on `127.0.0.1:8790` and forwards `/api/v1` to the bridge in
-`mcarplay.bridgeUrl` (or `--upstream`), falling back to paged export for a bridge without `/api/v1/export`. Neither the
+`andplay.bridgeUrl` (or `--upstream`), falling back to paged export for a bridge without `/api/v1/export`. Neither the
 hook nor CI runs them; test with `node --test tools/debug-bridge/*.test.mjs` (Node 20+). Documentation:
 
 - `IMPLEMENTATION_PLAN.md` (Chinese): milestones, current baseline and acceptance criteria; update it when status changes.
@@ -54,29 +54,29 @@ Use JDK 21 (bytecode targets Java 17), Android SDK Platform 35 and Build Tools 3
 ignored `local.properties`. `minSdk` is 31, `targetSdk` 34. Run from the repository root:
 
 - Full gate, as in CI: `./gradlew spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardDebug :app:assembleStandardDebug
-  :app:testRemoteDebugUnitTest --tests 'com.mcarplay.app.bridge.*'`. The filtered remote task runs only the `remote` flavor's own
+  :app:testRemoteDebugUnitTest --tests 'com.andplay.app.bridge.*'`. The filtered remote task runs only the `remote` flavor's own
   tests in `app/src/testRemote/` (it also compiles the remote sources) without repeating the shared suite.
 - `./gradlew spotlessApply` formats Kotlin and `*.gradle.kts`.
 - `./gradlew :app:updateLintBaseline` rebuilds `app/lint-baseline.xml`; do it only for intentional exemptions. Lint aborts on errors.
 - Python tests: `python3 -m venv .venv && .venv/bin/python -m pip install -r tools/requirements.txt`, then
   `.venv/bin/python -m unittest discover -s tools -p 'test_*.py'`.
 - `adb install -r app/build/outputs/apk/standard/debug/app-standard-debug.apk` installs a debug build.
-- `./gradlew :app:assembleRemoteDebug` builds the `remote` flavor (package `com.mcarplay.app.rd`, installable alongside).
+- `./gradlew :app:assembleRemoteDebug` builds the `remote` flavor (package `com.andplay.app.rd`, installable alongside).
 - Local signed build: copy `keystore.properties.example` to `keystore.properties`, then
-  `./gradlew -Pmcarplay.requireReleaseSigning=true :app:assembleStandardRelease`.
-- On-device debug log: `adb shell run-as com.mcarplay.app cat files/main_debug.log`.
+  `./gradlew -Pandplay.requireReleaseSigning=true :app:assembleStandardRelease`.
+- On-device debug log: `adb shell run-as com.andplay.app cat files/main_debug.log`.
 
 Enable the repository hook once per clone with `git config core.hooksPath .githooks`. `.githooks/pre-commit` blocks
 signing files, local configuration, captures and replay fixtures, then runs Spotless, lint and unit tests (standard plus the remote bridge tests) for app/Gradle
-changes and the Python tests for `tools/` changes; documentation-only commits skip the checks. `MCARPLAY_HOOK_SKIP_TESTS=1`
+changes and the Python tests for `tools/` changes; documentation-only commits skip the checks. `ANDPLAY_HOOK_SKIP_TESTS=1`
 skips only unit tests; use `git commit --no-verify` sparingly, since CI still runs the full gate. Do not add an `applicationIdSuffix` to `standard` or
-`debug`: Shizuku grants and the `run-as` path are bound to `com.mcarplay.app`. R8/minification is intentionally off.
+`debug`: Shizuku grants and the `run-as` path are bound to `com.andplay.app`. R8/minification is intentionally off.
 
 ## Coding Style & Naming Conventions
 
 Follow `.editorconfig`: UTF-8, LF endings, a final newline and `ktlint_official` style (ktlint 1.3.1 via Spotless) with four-space
 indentation and a 140-character line limit. Explicit imports only; consecutive comments are allowed. Use `UpperCamelCase` for
-types, `lowerCamelCase` for functions and properties, and packages under `com.mcarplay.app`. Keep protocol constants, byte
+types, `lowerCamelCase` for functions and properties, and packages under `com.andplay.app`. Keep protocol constants, byte
 ordering and port numbers explicit. Existing KDoc and comments are often Chinese; either language is fine, but keep the
 surrounding file consistent. Do not block video, audio or UI threads on disk I/O; diagnostics write on a background thread.
 
@@ -88,7 +88,7 @@ tests (`isReturnDefaultValues`), and `org.json` is replaced by the reference imp
 (`*.jsonl`) are git-ignored because they hold device and hotspot identifiers; tests must not depend on them being present.
 There is no coverage threshold.
 
-`app/src/test/java/com/mcarplay/app/architecture/` holds guard tests that read the source tree. `ArchitectureRulesTest` keeps
+`app/src/test/java/com/andplay/app/architecture/` holds guard tests that read the source tree. `ArchitectureRulesTest` keeps
 engine packages (`airplay/`, `bt/`, `carlife/`, `net/`, `diagnostics/`, …) from referencing `SessionController`, `service/` or UI
 packages; its allowlist of existing exceptions may only shrink, and a new top-level package must be classified there.
 `LogContractTest` fails when a log phrase, stage label or diagnostic code that `tools/logbot/rules.py` matches is renamed, so
@@ -100,7 +100,7 @@ evidence to `docs/CARWITH-ENTRY-FINDINGS.md`. Never claim a vehicle or phone is 
 
 ## Versioning, Changelog & Releases
 
-`appVersionName` in `app/build.gradle.kts` is the single version source; `versionCode` is derived from it. `-Pmcarplay.buildNumber`
+`appVersionName` in `app/build.gradle.kts` is the single version source; `versionCode` is derived from it. `-Pandplay.buildNumber`
 (1..9999) appends a build number and requires release signing. Tags are `vX.Y.Z` or `vX.Y.Z-test.N` and must match
 `appVersionName`; test tags publish as GitHub prereleases. Before tagging, add an exact `## [vX.Y.Z-test.N] - YYYY-MM-DD` entry at
 the top of `CHANGELOG.md`, with English then Simplified Chinese, a validation line (test counts and checks run) and a compare

@@ -1,15 +1,15 @@
 #!/bin/sh
-# mcarplay pre-commit hook: run the CI checks that apply to the staged files.
+# andplay pre-commit hook: run the CI checks that apply to the staged files.
 #
 # Enable once per clone:   git config core.hooksPath .githooks
-# Skip one commit:         git commit --no-verify     (or MCARPLAY_SKIP_HOOKS=1 git commit)
-# Skip only unit tests:    MCARPLAY_HOOK_SKIP_TESTS=1 git commit
+# Skip one commit:         git commit --no-verify     (or ANDPLAY_SKIP_HOOKS=1 git commit)
+# Skip only unit tests:    ANDPLAY_HOOK_SKIP_TESTS=1 git commit
 #
 # Gradle and Python check the working tree, so unstaged edits are checked as well.
 set -eu
 
-if [ "${MCARPLAY_SKIP_HOOKS:-0}" = 1 ]; then
-    echo "pre-commit: skipped (MCARPLAY_SKIP_HOOKS=1)"
+if [ "${ANDPLAY_SKIP_HOOKS:-0}" = 1 ]; then
+    echo "pre-commit: skipped (ANDPLAY_SKIP_HOOKS=1)"
     exit 0
 fi
 
@@ -59,12 +59,12 @@ fi
 
 if [ "$run_gradle" = true ]; then
     tasks="spotlessCheck :app:lintStandardDebug"
-    if [ "${MCARPLAY_HOOK_SKIP_TESTS:-0}" = 1 ]; then
-        echo "pre-commit: unit tests skipped (MCARPLAY_HOOK_SKIP_TESTS=1)"
+    if [ "${ANDPLAY_HOOK_SKIP_TESTS:-0}" = 1 ]; then
+        echo "pre-commit: unit tests skipped (ANDPLAY_HOOK_SKIP_TESTS=1)"
     else
         # remote-only tests live in app/src/testRemote (package bridge); the filter keeps the
         # shared tests from running a second time under the remote variant.
-        tasks="$tasks :app:testStandardDebugUnitTest :app:testRemoteDebugUnitTest --tests com.mcarplay.app.bridge.*"
+        tasks="$tasks :app:testStandardDebugUnitTest :app:testRemoteDebugUnitTest --tests com.andplay.app.bridge.*"
     fi
     echo "pre-commit: ./gradlew $tasks"
     # Split $tasks into arguments without glob expansion (the --tests pattern contains '*').

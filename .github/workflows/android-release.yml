@@ -56,7 +56,7 @@ jobs:
             fi
           done
           umask 077
-          keystore="$RUNNER_TEMP/mcarplay-release.jks"
+          keystore="$RUNNER_TEMP/andplay-release.jks"
           if ! printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"; then
             echo "::error::KEYSTORE_BASE64 is not valid Base64"
             exit 1
@@ -71,16 +71,16 @@ jobs:
             echo "::error::KEY_PASSWORD cannot unlock key $KEY_ALIAS"
             exit 1
           fi
-          printf 'MCARPLAY_KEYSTORE_FILE=%s\n' "$RUNNER_TEMP/mcarplay-release.jks" >> "$GITHUB_ENV"
+          printf 'ANDPLAY_KEYSTORE_FILE=%s\n' "$RUNNER_TEMP/andplay-release.jks" >> "$GITHUB_ENV"
       - name: Check and assemble signed release
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew --no-daemon --console=plain -Pmcarplay.requireReleaseSigning=true \
+          ./gradlew --no-daemon --console=plain -Pandplay.requireReleaseSigning=true \
             spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardRelease :app:assembleStandardRelease \
-            :app:testRemoteDebugUnitTest --tests 'com.mcarplay.app.bridge.*'
+            :app:testRemoteDebugUnitTest --tests 'com.andplay.app.bridge.*'
       - name: Verify and package signed APK
         run: |
           python - <<'PY'
@@ -89,7 +89,7 @@ jobs:
           info = json.loads((output / 'output-metadata.json').read_text())['elements'][0]
           target = pathlib.Path('dist/release')
           target.mkdir(parents=True, exist_ok=True)
-          shutil.copy2(output / info['outputFile'], target / ('mcarplay-' + info['versionName'] + '.apk'))
+          shutil.copy2(output / info['outputFile'], target / ('andplay-' + info['versionName'] + '.apk'))
           PY
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs \
             dist/release/*.apk > dist/release/signing-certificate.txt
@@ -99,7 +99,7 @@ jobs:
         id: upload-apk
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mcarplay-signed-${{ github.run_number }}
+          name: andplay-signed-${{ github.run_number }}
           path: dist/release/
           if-no-files-found: error
           retention-days: 30
@@ -139,10 +139,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$GITHUB_REF_NAME" =~ -test\.[0-9]+$ ]]; then
-            title="mcarplay $GITHUB_REF_NAME (test)"
+            title="andplay $GITHUB_REF_NAME (test)"
             prerelease=true
           else
-            title="mcarplay $GITHUB_REF_NAME"
+            title="andplay $GITHUB_REF_NAME"
             prerelease=false
           fi
           # A re-run updates the existing release instead of failing on "already exists".
@@ -160,4 +160,4 @@ jobs:
           echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
       - name: Remove signing material
         if: always()
-        run: rm -f "$RUNNER_TEMP/mcarplay-release.jks"
+        run: rm -f "$RUNNER_TEMP/andplay-release.jks"

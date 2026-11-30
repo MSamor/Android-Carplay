@@ -39,7 +39,7 @@
     <string name="update_failed">The update failed. Check the network or free space and try again, or download manually from the Releases page.</string>
     <string name="diagnostic_empty">Connection problem? Export a diagnostic report to send feedback; no computer or Shizuku needed.</string>
     <string name="export_diagnostics">Export redacted diagnostic report</string>
-    <string name="app_name">mcarplay</string>
+    <string name="app_name">andplay</string>
     <string name="app_subtitle">Unofficial experimental CarPlay-compatible sender</string>
     <string name="car_settings">Car settings</string>
     <string name="carlife_self_test_content_description">CarWith self-test</string>

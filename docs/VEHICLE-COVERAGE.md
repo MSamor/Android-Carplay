@@ -9,24 +9,24 @@
 ## 为什么按供应链分族
 
 同一品牌的不同车型可能来自不同 Tier-1；不同品牌也可能共用同一套 CarPlay 接收端中间件。
-mcarplay 真正面对的是**接收端协议实现**，所以记录分三层，逐步把「未知」补成实据：
+andplay 真正面对的是**接收端协议实现**，所以记录分三层，逐步把「未知」补成实据：
 
 | 层级 | 字段 | 来源 |
 | --- | --- | --- |
 | 车辆 | OEM、车型、年款、市场 | 车主 |
 | 车机 | HU Tier-1、SoC、操作系统、IVI 平台、车机软件版本 | 车机设置页、铭牌、公开资料、固件分析 |
 | CarPlay 实现 | CarPlay 中间件（如 Tier-1 自研、AllGo、其他供应商、未知） | 固件中的库名/进程名/许可证；不能只凭外观或品牌推断 |
-| 协议指纹 | iAP2 `0x1d01` 名称/型号/制造商/固件/EA 协议；mDNS `srcvers`/`features`；AirPlay `/info` 型号、`sourceVersion`、音频格式；`COMPAT:` 家族与规则 | mcarplay 运行日志与诊断报告（自动采集） |
-| mcarplay 结果 | 蓝牙、iAP2、Wi-Fi、AirPlay 配对、视频、音频、触控/按键、重连 | 实测 + 诊断报告 |
+| 协议指纹 | iAP2 `0x1d01` 名称/型号/制造商/固件/EA 协议；mDNS `srcvers`/`features`；AirPlay `/info` 型号、`sourceVersion`、音频格式；`COMPAT:` 家族与规则 | andplay 运行日志与诊断报告（自动采集） |
+| andplay 结果 | 蓝牙、iAP2、Wi-Fi、AirPlay 配对、视频、音频、触控/按键、重连 | 实测 + 诊断报告 |
 
 协议指纹相同而车机品牌不同，往往说明共用中间件；指纹应当优先于品牌决定兼容策略
 （见 [接收端兼容设计](RECEIVER-COMPATIBILITY.md)）。
 
 ## 目标族
 
-优先级按「公开线索强度 × 国内保有量 × 对 mcarplay 的代表性」排序。状态均为本项目实测状态。
+优先级按「公开线索强度 × 国内保有量 × 对 andplay 的代表性」排序。状态均为本项目实测状态。
 
-| 族编号 | 厂商 | 公开线索（待核实） | 已知 OEM 线索（待核实） | 优先级 | mcarplay 状态 |
+| 族编号 | 厂商 | 公开线索（待核实） | 已知 OEM 线索（待核实） | 优先级 | andplay 状态 |
 | --- | --- | --- | --- | --- | --- |
 | `DESAY_SV` | 德赛西威 | 自称国内首家申请 CarPlay 认证的汽车电子企业；奇瑞、荣威、MG 车型 CarPlay 车机配套（[1](https://www.desaysv.com/newsDetails/75.html)、[2](https://www.desaysv.com/newsDetails/76.html)、[3](https://www.desaysv.com/newsDetails/575.html)） | 奇瑞（瑞虎、艾瑞泽）、荣威、MG、理想海外车型 | 1 | 艾瑞泽 8（2022）已通过；同族第二台未通过（见矩阵） |
 | `ECARX_CLOUDPEAK` | 亿咖通 | Cloudpeak 软件栈声明原生 CarPlay/无线 CarPlay（[1](https://www.ecarxgroup.com/press/ecarx-hosts-2026-global-partner-conference-accelerating-innovation-led-global-expansion/)、[2](https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-cloudpeak-digital-cockpit-software-stack-will-be-essential)） | 吉利、领克、Volvo EX30、Galaxy 海外车型、VW/Škoda 部分平台 | 1 | 未测 |

@@ -1,6 +1,6 @@
 # 车机自动探测与本地适配配置：可行性研究
 
-日期：2026-10-27。研究基线：mcarplay `d7d4960`；hypercar `4d9f6c0ea7c5c69c62ca2d50199100f2fdb7153e`。
+日期：2026-10-27。研究基线：andplay `d7d4960`；hypercar `4d9f6c0ea7c5c69c62ca2d50199100f2fdb7153e`。
 状态：第一版检测向导已实现；下文保留研究依据与后续扩展设计，未新增任何设备或车型支持结论。
 
 ## 当前实现与使用方式
@@ -43,7 +43,7 @@
 
 ## 1. hypercar 档案中哪些内容可以探测
 
-下表是对上游字段的分析与 mcarplay 的建议，不能作为上游车型结论的独立验证。
+下表是对上游字段的分析与 andplay 的建议，不能作为上游车型结论的独立验证。
 依据为 hypercar 的[档案说明][hypercar-doc]、[字段定义][hypercar-source]与[下发 JSON][hypercar-json]。
 
 | 差异 | 获取方式与建议 | 不能作出的推断 |
@@ -66,25 +66,25 @@
 
 | 现有代码 | 已有能力 | 探测功能需要补的内容 |
 | --- | --- | --- |
-| [`ReceiverProfile.kt`](../app/src/main/java/com/mcarplay/app/iap2/ReceiverProfile.kt) | 归并身份、消息清单、features、srcvers，推导 Wi-Fi 与配对路径 | 用结构化证据表达声明、观察与未知；消息清单完整度仍是启发式，不能当成否定能力的证明 |
-| [`ReceiverCompatibility.kt`](../app/src/main/java/com/mcarplay/app/compat/ReceiverCompatibility.kt) | 统一配对、蓝牙生命周期策略；音频记忆有实例、固件和能力摘要作用域 | 增加已验证本地配置输入、冲突处理及失效规则；现有特定软件例外仍保留其证据边界 |
-| [`Iap2LinkEngine.kt`](../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt) | 采纳对端协商的控制会话 ID | 记录协商事实即可，无须增加车型字段 |
-| [`Iap2SenderSession.kt`](../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt) | 两代 Wi-Fi 信息交换、EA、晚到端点、保活与握手参数尝试 | 输出阶段事件；分离正常连接和试验写入；当前只有 `0xAE00` 标识，未见 `0xAE01` 应答实现 |
-| [`MfiLengthMemory.kt`](../app/src/main/java/com/mcarplay/app/iap2/MfiLengthMemory.kt) | 成功、静默、被拒的握手长度排序 | 旧键是身份文本归一化，可能共用 `unknown` 或发生碰撞；尚未按实例、固件隔离；迟到响应归属仍需处理 |
-| [`AirPlayClient.kt`](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt) | 配对、GET `/info`、媒体能力、网络 iAP 状态、端点更新 | 提供结构化试验结果；不要把 403 或 455 直接变成配置字段；当前没有可配置的 `/info` 方法矩阵 |
-| [`AudioProfileMemory.kt`](../app/src/main/java/com/mcarplay/app/audio/AudioProfileMemory.kt) 与 [`SessionController.kt`](../app/src/main/java/com/mcarplay/app/SessionController.kt) | 音频候选排序与约 20 秒存活窗口的记忆 | 存活结论与用户听到声音分开；短时断链作为待复核观察，排除断网、手动停止、源停止和控制链路问题 |
-| [`TouchReports.kt`](../app/src/main/java/com/mcarplay/app/input/TouchReports.kt) 与 [`CarLifeTouch.kt`](../app/src/main/java/com/mcarplay/app/carlife/CarLifeTouch.kt) | 已知单指／多槽格式，车机到 CarLife 的坐标缩放 | 补 HID 坐标范围解析、校准变换与输入验证；现有解析器并非任意 HID 描述符解释器 |
-| [`ConnectionDiagnostics.kt`](../app/src/main/java/com/mcarplay/app/diagnostics/ConnectionDiagnostics.kt) | 有界后台日志、按轮次的阶段和媒体计数 | 加入检测轮次、候选、结论来源、用户确认和回退原因 |
+| [`ReceiverProfile.kt`](../app/src/main/java/com/andplay/app/iap2/ReceiverProfile.kt) | 归并身份、消息清单、features、srcvers，推导 Wi-Fi 与配对路径 | 用结构化证据表达声明、观察与未知；消息清单完整度仍是启发式，不能当成否定能力的证明 |
+| [`ReceiverCompatibility.kt`](../app/src/main/java/com/andplay/app/compat/ReceiverCompatibility.kt) | 统一配对、蓝牙生命周期策略；音频记忆有实例、固件和能力摘要作用域 | 增加已验证本地配置输入、冲突处理及失效规则；现有特定软件例外仍保留其证据边界 |
+| [`Iap2LinkEngine.kt`](../app/src/main/java/com/andplay/app/iap2/Iap2LinkEngine.kt) | 采纳对端协商的控制会话 ID | 记录协商事实即可，无须增加车型字段 |
+| [`Iap2SenderSession.kt`](../app/src/main/java/com/andplay/app/iap2/Iap2SenderSession.kt) | 两代 Wi-Fi 信息交换、EA、晚到端点、保活与握手参数尝试 | 输出阶段事件；分离正常连接和试验写入；当前只有 `0xAE00` 标识，未见 `0xAE01` 应答实现 |
+| [`MfiLengthMemory.kt`](../app/src/main/java/com/andplay/app/iap2/MfiLengthMemory.kt) | 成功、静默、被拒的握手长度排序 | 旧键是身份文本归一化，可能共用 `unknown` 或发生碰撞；尚未按实例、固件隔离；迟到响应归属仍需处理 |
+| [`AirPlayClient.kt`](../app/src/main/java/com/andplay/app/airplay/AirPlayClient.kt) | 配对、GET `/info`、媒体能力、网络 iAP 状态、端点更新 | 提供结构化试验结果；不要把 403 或 455 直接变成配置字段；当前没有可配置的 `/info` 方法矩阵 |
+| [`AudioProfileMemory.kt`](../app/src/main/java/com/andplay/app/audio/AudioProfileMemory.kt) 与 [`SessionController.kt`](../app/src/main/java/com/andplay/app/SessionController.kt) | 音频候选排序与约 20 秒存活窗口的记忆 | 存活结论与用户听到声音分开；短时断链作为待复核观察，排除断网、手动停止、源停止和控制链路问题 |
+| [`TouchReports.kt`](../app/src/main/java/com/andplay/app/input/TouchReports.kt) 与 [`CarLifeTouch.kt`](../app/src/main/java/com/andplay/app/carlife/CarLifeTouch.kt) | 已知单指／多槽格式，车机到 CarLife 的坐标缩放 | 补 HID 坐标范围解析、校准变换与输入验证；现有解析器并非任意 HID 描述符解释器 |
+| [`ConnectionDiagnostics.kt`](../app/src/main/java/com/andplay/app/diagnostics/ConnectionDiagnostics.kt) | 有界后台日志、按轮次的阶段和媒体计数 | 加入检测轮次、候选、结论来源、用户确认和回退原因 |
 
-连接前有一个必须优先处理的入口：[`Iap2BluetoothClient.kt`](../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothClient.kt)
+连接前有一个必须优先处理的入口：[`Iap2BluetoothClient.kt`](../app/src/main/java/com/andplay/app/bt/Iap2BluetoothClient.kt)
 当前在出站 `tryConnect()` 之前调用 `BtProfiles.disconnect()`。自动候选虽先检查 SDP，仍未读取接收端的 iAP2 身份；
 显式目标也会进入该断开流程。因此仅扩展连接后的 `ReceiverCompatibility.resolve()`，无法控制首次连接前的行为。
 
-[`BtProfiles.kt`](../app/src/main/java/com/mcarplay/app/bt/BtProfiles.kt) 使用反射调用断开接口，查询失败还可能表现为空列表。
+[`BtProfiles.kt`](../app/src/main/java/com/andplay/app/bt/BtProfiles.kt) 使用反射调用断开接口，查询失败还可能表现为空列表。
 检测接口必须区分「确认未连接」「查询失败」「断开成功」「断开失败」，不能把空结果统一当成成功。
 Android 对[非 SDK 接口][android-hidden]存在限制，探测结果还需要携带手机系统环境。
 
-本机身份也有边界：[`DeviceIdentity.kt`](../app/src/main/java/com/mcarplay/app/util/DeviceIdentity.kt) 目前依靠 Shizuku／系统设置读取，
+本机身份也有边界：[`DeviceIdentity.kt`](../app/src/main/java/com/andplay/app/util/DeviceIdentity.kt) 目前依靠 Shizuku／系统设置读取，
 失败会返回占位值。Android 的 [`BluetoothAdapter.getAddress()`][android-address] 另有本机地址权限要求。
 检测向导不能承诺自动消除该限制，也不能把本机身份缺失归因到车机不兼容。
 

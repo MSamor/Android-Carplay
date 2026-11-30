@@ -16,14 +16,14 @@ asks, and confirm in the system installer. Cancelling does not remove the instal
 
 ## Source and version ordering / 来源与版本排序
 
-- Fixed source: `wangxso/mcarplay` public GitHub Releases; no credentials, mirrors,
+- Fixed source: `MSamor/Android-Carplay` public GitHub Releases; no credentials, mirrors,
   arbitrary source URL or Actions artifact download. Fork maintainers must change
   `UpdateSource.REPOSITORY` to their own trusted repository before distributing.
 - Stable-only uses `/releases/latest`; previews use the most recent 20 releases,
   ordered numerically by `vX.Y.Z[-test.N]`. A stable version sorts after its previews.
   Drafts, malformed tags and releases without a unique standard APK and SHA-256 are skipped.
 - Tagged GitHub builds record `GITHUB_REF_NAME` as `BuildConfig.RELEASE_TAG`.
-  Local reproduction: `./gradlew -Pmcarplay.releaseTag=v0.1.2-test.1 :app:assembleStandardDebug`.
+  Local reproduction: `./gradlew -Pandplay.releaseTag=v0.1.2-test.1 :app:assembleStandardDebug`.
   This property must match `appVersionName`; it does not change signing or Android's versionCode.
 - An older/local build with no known release tag can update to a higher base version;
   it cannot automatically order previews within its own base. Open the release page
@@ -33,7 +33,7 @@ asks, and confirm in the system installer. Cancelling does not remove the instal
   APKs as interchangeable updates. The release workflow must keep its existing naming,
   base-version encoding and signing key.
 
-固定来源为 `wangxso/mcarplay` 的公开 GitHub Releases，无令牌、镜像、自定义来源或 Actions 产物下载。
+固定来源为 `MSamor/Android-Carplay` 的公开 GitHub Releases，无令牌、镜像、自定义来源或 Actions 产物下载。
 Fork 维护者发布前须修改 `UpdateSource.REPOSITORY`。正式版使用 `/releases/latest`；
 包含预发布时读取最近 20 个 Release，按 `vX.Y.Z[-test.N]` 的数字顺序排序，同基础版本正式版在预发布之后。
 草稿、异常标签、缺少唯一标准 APK 或校验值的发行项会跳过。

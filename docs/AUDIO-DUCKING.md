@@ -45,7 +45,7 @@ flowchart LR
 
 ## 实现
 
-`app/src/main/java/com/mcarplay/app/audio/AudioDuckingMixer.kt`（纯逻辑，可注入时钟）与 `CarLifeAudioBridge.kt`：
+`app/src/main/java/com/andplay/app/audio/AudioDuckingMixer.kt`（纯逻辑，可注入时钟）与 `CarLifeAudioBridge.kt`：
 
 - **时钟：** 音乐在播放时由音乐驱动——每来一段音乐就输出等长的一段，同时从提示缓存取同样帧数叠加，两路不会首尾相接。音乐静止（收到 MEDIA STOP/PAUSE，或 `mediaIdleMs` 内没有音乐 PCM）时，提示由 `drain()` 直接单独输出；桥接线程每 20ms 空闲轮询一次，因此音乐无声暂停时提示最多晚 `mediaIdleMs` 发出。
 - **包络：** 音乐增益逐样本线性变化，压低按 `attackMs`、恢复按 `releaseMs` 走完 `1 → duckGain` 的全程，没有阶跃。提示只在音乐已淡到目标增益后才混入，首个音节不会被音乐盖住（因此音乐播放时提示整体延后约 `attackMs`）；连续提示期间音乐已处于压低状态，不再等待。
@@ -68,7 +68,7 @@ flowchart LR
 | `mediaIdleMs` | 300 ms | 判定音乐静止的无数据时长 |
 | `maxPromptMs` | 8000 ms | 每路提示缓存上限 |
 
-单测见 `app/src/test/java/com/mcarplay/app/audio/AudioDuckingMixerTest.kt`，覆盖包络单调性和步长、提示等待淡出、保持与淡回、音乐静止时单独输出、无 STOP 的音乐停顿、音乐中途恢复、多路相加、限幅、缓存溢出、分块边界不影响结果和参数校验。
+单测见 `app/src/test/java/com/andplay/app/audio/AudioDuckingMixerTest.kt`，覆盖包络单调性和步长、提示等待淡出、保持与淡回、音乐静止时单独输出、无 STOP 的音乐停顿、音乐中途恢复、多路相加、限幅、缓存溢出、分块边界不影响结果和参数校验。
 
 ## 音乐基础音量
 
@@ -92,7 +92,7 @@ flowchart LR
 3. 听感检查：提示开始前音乐在约 0.25s 内平滑变小但不消失，提示清晰完整，结束后约 0.4s 停顿再在 0.4s 内恢复；全程无爆音、无卡顿、音乐不跳进度。
 4. 暂停音乐后再触发导航提示：提示应单独正常播放；之后恢复音乐应直接以原音量开始。
    - 设置项：连接中在「车机设置 → 显示 → 导航时音乐音量」拖到 -25dB 再触发提示，音乐应明显更小；拖到最左（不压低）时音乐保持原音量。日志应出现 `AUDIO: 导航时音乐音量改为 …dB（会话中生效）`。
-5. 导出日志（`adb shell run-as com.mcarplay.app cat files/main_debug.log`），检查：
+5. 导出日志（`adb shell run-as com.andplay.app cat files/main_debug.log`），检查：
    - `CARLIFE: TTS 音频初始化 …`、`AUDIO: TTS PCM 16000Hz/1ch → …` 出现；
    - 每次提示各有一行 `提示音开始` 与 `提示音结束`；
    - `promptDropped` 和 `clipped` 保持为 0 或很小；

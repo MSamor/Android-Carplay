@@ -157,6 +157,12 @@
             </intent-filter>
         </service>
 
+        <provider
+            android:name=".shizuku.EmbeddedHelperProvider"
+            android:authorities="${applicationId}.andplay-helper"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
         <!-- Shizuku（隐形屏模式：am start 指定 display + MotionEvent 直注） -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

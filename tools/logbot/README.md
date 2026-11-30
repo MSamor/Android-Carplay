@@ -1,6 +1,6 @@
-# mcarplay 日志诊断 QQ 机器人
+# andplay 日志诊断 QQ 机器人
 
-接入 [QQ 官方机器人](https://q.qq.com)（API v2，Webhook 回调）。用户把 mcarplay 导出的诊断报告发给机器人，机器人回复
+接入 [QQ 官方机器人](https://q.qq.com)（API v2，Webhook 回调）。用户把 andplay 导出的诊断报告发给机器人，机器人回复
 规则引擎结论；配置了 AI 接口时，再附一段 AI 补充分析。
 
 - 规则引擎（`diagnose.py`、`rules.py`）复用 `tools/analyze_diagnostics.py` 解析连接时间线，再检查错误码、阶段、
@@ -12,9 +12,9 @@
 
 ## 用户怎么用
 
-1. mcarplay 首页点「导出脱敏诊断报告」，文件在 `下载/mcarplay/mcarplay-log-…-diagnostics.txt`。
+1. andplay 首页点「导出脱敏诊断报告」，文件在 `下载/andplay/andplay-log-…-diagnostics.txt`。
 2. 私聊把文件发给机器人；在群里「回复」那条文件消息并 @机器人（群里单独发文件时不会 @，机器人收不到）。
-   如果机器人有 `GROUP_MESSAGE_CREATE`（群内全部消息）权限，群里直接发 `mcarplay-log-*.txt` 也会被处理。
+   如果机器人有 `GROUP_MESSAGE_CREATE`（群内全部消息）权限，群里直接发 `andplay-log-*.txt` 也会被处理。
 3. 同一条消息里可以附一句现象描述，会作为 AI 的参考。
 
 ## 部署
@@ -47,7 +47,7 @@
 不连 QQ，直接看机器人会回复什么：
 
 ```bash
-cd tools && ../.venv/bin/python -m logbot diagnose ~/Downloads/mcarplay-log-xxx-diagnostics.txt
+cd tools && ../.venv/bin/python -m logbot diagnose ~/Downloads/andplay-log-xxx-diagnostics.txt
 ```
 
 `--excerpt` 打印将发给 AI 的脱敏文本，`--ai --note "车机黑屏"` 实际调用 AI。测试随仓库的 Python 测试一起运行：

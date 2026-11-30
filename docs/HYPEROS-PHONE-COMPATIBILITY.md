@@ -18,14 +18,14 @@
 
 实现位置：
 
-- [公告生命周期](../app/src/main/java/com/mcarplay/app/bt/PhoneSdpListener.kt)
-- [RFCOMM 服务与恢复](../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothServer.kt)
-- [系统广播](../app/src/main/java/com/mcarplay/app/bt/BluetoothStateMonitor.kt)、[客户端转交](../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothClient.kt)
-- [会话接线](../app/src/main/java/com/mcarplay/app/SessionController.kt)
+- [公告生命周期](../app/src/main/java/com/andplay/app/bt/PhoneSdpListener.kt)
+- [RFCOMM 服务与恢复](../app/src/main/java/com/andplay/app/bt/Iap2BluetoothServer.kt)
+- [系统广播](../app/src/main/java/com/andplay/app/bt/BluetoothStateMonitor.kt)、[客户端转交](../app/src/main/java/com/andplay/app/bt/Iap2BluetoothClient.kt)
+- [会话接线](../app/src/main/java/com/andplay/app/SessionController.kt)
 
 ## 自动回归
 
-新增 [PhoneSdpListenerTest](../app/src/test/java/com/mcarplay/app/bt/PhoneSdpListenerTest.kt) 11 项，运行实际生产生命周期与两项 SDP 资源容器：
+新增 [PhoneSdpListenerTest](../app/src/test/java/com/andplay/app/bt/PhoneSdpListenerTest.kt) 11 项，运行实际生产生命周期与两项 SDP 资源容器：
 
 - 重复/并发启动只注册一组；任一监听失效后两项都关闭；已停止的句柄只关闭一次。
 - 旧监听的迟到失败不能撤销新公告；用户停止、新轮次和再次关闭蓝牙均使旧恢复令牌失效。
@@ -38,7 +38,7 @@
 standard 共 859 项，remote bridge 共 24 项，均 0 失败/错误/跳过；定向 67 项包含在 standard 中，不重复相加。
 lint 为 61 Warning、2 Information、0 Error/Fatal，未修改 baseline。
 
-本轮统一使用同一份 standard debug APK 检查，包名 `com.mcarplay.app`、版本 `0.1.5-debug`，SHA-256：
+本轮统一使用同一份 standard debug APK 检查，包名 `com.andplay.app`、版本 `0.1.5-debug`，SHA-256：
 `80c198f98052eadf7f648a36a8be2510705d6bdbf1f040331c369c01ad126e3e`。
 模拟器检查期间未再修改生产源码。
 

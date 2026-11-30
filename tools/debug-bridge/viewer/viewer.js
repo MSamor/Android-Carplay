@@ -1,8 +1,8 @@
 'use strict';
 
 // Read-only viewer for /api/v1. Log text is untrusted: it is only ever inserted as text nodes.
-const TOKEN_KEY = 'mcarplay.logViewer.token';
-const PREFS_KEY = 'mcarplay.logViewer.prefs';
+const TOKEN_KEY = 'andplay.logViewer.token';
+const PREFS_KEY = 'andplay.logViewer.prefs';
 const FOLLOW_MS = 5000;
 const FOLLOW_LIMIT = 200;
 const GAP_SECONDS = 120;

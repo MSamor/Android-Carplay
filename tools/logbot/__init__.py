@@ -1,1 +1,1 @@
-"""QQ official-bot service that explains mcarplay support reports and runtime logs."""
+"""QQ official-bot service that explains andplay support reports and runtime logs."""

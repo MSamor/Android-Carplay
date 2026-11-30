@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Relay the mCarPlay debug endpoint over ADB to a local DiPlay emulator."""
+"""Relay the andplay debug endpoint over ADB to a local DiPlay emulator."""
 
 import argparse
 import asyncio

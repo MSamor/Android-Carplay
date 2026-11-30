@@ -7,7 +7,7 @@ when redistributing the source.
 
 ## Upstream source
 
-mcarplay derives from [CarDeck](https://github.com/shaonialife/cardeck), under MIT.
+andplay continues the mcarplay project and derives from [CarDeck](https://github.com/shaonialife/cardeck), under MIT.
 The original `Copyright (c) 2026 lizhihua` notice is retained unchanged.
 See [CarDeck-MIT.txt](docs/licenses/CarDeck-MIT.txt).
 
@@ -61,3 +61,13 @@ diagnostic probe and is not an Android runtime library.
 These acknowledgements do not claim ownership of third-party work or relicense
 it. No CarWith, CarLife, OcarPlay, DiPlay or xcertplay APK, extracted private key,
 or external research-source tree belongs in the source distribution.
+
+### Embedded wireless debugging
+
+The in-app pairing and ADB transport adapt RikkaApps/Shizuku v13.6.0
+(commit `2650830c5b099ae0dd34fedf614d4f592ca05d65`), mirrored under
+`app/src/main/java/com/andplay/app/shizuku/adb` and `app/src/main/cpp/shizuku`.
+See the [Apache-2.0 license](app/src/main/cpp/shizuku/LICENSE). The adaptations
+restrict connections to the device loopback, require TLS, remove packet logging,
+and replace the upstream manager with an andplay-only Binder endpoint.
+The build uses the upstream BoringSSL Prefab dependency and Conscrypt's TLS provider.

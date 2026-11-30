@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize an explicitly supplied, already-redacted mcarplay support report offline."""
+"""Summarize an explicitly supplied, already-redacted andplay support report offline."""
 
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ def analyze_report(text: str) -> dict:
             "evidence": evidence,
         })
     return {
-        "reportFormatRecognized": text.startswith("mcarplay support report"),
+        "reportFormatRecognized": text.startswith("andplay support report"),
         "processesRetained": len(processes),
         "invalidEvents": invalid_events,
         "truncated": "[earlier log content truncated]" in text,

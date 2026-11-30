@@ -21,12 +21,12 @@ log = logging.getLogger("logbot")
 
 MESSAGE_EVENTS = {"C2C_MESSAGE_CREATE", "GROUP_AT_MESSAGE_CREATE", "GROUP_MESSAGE_CREATE"}
 LOG_FILE = re.compile(r"(?i)\.(txt|log)$")
-REPORT_FILE = re.compile(r"(?i)^mcarplay-log-.*\.txt$")
+REPORT_FILE = re.compile(r"(?i)^andplay-log-.*\.txt$")
 SAFE_TOKEN = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 MAX_BODY_BYTES = 1_000_000
 
-HELP_TEXT = """我是 mcarplay 日志诊断机器人。
-1. 在 mcarplay 首页点「导出脱敏诊断报告」，在 下载/mcarplay/ 找到 mcarplay-log-…-diagnostics.txt。
+HELP_TEXT = """我是 andplay 日志诊断机器人。
+1. 在 andplay 首页点「导出脱敏诊断报告」，在 下载/andplay/ 找到 andplay-log-…-diagnostics.txt。
 2. 私聊直接把这个文件发给我；在群里可以「回复」那条文件消息并 @我。
 3. 可以在同一条消息里简单描述现象，例如「车机黑屏但有声音」。
 我只读取文件做诊断，不保存日志。分享前请自行检查报告内容。"""

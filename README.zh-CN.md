@@ -1,23 +1,23 @@
-# mcarplay
+# andplay
 
-<img src="docs/branding/mcarplay-icon.png" width="96" height="96" alt="mcarplay 应用图标">
+<img src="docs/branding/andplay-icon.png" width="96" height="96" alt="andplay 应用图标">
 
-[![Android CI](https://github.com/wangxso/mcarplay/actions/workflows/android-ci.yml/badge.svg)](https://github.com/wangxso/mcarplay/actions/workflows/android-ci.yml)
-[![最新版本](https://img.shields.io/github/v/release/wangxso/mcarplay?include_prereleases&logo=android)](https://github.com/wangxso/mcarplay/releases)
-[![Release 下载量](https://img.shields.io/github/downloads/wangxso/mcarplay/total?logo=github)](https://github.com/wangxso/mcarplay/releases)
+[![Android CI](https://github.com/MSamor/Android-Carplay/actions/workflows/android-ci.yml/badge.svg)](https://github.com/MSamor/Android-Carplay/actions/workflows/android-ci.yml)
+[![最新版本](https://img.shields.io/github/v/release/MSamor/Android-Carplay?include_prereleases&logo=android)](https://github.com/MSamor/Android-Carplay/releases)
+[![Release 下载量](https://img.shields.io/github/downloads/MSamor/Android-Carplay/total?logo=github)](https://github.com/MSamor/Android-Carplay/releases)
 [![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)](#安装和连接)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![实验阶段](https://img.shields.io/badge/Status-experimental-orange)](#当前进度)
-[![GitHub Stars](https://img.shields.io/github/stars/wangxso/mcarplay?style=flat&logo=github)](https://github.com/wangxso/mcarplay/stargazers)
+[![GitHub Stars](https://img.shields.io/github/stars/MSamor/Android-Carplay?style=flat&logo=github)](https://github.com/MSamor/Android-Carplay/stargazers)
 
 **[English](README.md) | [简体中文](README.zh-CN.md)**
 
-[更新日志](CHANGELOG.md) · [版本下载](https://github.com/wangxso/mcarplay/releases)
+[更新日志](CHANGELOG.md) · [版本下载](https://github.com/MSamor/Android-Carplay/releases)
 
 QQ 反馈群：**1128172672**
 
 用一个 Android APK，把小米 CarWith 桥接到无线 CarPlay 接收端。
-mcarplay 在手机本机接收 CarWith 的原生视频和音频，发送到接收端，再把车机触控回传给
+andplay 在手机本机接收 CarWith 的原生视频和音频，发送到接收端，再把车机触控回传给
 CarWith。车机显示的是 CarWith 界面。
 
 ## 当前进度
@@ -40,7 +40,7 @@ WinPlay 1.2.5 的测试链路，并验证一条小米到奇瑞车机的手动无
 | 接收端媒体键 | 上一曲／下一曲转发给 CarWith，播放／暂停／停止交给手机当前媒体会话；按住只触发一次、长按每 1.5 秒连发；尚未实机验证 |
 | 原生音乐 | 44.1kHz PCM 转 48kHz AAC-LC，用户确认声音、音调和速度正常 |
 | 音视频同时运行 | WinPlay 1.2.5 上带音乐运行约 25 分钟；DiPlay 上连续约 6 分 36 秒，无音频丢包、欠载或写入错误 |
-| mcarplay CarWith 桥接的实车适配 | 已在 2022 款奇瑞艾瑞泽 8、固件 `M1E_IC2172/82_03_21.387_250619_R` 上验证一条手动无线路径：画面、声音和触控到达车机；两轮媒体累计约 107 分钟，最长约 99 分钟。这不代表广泛车型兼容 |
+| andplay CarWith 桥接的实车适配 | 已在 2022 款奇瑞艾瑞泽 8、固件 `M1E_IC2172/82_03_21.387_250619_R` 上验证一条手动无线路径：画面、声音和触控到达车机；两轮媒体累计约 107 分钟，最长约 99 分钟。这不代表广泛车型兼容 |
 | 导航提示 | WinPlay 1.2.5 台架（2026-10-30）：提示期间音乐压低到 -15dB，结束后恢复；压低幅度可在「车机设置 → 显示」调整。其他接收端未验证 |
 | 手机锁屏 | 手动锁屏仍可能结束会话；已记录的奇瑞车机会话退出后可直接重连 |
 
@@ -49,7 +49,7 @@ Android 17，CarWith `4.0.20-20260923`，小米 CarLife `8.8.5`（早期 DiPlay 
 下方实测覆盖：2022 款奇瑞艾瑞泽 8 车机、PA2353 / Android 14 平板上的 DiPlay 0.2.21，
 以及 Windows 上的 WinPlay 1.2.4 / 1.2.5（x64）。
 应用最低 SDK 为 Android 12 / API 31，这不代表所有 Android 12 及以上设备均兼容。
-上游 CarDeck 的实车测试不能直接作为 mcarplay CarWith 桥接的车型适配结论。
+上游 CarDeck 的实车测试不能直接作为 andplay CarWith 桥接的车型适配结论。
 
 ### CarWith 兼容矩阵
 
@@ -70,7 +70,7 @@ CarWith 构建。“持续出流”要求七路 CarLife 通道全部连通，完
   `2.3.1-20240712` 是首个能够持续出流的构建。
 - `3.8.2-20260117` 仅在 OS1 上发生 CarWith 自身崩溃；`3.8.3-20260203` 已修复。
 - `4.0.20-20261009` 在 APK 内限制为 Android SDK 36，会在 OS1、OS2 和 OS4 主动退出；
-  mcarplay 无法绕过该构建自身的平台门禁。
+  andplay 无法绕过该构建自身的平台门禁。
 - OS4 测试集为 `4.0.16-20260907`、`4.0.20-20260929`、`4.0.20-20261009`、
   `4.0.21-20260929` 和 `4.0.23-20261016`，其中 4 个成功持续出流。
 
@@ -91,7 +91,7 @@ Qualcomm vendor、接收端解码、声音、触控或长时间稳定性。
 | --- | --- | --- | --- |
 | **2022 款奇瑞艾瑞泽 8**<br>固件 `M1E_IC2172/82_03_21.387_250619_R` | <a href="docs/screenshots/chery-arrizo8-2026-10-31-1237-redacted.png"><img src="docs/screenshots/chery-arrizo8-2026-10-31-1237-redacted.png" width="420" alt="AI 脱敏后的奇瑞艾瑞泽 8 车机在 12:37 显示 CarWith 仪表盘"></a><br>2026-10-31 12:37，手动无线连接 | CarWith 地图、媒体、应用栏和仪表盘到达实体车机；用户另行确认画面、声音和触控正常 | 图片经过 AI 脱敏，单张图不能单独证明声音、触控、时长或地点 |
 | **2022 款奇瑞艾瑞泽 8**<br>同一车机固件 | <a href="docs/screenshots/chery-arrizo8-2026-10-31-1305-redacted.png"><img src="docs/screenshots/chery-arrizo8-2026-10-31-1305-redacted.png" width="420" alt="AI 脱敏后的奇瑞艾瑞泽 8 车机在 13:05 显示 CarWith 长距离导航"></a><br>2026-10-31 13:05，长距离导航和媒体会话 | 导航、媒体、天气和转向卡片到达实体车机；日志记录两轮会话累计约 107 分钟，最长约 99 分钟 | 图片经过 AI 脱敏；手动锁屏仍可能结束会话，不据此承诺自动触发和完整冷启动 |
-| **WinPlay 1.2.4**<br>Windows x64 | <a href="docs/screenshots/winplay-1.2.4-video-output.png"><img src="docs/screenshots/winplay-1.2.4-video-output.png" width="420" alt="WinPlay 1.2.4 显示 mcarplay 发送的 CarWith 画面"></a><br>2026-10-27 台架截图 | WinPlay 1.2.4 显示了 mcarplay 传来的 CarWith 视频 | 截图只证明视频输出，不证明触控、连续运行 10 分钟、断线重连或实车兼容性 |
+| **WinPlay 1.2.4**<br>Windows x64 | <a href="docs/screenshots/winplay-1.2.4-video-output.png"><img src="docs/screenshots/winplay-1.2.4-video-output.png" width="420" alt="WinPlay 1.2.4 显示 andplay 发送的 CarWith 画面"></a><br>2026-10-27 台架截图 | WinPlay 1.2.4 显示了 andplay 传来的 CarWith 视频 | 截图只证明视频输出，不证明触控、连续运行 10 分钟、断线重连或实车兼容性 |
 | **DiPlay 0.2.21**<br>PA2353 / Android 14 平板 | <a href="docs/screenshots/diplay-carwith-photo.jpg"><img src="docs/screenshots/diplay-carwith-photo.jpg" width="420" alt="PA2353 Android 平板上的 DiPlay 显示 CarWith 网易云音乐界面"></a><br>2026-10-27 22:08，`v0.1.3-test.2` 代码 | DiPlay 显示了 CarWith 网易云音乐界面，CarWith 编码为 1920 × 1080、30fps；拍照时音乐暂停，开始播放后声音正常到达 | 照片只证明该会话的画面输出；当前版本的长时运行与重连仍待验证 |
 
 ## 已知限制与后续计划
@@ -113,9 +113,9 @@ Qualcomm vendor、接收端解码、声音、触控或长时间稳定性。
    本项目没有另外维护外部网盘下载渠道。
 2. 安装到已有 CarWith 和小米 CarLife 组件的小米手机。
 3. 与无线 CarPlay 接收端完成蓝牙配对，按接收端流程连接 Wi-Fi / 热点，
-   在 mcarplay 中选择目标设备并启动连接。「优先使用车机网络」开关决定下次连接时
+   在 andplay 中选择目标设备并启动连接。「优先使用车机网络」开关决定下次连接时
    车机热点是否可作为系统上网网络：关闭时车机 Wi‑Fi 仅供投屏，其它应用继续用手机流量。
-4. 按需开启声音。mcarplay 的 CarWith 原生音频无需额外录屏授权。
+4. andplay 默认使用 CarWith 原生声音，原生通道无需录屏授权。
 5. 桌面测试可用另一台 Android 设备运行 [DiPlay](https://github.com/shihabal3amri/DiPlay)，
    或在 Windows 电脑上运行 [WinPlay](https://github.com/Roylyl/WinPlay)。
    启动本机 CarWith 会话前，先断开其他 CarLife 接收端。
@@ -124,9 +124,9 @@ Qualcomm vendor、接收端解码、声音、触控或长时间稳定性。
 缺少该入口的旧版需要附着已启动的原厂会话、确认 root 后启动内部服务，或在 CarWith 设置页手动操作；
 普通 Shizuku shell 身份无法启动受签名权限保护的旧版服务。
 WinPlay 1.2.4、1.2.5 等接收端还会校验手机的真实蓝牙身份，而 Android 不允许普通应用直接读取：
-启动 [Shizuku](https://shizuku.rikka.app/) 后 mcarplay 会自动读取并保存；不用 Shizuku 时，
-在「连接」标签的准备清单里「本机蓝牙地址」中填入手机设置里查到的蓝牙地址。Shizuku 实时读取优先于手动填写。
-可选辅助功能也可能使用 Shizuku。
+在「设置 → 启用仪表导航」开启内置服务，或在「帮助与排查」手动填写地址。
+内置服务通过 Android 无线调试启动，首次按系统提示配对，只需安装 andplay APK。
+重启手机后，如果无线调试可用，可以重新启动服务。中控可以独立连接。
 接收端能力、蓝牙交接、配对降级和音频记忆遵循[接收端兼容设计](docs/RECEIVER-COMPATIBILITY.md)。
 其中的策略矩阵描述实现与证据边界，不是设备支持清单。
 覆盖安装后若配对停住，可重启测试接收端清理旧会话，再重新连接。
@@ -151,7 +151,7 @@ WinPlay 1.2.4、1.2.5 等接收端还会校验手机的真实蓝牙身份，而 
 ## 检查更新
 
 停车并断开连接后，在「设置」标签打开 **检查更新**。应用从
-[GitHub Releases](https://github.com/wangxso/mcarplay/releases) 获取版本与更新说明，
+[GitHub Releases](https://github.com/MSamor/Android-Carplay/releases) 获取版本与更新说明，
 可下载 APK 并打开 Android 系统安装器。本项目处于实验阶段，默认开启 **包含预发布版本**；
 关闭后只检查正式版。安装始终需要用户确认。
 
@@ -210,7 +210,7 @@ Debug 包通常无法覆盖更新为正式签名包；未记录发行标签的�
     → 无线 CarPlay 接收端
 ```
 
-源虚拟显示和编码器由 CarWith 创建，mcarplay 读取其媒体并处理接收端传输。
+源虚拟显示和编码器由 CarWith 创建，andplay 读取其媒体并处理接收端传输。
 源码分发包不包含 CarWith、CarLife、OcarPlay 或接收端 APK。
 
 ## 本地构建
@@ -222,7 +222,7 @@ Debug 包通常无法覆盖更新为正式签名包；未记录发行标签的�
 ```bash
 ./gradlew spotlessCheck :app:testStandardDebugUnitTest \
   :app:lintStandardDebug :app:assembleStandardDebug \
-  :app:testRemoteDebugUnitTest --tests 'com.mcarplay.app.bridge.*'
+  :app:testRemoteDebugUnitTest --tests 'com.andplay.app.bridge.*'
 ```
 
 APK 路径：`app/build/outputs/apk/standard/debug/app-standard-debug.apk`。
@@ -249,7 +249,7 @@ python3 -m venv .venv
 
 **普通自动构建不需要签名 Secrets。** 上传源码后，进入
 **Actions → Android CI → 成功的运行记录 → Artifacts**，下载
-`mcarplay-debug-<运行编号>` 并解压安装；产物保留 14 天。
+`andplay-debug-<运行编号>` 并解压安装；产物保留 14 天。
 托管 runner 的 debug 证书可能随运行变化，测试 APK 更新时可能需要先卸载旧版。
 
 如需固定签名，在仓库 **Settings → Secrets and variables → Actions** 添加：
@@ -273,12 +273,12 @@ python3 -m venv .venv
 填写自己的配置后运行：
 
 ```bash
-./gradlew -Pmcarplay.requireReleaseSigning=true :app:assembleStandardRelease
+./gradlew -Pandplay.requireReleaseSigning=true :app:assembleStandardRelease
 ```
 
 ## 目录说明
 
-- `app/src/main/java/com/mcarplay/app/`：CarLife 桥接、CarPlay 传输、媒体和界面。
+- `app/src/main/java/com/andplay/app/`：CarLife 桥接、CarPlay 传输、媒体和界面。
 - `app/src/test/java/`：协议、密码学、音频和生命周期的 JUnit 测试。
 - `tools/`：诊断探针、Python 测试、上传目录整理脚本。
 - `docs/`：设备记录、GitHub 配置指南及许可证文本。
@@ -291,17 +291,17 @@ python3 -m venv .venv
 
 ## Star 趋势
 
-<a href="https://www.star-history.com/#wangxso/mcarplay&Date">
+<a href="https://www.star-history.com/#MSamor/Android-Carplay&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=wangxso/mcarplay&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=wangxso/mcarplay&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=wangxso/mcarplay&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=MSamor/Android-Carplay&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=MSamor/Android-Carplay&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=MSamor/Android-Carplay&type=Date" />
   </picture>
 </a>
 
 ## 开源致谢
 
-mcarplay 基于 shaonialife 及贡献者的
+andplay 基于 shaonialife 及贡献者的
 [CarDeck](https://github.com/shaonialife/cardeck) 继续开发，原 MIT 版权声明保留在
 [LICENSE](LICENSE) 和 [NOTICE](NOTICE) 中。感谢
 [DiPlay](https://github.com/shihabal3amri/DiPlay) 与

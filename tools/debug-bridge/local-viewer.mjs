@@ -1,6 +1,6 @@
 // Runs the log viewer on this machine and forwards /api/v1 to a remote bridge. Holds no token: the page sends its own.
 //   node tools/debug-bridge/local-viewer.mjs [--upstream http://host:port] [--port 8790]
-// The upstream defaults to MCARPLAY_BRIDGE_URL, then mcarplay.bridgeUrl in local.properties (ws/wss become http/https).
+// The upstream defaults to ANDPLAY_BRIDGE_URL, then andplay.bridgeUrl in local.properties (ws/wss become http/https).
 import fs from 'node:fs';
 import http from 'node:http';
 import { Readable } from 'node:stream';
@@ -23,10 +23,10 @@ export function upstreamOrigin(value) {
 }
 
 function defaultUpstream() {
-  if (process.env.MCARPLAY_BRIDGE_URL) return process.env.MCARPLAY_BRIDGE_URL;
+  if (process.env.ANDPLAY_BRIDGE_URL) return process.env.ANDPLAY_BRIDGE_URL;
   const file = fileURLToPath(new URL('../../local.properties', import.meta.url));
-  const line = fs.existsSync(file) && fs.readFileSync(file, 'utf8').split(/\r?\n/).find((l) => /^\s*mcarplay\.bridgeUrl\s*=/.test(l));
-  if (!line) throw new Error('Set --upstream, MCARPLAY_BRIDGE_URL or mcarplay.bridgeUrl in local.properties');
+  const line = fs.existsSync(file) && fs.readFileSync(file, 'utf8').split(/\r?\n/).find((l) => /^\s*andplay\.bridgeUrl\s*=/.test(l));
+  if (!line) throw new Error('Set --upstream, ANDPLAY_BRIDGE_URL or andplay.bridgeUrl in local.properties');
   return line.slice(line.indexOf('=') + 1);
 }
 
@@ -117,6 +117,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       : e.message);
     process.exit(1);
   }).listen(port, '127.0.0.1', () => {
-    console.log(`mcarplay log viewer: http://127.0.0.1:${port}/log-viewer/ -> ${upstream}`);
+    console.log(`andplay log viewer: http://127.0.0.1:${port}/log-viewer/ -> ${upstream}`);
   });
 }

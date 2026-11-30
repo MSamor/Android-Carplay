@@ -8,7 +8,7 @@ from logbot.server import HELP_TEXT, Bot, collect_attachments
 
 SECRET = "DG5g3B4j9X2KOErG"
 REPORT = (
-    "mcarplay support report / 诊断报告 schema=1\nreportId=abcdef12\n"
+    "andplay support report / 诊断报告 schema=1\nreportId=abcdef12\n"
     "=== CONNECTION TIMELINE / 最近进程与连接事件 (JSONL schema=1) ===\n"
     '{"process":"p","attempt":"a1","event":"END","stage":"WIFI","status":"failed","code":"WIFI_JOIN_FAILED"}\n'
     "=== RUNTIME LOG / 运行日志 ===\n"
@@ -35,7 +35,7 @@ def event(**extra):
     return data
 
 
-FILE = {"content_type": "file", "filename": "mcarplay-log-20261101-abcdef12-diagnostics.txt",
+FILE = {"content_type": "file", "filename": "andplay-log-20261101-abcdef12-diagnostics.txt",
         "url": "multimedia.nt.qq.com.cn/download?fileid=1", "size": 1000}
 
 

@@ -12,7 +12,7 @@ let root, api, server, base;
 const request = (route, options = {}) => fetch(base + route, { ...options, headers: { Authorization: `Bearer ${token}`, ...options.headers } });
 
 before(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), 'mcarplay-agent-api-'));
+  root = await fs.mkdtemp(path.join(os.tmpdir(), 'andplay-agent-api-'));
   await fs.writeFile(path.join(root, 'phone.jsonl'), Array.from({ length: 10 }, (_, i) => JSON.stringify({ seq: i + 1, text: `line ${i + 1} 中文 ${i % 2 ? 'error' : 'info'}` }) + '\n').join(''));
   api = createAgentApi({ logsDir: root, token, listDevices: () => [{ deviceId: 'phone', model: 'test phone', online: true, pairingCode: 'MUST_NOT_LEAK' }] });
   server = http.createServer((req, res) => { if (!api.handle(req, res)) res.writeHead(404).end(); });

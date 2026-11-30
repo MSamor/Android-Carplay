@@ -61,13 +61,13 @@
 
             <Button
                 android:id="@+id/btsnoopDeveloper"
-                style="@style/Widget.Mcarplay.UpdateButton"
+                style="@style/Widget.andplay.UpdateButton"
                 android:layout_marginTop="14dp"
                 android:text="@string/btsnoop_open_developer" />
 
             <Button
                 android:id="@+id/btsnoopPick"
-                style="@style/Widget.Mcarplay.UpdateButton.Primary"
+                style="@style/Widget.andplay.UpdateButton.Primary"
                 android:text="@string/btsnoop_pick" />
 
             <TextView
@@ -106,7 +106,7 @@
 
         <Button
             android:id="@+id/btsnoopCopy"
-            style="@style/Widget.Mcarplay.UpdateButton"
+            style="@style/Widget.andplay.UpdateButton"
             android:layout_marginTop="12dp"
             android:text="@string/btsnoop_copy"
             android:visibility="gone" />

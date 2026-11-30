@@ -18,7 +18,7 @@ async function listen(handler) {
 }
 
 before(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), 'mcarplay-local-viewer-'));
+  root = await fs.mkdtemp(path.join(os.tmpdir(), 'andplay-local-viewer-'));
   const rows = ['ssid=Home Car AP channel=36', ...Array.from({ length: 4500 }, (_, i) => `line ${i}`)];
   await fs.writeFile(path.join(root, 'phone.jsonl'), rows.map((text, i) => JSON.stringify({ seq: i + 1, text }) + '\n').join(''));
   const api = createAgentApi({ logsDir: root, token });

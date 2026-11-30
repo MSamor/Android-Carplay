@@ -112,7 +112,7 @@ class QQBotClient:
             self._post_json(API_BASE + path, {"content": part, "msg_type": 0, "msg_id": target["msg_id"], "msg_seq": seq})
 
     def download(self, url: str, limit: int = MAX_DOWNLOAD_BYTES) -> bytes:
-        request = urllib.request.Request(url, headers={"User-Agent": "mcarplay-logbot"})
+        request = urllib.request.Request(url, headers={"User-Agent": "andplay-logbot"})
         with self._opener(request, timeout=30) as response:
             length = response.headers.get("Content-Length")
             if length and int(length) > limit:

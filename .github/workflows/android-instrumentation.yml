@@ -23,12 +23,12 @@ jobs:
     runs-on: ${{ vars.INSTRUMENTATION_RUNNER_LABEL || 'macos-15-intel' }}
     timeout-minutes: 45
     env:
-      PACKAGE_ID: com.mcarplay.app
+      PACKAGE_ID: com.andplay.app
       INSTRUMENTATION_RUNNER_LABEL: ${{ vars.INSTRUMENTATION_RUNNER_LABEL || 'macos-15-intel' }}
-      INSTRUMENTATION_TARGET: com.mcarplay.app.test/androidx.test.runner.AndroidJUnitRunner
-      PHASE1_CLASS: com.mcarplay.app.bt.Phase1WriterTest
-      PHASE2_CLASS: com.mcarplay.app.bt.Phase2ReaderTest
-      RGP08_CLASS: com.mcarplay.app.bt.Rgp08CrossProcessPrefsTest
+      INSTRUMENTATION_TARGET: com.andplay.app.test/androidx.test.runner.AndroidJUnitRunner
+      PHASE1_CLASS: com.andplay.app.bt.Phase1WriterTest
+      PHASE2_CLASS: com.andplay.app.bt.Phase2ReaderTest
+      RGP08_CLASS: com.andplay.app.bt.Rgp08CrossProcessPrefsTest
       MARKER_PREFIX: rgp07-${{ github.run_id }}
       RGP08_TIMEOUT_SECONDS: "300"
       RGP08_RUN_ATTEMPT: ${{ github.run_attempt }}
