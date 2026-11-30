@@ -16,7 +16,7 @@
 Andplay 是一个开源 Android 实验项目。它在小米手机上接收 CarWith 的原生画面和声音，将其转发给无线 CarPlay 接收端，并把中控触控传回手机。
 
 - **双屏导航**：支持仪表地图流的接收端可以同时显示中控画面和独立仪表地图。
-- **兼容 DiPlay**：支持通过局域网连接 DiPlay，已验证中控画面、CarWith 音频和触控回传。
+- **DiPlay 连接**：支持通过局域网连接 DiPlay。
 - **原生声音**：默认使用 CarWith 音频。可在设置中关闭。
 - **连接分步显示**：从蓝牙、Wi-Fi、接收端解析到首帧，首页展示当前进度。
 - **精简设置**：首次引导依次完成辅助服务、权限、车机选择和连接。常用选项集中在设置页。
@@ -29,7 +29,9 @@ Andplay 是一个开源 Android 实验项目。它在小米手机上接收 CarWi
 
 ### 连接 DiPlay
 
-在 DiPlay 端选择 **Existing Wi-Fi / Same LAN**，让手机和 DiPlay 连接同一个路由器。在 Andplay 里选中 DiPlay，发起连接。出现 Wi-Fi 确认时可以选择使用当前 Wi-Fi。DiPlay `0.2.21` 的同局域网测试覆盖了中控画面、声音和触控回传。
+在 DiPlay 端选择 **Existing Wi-Fi / Same LAN**，让手机和 DiPlay 连接同一个路由器。在 Andplay 里选中 DiPlay，发起连接。出现 Wi-Fi 确认时可以选择使用当前 Wi-Fi。
+
+**实车兼容性**：目前仅在 **长安 UNI-V 2022 款尊贵型** 搭配 **`diplay_changan` 版** 的组合上通过实车测试。其他车型、配置或 DiPlay 版本的使用效果无法保证。
 
 ## 🧪 开发与联调
 

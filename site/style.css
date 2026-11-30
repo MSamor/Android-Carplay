@@ -484,6 +484,14 @@ h2 {
 .steps p {
   font-size: 0.95rem;
 }
+.compatibility-note {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.compatibility-note strong {
+  color: var(--yellow);
+}
 .setup {
   padding-block: 76px 65px;
 }
