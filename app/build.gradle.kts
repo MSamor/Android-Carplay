@@ -163,10 +163,9 @@ android {
 
     buildTypes {
         release {
-            // **不做代码混淆**：本项目依赖反射（SystemProperties、Shizuku API）与
-            // 自定义 AIDL，R8 需要额外 keep 规则；首版先保证可运行，混淆留待后续。
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
         }
         debug {
