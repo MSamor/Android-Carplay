@@ -48,22 +48,3 @@ Andplay 是一个开源 Android 实验项目。它在小米手机上接收 CarWi
 ## ⚠️ 使用须知
 
 Andplay 是非官方实验项目，与 Apple、小米及汽车厂商无关联。请停车后配置，驾驶时以原厂仪表和导航为准。应用按现状提供，使用风险由使用者承担。CarPlay 和 AirPlay 是 Apple Inc. 的商标。
-
-## [v0.1.8] - 2026-11-30
-
-> Added an interactive Andplay website and verified signed APK distribution.
-> 增加 Andplay 交互官网，提供经验证的签名 APK。
-
-### English
-
-- Added an interactive dual-display and connection demo.
-- Consolidated project documentation and updated the release workflow.
-- Validation: Android formatting, unit tests, lint and APK signature verification.
-
-### 简体中文
-
-- 新增双屏切换与连接进度的交互演示。
-- 将项目使用说明集中到 README，更新签名发布流程。
-- 验证：Android 格式检查、单元测试、Lint 与 APK 签名验证。
-
-Full changes / 完整变更: [与上一版本代码对比](https://github.com/MSamor/Android-Carplay/compare/adc5e75af0968c1696b10bbcd62436d33a95d108...v0.1.8)
