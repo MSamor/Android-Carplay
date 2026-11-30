@@ -9,11 +9,12 @@ import com.andplay.app.diagnostics.DiagnosticCode
 import com.andplay.app.iap2.Iap2SenderSession
 import com.andplay.app.video.ExternalVideoSource
 import com.andplay.app.video.VideoSender
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** [StreamPipeline] 的测试替身端口：记录日志、时间线与模式重申，不在装配期触碰 Android。 */
 internal class FakeStreamPorts : CarLifeStreamPorts {
-    val logs = mutableListOf<String>()
+    val logs = CopyOnWriteArrayList<String>()
     val notes = mutableListOf<Pair<String, String>>()
     val media = mutableListOf<Triple<String, Boolean, Int>>()
     val finishes = mutableListOf<Finish>()

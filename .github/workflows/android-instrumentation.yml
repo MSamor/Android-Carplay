@@ -3,7 +3,17 @@ name: Instrumentation
 on:
   push:
     branches: ['**']
+    paths: &instrumentation-paths
+      - 'app/**'
+      - 'gradle/**'
+      - '**/*.gradle.kts'
+      - 'gradle.properties'
+      - 'gradlew'
+      - '.github/actions/setup-build/**'
+      - '.github/scripts/**'
+      - '.github/workflows/android-instrumentation.yml'
   pull_request:
+    paths: *instrumentation-paths
   workflow_dispatch:
 
 permissions:

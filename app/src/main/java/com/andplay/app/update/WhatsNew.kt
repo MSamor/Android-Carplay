@@ -9,7 +9,7 @@ import com.andplay.app.i18n.AppLanguage
  *
  * 每次覆盖安装（含同版本重装）后首次打开弹一次：以系统记录的 `lastUpdateTime` 为准，
  * 弹过就记下该时刻。全新安装（首次安装时刻 = 最后更新时刻）不弹，那时先看免责声明。
- * 内容来自构建时打包的 CHANGELOG.md：发行构建取 [BuildConfig.RELEASE_TAG] 条目，
+ * 内容来自构建时打包的 README 版本记录：发行构建取 [BuildConfig.RELEASE_TAG] 条目，
  * 本地构建取 `[Unreleased]`；找不到条目就不弹。
  */
 object WhatsNew {

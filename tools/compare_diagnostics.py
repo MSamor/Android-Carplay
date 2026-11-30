@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare two andplay support reports (baseline vs candidate) offline.
 
-Regression oracle for behaviour-preserving refactors (docs/ARCHITECTURE-REFACTOR.md, section 6). It checks two things:
+Regression oracle for behaviour-preserving refactors. It checks two things:
 
 * the connection timeline of the compared attempts: stage order, milestone order, end status/code, warnings, notes,
   screen-output suspend/resume order and which media counters moved;

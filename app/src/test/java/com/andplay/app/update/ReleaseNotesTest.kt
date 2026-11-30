@@ -105,11 +105,11 @@ class ReleaseNotesTest {
     }
 
     @Test
-    fun bundledChangelogHasBothHalvesForEveryRelease() {
+    fun readmeHasBothLanguagesForRecentReleases() {
         val file =
             generateSequence(
                 java.io.File("").absoluteFile,
-            ) { it.parentFile }.map { it.resolve("CHANGELOG.md") }.first { it.exists() }
+            ) { it.parentFile }.map { it.resolve("README.md") }.first { it.exists() }
         val text = file.readText()
         val tags = Regex("^## \\[(v[^]]+)]", RegexOption.MULTILINE).findAll(text).map { it.groupValues[1] }.toList()
         assertTrue(tags.isNotEmpty())

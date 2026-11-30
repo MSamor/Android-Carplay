@@ -1,4 +1,4 @@
-"""Fixed knowledge used by the rule engine. Keep in sync with diagnostics/ConnectionTimeline.kt and docs/DIAGNOSTICS.md."""
+"""Fixed knowledge used by the rule engine. Keep in sync with diagnostics/ConnectionTimeline.kt."""
 
 from __future__ import annotations
 

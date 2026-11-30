@@ -10,16 +10,15 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {
-    ".editorconfig", ".gitattributes", ".gitignore", "AGENTS.md", "LICENSE", "NOTICE",
-    "README.md", "README.zh-CN.md", "CHANGELOG.md", "DISCLAIMER.md", "THIRD_PARTY_NOTICES.md",
-    "IMPLEMENTATION_PLAN.md", "build.gradle.kts",
+    ".editorconfig", ".gitattributes", ".gitignore", "LICENSE", "NOTICE",
+    "README.md", "THIRD_PARTY_NOTICES.md", "build.gradle.kts",
     "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat",
     "keystore.properties.example", ".githooks/pre-commit", "app/build.gradle.kts", "app/lint-baseline.xml",
     "gradle/wrapper/gradle-wrapper.jar",
 }
-SOURCE_TREES = (".github", "app/src", "gradle", "tools", "docs")
+SOURCE_TREES = (".github", "app/src", "gradle", "tools", "licenses", "site")
 SUFFIXES = {".md", ".txt", ".kt", ".kts", ".java", ".aidl", ".xml", ".py",
-            ".properties", ".yml", ".yaml", ".png", ".jpg", ".webp", ".svg", ".pro"}
+            ".properties", ".yml", ".yaml", ".png", ".jpg", ".webp", ".svg", ".pro", ".html", ".css", ".js", ".mjs", ".json"}
 PRIVATE_KEY_MARKERS = (b"-----BEGIN PRIVATE KEY-----", b"-----BEGIN RSA PRIVATE KEY-----",
                        b"-----BEGIN EC PRIVATE KEY-----", b"-----BEGIN OPENSSH PRIVATE KEY-----")
 

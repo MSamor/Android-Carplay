@@ -4,8 +4,9 @@ on:
   push:
     branches: ['**']
     paths-ignore: &docs-only
-      - '**/*.md'
-      - 'docs/**'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'licenses/**'
+      - 'site/**'
       - '.github/ISSUE_TEMPLATE/**'
       - 'LICENSE'
       - 'NOTICE'

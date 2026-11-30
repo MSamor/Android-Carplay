@@ -20,11 +20,34 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check signing configuration
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          configured=0
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -n "${!name}" ]]; then configured=$((configured + 1)); fi
+          done
+          case "$configured" in
+            0)
+              echo 'Signing secrets are absent. Publish a locally signed APK using the README instructions.' >> "$GITHUB_STEP_SUMMARY"
+              echo 'enabled=false' >> "$GITHUB_OUTPUT"
+              ;;
+            4) echo 'enabled=true' >> "$GITHUB_OUTPUT" ;;
+            *) echo '::error::Configure all four signing secrets or leave all four unset.'; exit 1 ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.signing.outputs.enabled == 'true'
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-build
+        if: steps.signing.outputs.enabled == 'true'
       - name: Check tag and test tools
+        if: steps.signing.outputs.enabled == 'true'
         run: |
           python - <<'PY'
           import os, pathlib, re
@@ -38,23 +61,18 @@ jobs:
           PY
           python -m unittest discover -s tools -p 'test_*.py'
       - name: Prepare changelog release notes
-        if: github.ref_type == 'tag'
+        if: steps.signing.outputs.enabled == 'true' && github.ref_type == 'tag'
         run: |
           python tools/release_notes.py --tag "$GITHUB_REF_NAME" \
             --output "$RUNNER_TEMP/release-notes.md"
       - name: Restore signing keystore
+        if: steps.signing.outputs.enabled == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [[ -z "${!name}" ]]; then
-              echo "::error::Missing repository secret: $name"
-              exit 1
-            fi
-          done
           umask 077
           keystore="$RUNNER_TEMP/andplay-release.jks"
           if ! printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"; then
@@ -73,6 +91,7 @@ jobs:
           fi
           printf 'ANDPLAY_KEYSTORE_FILE=%s\n' "$RUNNER_TEMP/andplay-release.jks" >> "$GITHUB_ENV"
       - name: Check and assemble signed release
+        if: steps.signing.outputs.enabled == 'true'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -82,6 +101,7 @@ jobs:
             spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardRelease :app:assembleStandardRelease \
             :app:testRemoteDebugUnitTest --tests 'com.andplay.app.bridge.*'
       - name: Verify and package signed APK
+        if: steps.signing.outputs.enabled == 'true'
         run: |
           python - <<'PY'
           import json, pathlib, shutil
@@ -96,6 +116,7 @@ jobs:
           cd dist/release
           sha256sum ./*.apk > SHA256SUMS.txt
       - name: Upload signed APK
+        if: steps.signing.outputs.enabled == 'true'
         id: upload-apk
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -104,6 +125,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Write job summary
+        if: steps.signing.outputs.enabled == 'true'
         env:
           ARTIFACT_URL: ${{ steps.upload-apk.outputs.artifact-url }}
         run: |
@@ -134,7 +156,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Publish tagged release
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: steps.signing.outputs.enabled == 'true' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -159,5 +181,5 @@ jobs:
           fi
           echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
       - name: Remove signing material
-        if: always()
+        if: always() && steps.signing.outputs.enabled == 'true'
         run: rm -f "$RUNNER_TEMP/andplay-release.jks"

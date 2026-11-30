@@ -7,7 +7,7 @@ Upstream copyright notice, retained unchanged:
 Copyright (c) 2026 lizhihua
 
 The upstream MIT license is preserved in LICENSE and
-docs/licenses/CarDeck-MIT.txt.
+licenses/CarDeck-MIT.txt.
 
 Modifications in mcarplay include the Xiaomi CarWith/CarLife bridge,
 native media handling, protocol tests, and project/build documentation.

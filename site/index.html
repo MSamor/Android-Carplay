@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141511" />
+    <meta
+      name="description"
+      content="Andplay 将小米 CarWith 的画面、声音与触控接入无线 CarPlay 接收端，并支持部分车机的独立仪表地图。"
+    />
+    <title>Andplay · 小米 CarWith 连上无线 CarPlay</title>
+    <link rel="icon" href="assets/andplay-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <header class="header wrap">
+      <a class="brand" href="#top"
+        ><img
+          src="assets/andplay-icon.png"
+          alt=""
+          width="35"
+          height="35"
+        />andplay</a
+      >
+      <nav aria-label="主导航">
+        <a href="#demo">功能演示</a><a href="#setup">开始连接</a>
+      </nav>
+      <a class="nav-link" href="https://github.com/MSamor/Android-Carplay"
+        >GitHub <span aria-hidden="true">↗</span></a
+      >
+    </header>
+    <main id="top">
+      <section class="hero wrap">
+        <div class="intro">
+          <p class="eyebrow"><i></i> ANDROID · CARWITH · CARPLAY</p>
+          <h1>让小米手机连上<br /><em>无线 CarPlay</em></h1>
+          <p class="lead">
+            把 CarWith
+            的画面、原生声音和触控接到车机。支持独立仪表地图的接收端，可同时显示中控与导航。
+          </p>
+          <div class="actions">
+            <a
+              class="button primary"
+              href="https://github.com/MSamor/Android-Carplay/releases/latest"
+              >下载 Android APK <span aria-hidden="true">↗</span></a
+            >
+            <a class="button secondary" href="#demo"
+              >体验双屏演示 <span aria-hidden="true">↓</span></a
+            >
+          </div>
+        </div>
+        <div class="hero-art" aria-label="双屏导航示意">
+          <div class="halo" aria-hidden="true"></div>
+          <div class="console">
+            <div class="screen center">
+              <canvas
+                data-map="main"
+                width="800"
+                height="488"
+                aria-hidden="true"
+              ></canvas
+              ><span class="screen-tag">中控 <small>110</small></span
+              ><span class="turn"
+                >↱ <strong>前方右转</strong><small> 300 米</small></span
+              >
+            </div>
+            <div class="screen cluster">
+              <canvas
+                data-map="cluster"
+                width="450"
+                height="208"
+                aria-hidden="true"
+              ></canvas
+              ><span class="screen-tag">仪表 <small>111</small></span
+              ><span class="cluster-turn">↱</span>
+            </div>
+          </div>
+          <div class="art-caption">
+            <span><i></i> 两路视频独立传输</span><span>功能示意</span>
+          </div>
+        </div>
+      </section>
+      <section id="demo" class="demo-section">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow">交互演示</p>
+            <h2>中控切歌，仪表继续导航。</h2>
+            <p>切换中控内容，观察两块屏幕如何协作。</p>
+          </div>
+          <div class="showcase reveal" id="showcase" data-view="map">
+            <div class="showcase-bar">
+              <div class="switcher" role="group" aria-label="选择中控内容">
+                <button type="button" data-view="map" aria-pressed="true">
+                  地图导航
+                </button>
+                <button type="button" data-view="music" aria-pressed="false">
+                  音乐播放
+                </button>
+              </div>
+              <span class="demo-label"><i></i> 功能示意</span>
+            </div>
+            <div class="screens">
+              <div class="screen interactive-main">
+                <canvas
+                  data-map="demo"
+                  width="800"
+                  height="475"
+                  aria-hidden="true"
+                ></canvas>
+                <span class="screen-tag">中控 <small>110</small></span>
+                <div id="now-playing" class="player" aria-hidden="true">
+                  <div class="album" aria-hidden="true">♪</div>
+                  <div class="track">
+                    <small>CarWith 原生声音</small><strong>沿途听歌</strong>
+                    <div class="wave" aria-hidden="true">
+                      <b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="screen interactive-cluster">
+                <canvas
+                  data-map="cluster"
+                  width="450"
+                  height="245"
+                  aria-hidden="true"
+                ></canvas
+                ><span class="screen-tag">仪表 <small>111</small></span
+                ><span class="cluster-turn">↱</span>
+              </div>
+            </div>
+            <p class="demo-description" id="demo-description" role="status">
+              中控显示大地图，仪表显示独立的路线画面。
+            </p>
+          </div>
+          <div class="features">
+            <article class="reveal">
+              <span class="feature-mark" aria-hidden="true">◫</span>
+              <h3>双路画面</h3>
+              <p>
+                中控和仪表使用独立视频流。接收端支持仪表地图时，切换中控内容仍可保留路线。
+              </p>
+            </article>
+            <article class="reveal">
+              <span class="feature-mark" aria-hidden="true">♪</span>
+              <h3>原生声音</h3>
+              <p>默认转发 CarWith 音频，设置里可按需关闭。</p>
+            </article>
+            <article class="reveal">
+              <span class="feature-mark" aria-hidden="true">↖</span>
+              <h3>触控回传</h3>
+              <p>在车机中控操作，触控回传到手机上的 CarWith。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="setup" class="setup wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">首次连接</p>
+          <h2>从手机到车机，四步完成。</h2>
+          <p>
+            请停车后设置。使用支持 CarWith 的小米手机和支持无线 CarPlay
+            的接收端。
+          </p>
+        </div>
+        <ol class="steps reveal">
+          <li>
+            <span>01</span>
+            <h3>设置辅助服务</h3>
+            <p>需要仪表地图时，配对并启动内置服务。</p>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>授予权限</h3>
+            <p>按系统提示允许蓝牙和 WLAN 连接。</p>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>选择车机</h3>
+            <p>选中无线 CarPlay 接收端。</p>
+          </li>
+          <li>
+            <span>04</span>
+            <h3>发起连接</h3>
+            <p>在首页查看会话建立和首帧进度。</p>
+          </li>
+        </ol>
+        <div class="flow reveal" aria-label="连接进度演示">
+          <div class="flow-heading">
+            <h3>连接进度</h3>
+            <button type="button" id="replay">
+              重播演示 <span aria-hidden="true">↻</span>
+            </button>
+          </div>
+          <ol id="flow-stages">
+            <li>蓝牙 / iAP2</li>
+            <li>Wi-Fi</li>
+            <li>接收端解析</li>
+            <li>AirPlay 配对</li>
+            <li>CarPlay 会话</li>
+            <li>CarWith 首帧</li>
+            <li>画面传输</li>
+          </ol>
+          <p id="flow-status" role="status">
+            连接后，Andplay 会按实际进度更新各阶段。
+          </p>
+        </div>
+      </section>
+      <section class="download wrap reveal">
+        <div>
+          <p class="eyebrow">ANDROID APK</p>
+          <h2>安装 Andplay</h2>
+          <p>发布页需要有仓库访问权限的 GitHub 账号。</p>
+        </div>
+        <a
+          class="button primary"
+          href="https://github.com/MSamor/Android-Carplay/releases/latest"
+          >前往 GitHub Releases <span aria-hidden="true">↗</span></a
+        >
+      </section>
+    </main>
+    <footer class="wrap footer">
+      <div>
+        <strong>andplay</strong>
+        <p>
+          基于
+          <a href="https://github.com/wangxso/mcarplay">mcarplay</a>
+          开发，并精简了首页、设置和连接引导。
+        </p>
+        <p>非官方实验项目。请停车后配置，驾驶时以原厂仪表和导航为准。</p>
+      </div>
+      <a href="#top">返回顶部 ↑</a>
+    </footer>
+  </body>
+</html>

@@ -7,7 +7,6 @@ body:
     attributes:
       value: |
         Test only while parked. Export **导出脱敏诊断报告** right after the run.
-        See `docs/VEHICLE-COVERAGE.md` for the families and how results are promoted.
         仅在停车状态测试；结束后立即导出脱敏诊断报告。未知信息请填「待查」，不要按品牌推断。
   - type: checkboxes
     id: privacy
@@ -41,7 +40,7 @@ body:
     id: family
     attributes:
       label: Head-unit family / 车机族
-      description: From docs/VEHICLE-COVERAGE.md; choose Unknown unless there is evidence / 无依据时选「未知」。
+      description: Choose Unknown unless there is evidence / 无依据时选「未知」。
       options:
         - Unknown / 未知
         - DESAY_SV 德赛西威

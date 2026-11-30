@@ -15,7 +15,7 @@ plugins {
  * Optional signed build suffix: -Pandplay.buildNumber=N.
  * Tagged releases use the base version; update it before publishing a new tag.
  */
-val appVersionName = "0.1.7"
+val appVersionName = "0.1.8"
 // 可覆盖安装的 remote 诊断包；兼容第一版诊断包的构建参数。
 val diagnosticsBuild =
     providers
@@ -215,8 +215,8 @@ android {
 }
 
 /**
- * 把仓库根目录的 CHANGELOG.md 打进 assets（`changelog/CHANGELOG.md`），供更新后的
- * 「更新内容」弹窗按界面语言展示当前版本条目。生成目录不入库，改 CHANGELOG 即随构建更新。
+ * 把 README 里的版本记录打进 assets（`changelog/CHANGELOG.md`），供更新后的
+ * 「更新内容」弹窗按界面语言展示当前版本条目。生成目录不入库，修改 README 即随构建更新。
  */
 abstract class BundleChangelogTask : DefaultTask() {
     @get:InputFile
@@ -236,7 +236,7 @@ abstract class BundleChangelogTask : DefaultTask() {
 
 val bundleChangelog =
     tasks.register<BundleChangelogTask>("bundleChangelog") {
-        changelog.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+        changelog.set(rootProject.layout.projectDirectory.file("README.md"))
     }
 
 androidComponents {

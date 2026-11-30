@@ -24,7 +24,7 @@ def extract_release_notes(changelog: str, tag: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--changelog", type=Path, default=Path("CHANGELOG.md"))
+    parser.add_argument("--changelog", type=Path, default=Path("README.md"))
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:

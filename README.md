@@ -1,365 +1,69 @@
-# andplay
+<div align="center">
+  <img src="site/assets/andplay-icon.png" width="96" height="96" alt="Andplay 图标">
+  <h1>Andplay</h1>
+  <p><strong>把小米 CarWith 接到无线 CarPlay 车机。</strong></p>
+  <p>
+    <a href="https://msamor.github.io/andplay-site/">🌐 官网</a> ·
+    <a href="https://github.com/MSamor/Android-Carplay/releases/latest">⬇️ 下载 APK</a> ·
+    <a href="https://github.com/MSamor/Android-Carplay/issues">💬 反馈问题</a>
+  </p>
+  <a href="https://github.com/MSamor/Android-Carplay/actions/workflows/android-ci.yml"><img alt="Android CI" src="https://github.com/MSamor/Android-Carplay/actions/workflows/android-ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+</div>
 
-<img src="docs/branding/andplay-icon.png" width="96" height="96" alt="andplay app icon">
+## 🚘 Andplay 是什么
 
-[![Android CI](https://github.com/MSamor/Android-Carplay/actions/workflows/android-ci.yml/badge.svg)](https://github.com/MSamor/Android-Carplay/actions/workflows/android-ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/MSamor/Android-Carplay?include_prereleases&logo=android)](https://github.com/MSamor/Android-Carplay/releases)
-[![Release downloads](https://img.shields.io/github/downloads/MSamor/Android-Carplay/total?logo=github)](https://github.com/MSamor/Android-Carplay/releases)
-[![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)](#install-and-connect)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Status: experimental](https://img.shields.io/badge/Status-experimental-orange)](#status)
-[![GitHub stars](https://img.shields.io/github/stars/MSamor/Android-Carplay?style=flat&logo=github)](https://github.com/MSamor/Android-Carplay/stargazers)
+Andplay 是一个开源 Android 实验项目。它在小米手机上接收 CarWith 的原生画面和声音，将其转发给无线 CarPlay 接收端，并把中控触控传回手机。
 
-**[English](README.md) | [简体中文](README.zh-CN.md)**
+- **双屏导航**：支持仪表地图流的接收端可以同时显示中控画面和独立仪表地图。
+- **原生声音**：默认使用 CarWith 音频。可在设置中关闭。
+- **连接分步显示**：从蓝牙、Wi-Fi、接收端解析到首帧，首页展示当前进度。
+- **精简设置**：首次引导依次完成辅助服务、权限、车机选择和连接。常用选项集中在设置页。
 
-[Changelog](CHANGELOG.md) · [Releases](https://github.com/MSamor/Android-Carplay/releases)
+## 📲 安装与连接
 
-QQ feedback group: **1128172672**
+1. 在 [GitHub Releases](https://github.com/MSamor/Android-Carplay/releases/latest) 下载 `andplay-*.apk`。此仓库当前为私有仓库，下载需要有访问权限的 GitHub 账号。
+2. 在支持 CarWith 的小米手机上安装 APK。停车后打开 Andplay，按引导授权并选择支持无线 CarPlay 的接收端。
+3. 点击 **连接车机**。需要仪表地图时，开启 **仪表导航**，通过系统无线调试配对启动内置辅助服务，并确认接收端支持独立仪表流。
 
-Bridge Xiaomi CarWith to a wireless CarPlay receiver using an Android APK.
-andplay receives native CarWith video and audio on the phone, sends them to the
-receiver, and routes receiver touch events back to CarWith. The displayed
-interface is CarWith, rather than the iOS CarPlay application interface.
+## 🧪 开发与联调
 
-## Status
-
-Experimental. Source-side CarWith streaming has been tested across HyperOS OS1-OS4 in
-ARM64 AVDs as of November 4, 2026. Xiaomi-to-DiPlay and Xiaomi-to-WinPlay 1.2.5 test
-setups and one validated manual Xiaomi-to-Chery wireless path also have device or bench
-evidence as of October 31, 2026.
-Before the andplay package migration, `v0.1.6` was a stable release. The test preview `v0.1.7-test.3` was a targeted
-issue #62 trial on top of `v0.1.7-test.2`: WinPlay and the **experimental, unverified
-Mercedes MB_E-P / GLC preset** ask CarWith to encode at the vehicle display size with
-`DISABLE_RESOLUTION_OPTION=1`, and that preset keeps `displays[0]` (1624 x 1278) instead
-of the 1728-high panel. It has not been tried on a vehicle, so it does not change the
-validated vehicle scope, which remains the manual Chery path.
-
-| Capability | Validation |
-| --- | --- |
-| Native video | CarWith encodes at the receiver's aspect ratio (long side up to 1920); observed 1920 x 1080 and 1280 x 720 at 30 fps. Earlier DiPlay runs measured about 20 fps delivered |
-| WinPlay 1.2.5 | Default settings: picture, touch and music reached the receiver; one session ran about 25 minutes after WinPlay released Bluetooth; reconnect worked after a manual disconnect and after manual network loss |
-| WinPlay 1.2.4 | Short runs with picture and sound |
-| Receiver touch | Taps and page changes verified on DiPlay and WinPlay 1.2.5; the user separately confirmed touch on the manual Chery path |
-| Receiver media keys | Next/previous are forwarded to CarWith; play/pause/stop go to the phone's active media session. A held key fires once, then repeats every 1.5 seconds; not yet verified on device |
-| Native music | 44.1 kHz PCM converted to 48 kHz AAC-LC; audible playback confirmed |
-| Combined playback | About 25 minutes with music on WinPlay 1.2.5; about 6 minutes 36 seconds on DiPlay without audio drops, underruns or write errors |
-| Real vehicle compatibility | One manual wireless path was validated on a 2022 Chery Arrizo 8 with firmware `M1E_IC2172/82_03_21.387_250619_R`: picture, sound and touch reached the head unit; two media sessions totaled about 107 minutes, with the longest about 99 minutes. This is not broad vehicle support |
-| Navigation announcements | WinPlay 1.2.5 bench (2026-10-30): music is lowered to -15 dB during prompts and comes back afterwards; the level is adjustable under car settings → Display. Other receivers not verified |
-| Phone locking | Manual locking can still end the session. Direct reconnection worked after the recorded Chery exit |
-
-Test phone: Xiaomi 17 Pro Max (`2509FPN0BC`), HyperOS `OS4.0.4.0.XPBCNXM`,
-Android 17, CarWith `4.0.20-20260923`, Xiaomi CarLife `8.8.5` (`8.8.4` for the earlier DiPlay runs).
-Receivers covered below: a 2022 Chery Arrizo 8 head unit, PA2353 Android 14 tablet running
-DiPlay 0.2.21, and WinPlay 1.2.4/1.2.5 (x64) on Windows.
-The minimum SDK is Android 12 / API 31; this does not establish compatibility
-with every Android 12+ device. Upstream CarDeck vehicle results are not andplay
-vehicle compatibility claims.
-
-### CarWith compatibility matrix
-
-On 2026-11-04 we tested the available public CarWith builds with Xiaomi CarLife
-`8.6.8/260` across HyperOS OS1-OS4. A streaming result required all seven CarLife
-channels, RSA/AES setup, phone-channel admission, `VIDEO_INIT_DONE 1280x720@30`, and at
-least 20 seconds of nonzero H.264 video.
-
-| Phone / HyperOS | Android | Tested CarWith builds | Sustained streaming |
-| --- | ---: | ---: | ---: |
-| `OS1.0.4.0.TGACNXM`<br>Mi 10S / thyme system partitions | 13 | 50 | 37 |
-| `OS2.0.215.0.VMCCNXM`<br>Xiaomi 13 / fuxi system partitions | 15 | 50 | 38 |
-| `OS3.0.2.0.WMCCNXM`<br>HyperOS AVD | 16 | 50 | 39 |
-| `OS4.0.24.0.XFRCNXM`<br>HyperOS AVD | 17 | 5, starting at the system's initial `4.0.16-20260907` | 4 |
-
-Key boundaries:
-
-- `2.0.0-20231103` through `2.3.0-20240606` (11 builds) produced no video frames on
-  OS1-OS3. `2.3.1-20240712` is the first build with sustained streaming.
-- `3.8.2-20260117` crashed inside CarWith only on OS1; `3.8.3-20260203` fixed it.
-- `4.0.20-20261009` is gated internally to Android SDK 36 and exits on OS1, OS2 and
-  OS4. andplay cannot bypass that APK-level restriction.
-- The OS4 set was `4.0.16-20260907`, `4.0.20-20260929`, `4.0.20-20261009`,
-  `4.0.21-20260929`, and `4.0.23-20261016`; four streamed successfully.
-
-<a href="docs/screenshots/carwith-hyperos-carlife-matrix-2026-11-04.png"><img src="docs/screenshots/carwith-hyperos-carlife-matrix-2026-11-04.png" width="960" alt="CarWith 2.x through 4.x streaming matrix across HyperOS OS1 through OS4 with Xiaomi CarLife 8.6.8/260"></a>
-
-This is source-side AVD evidence, not a complete physical-device compatibility claim.
-OS1-OS3 combined Xiaomi system partitions with a ranchu vendor/kernel and ran permissive;
-OS4 ran enforcing but still used the emulator hardware base. Old builds without the
-current public entry used a root-assisted internal-service probe. The matrix does not
-establish physical Qualcomm vendor behavior, receiver decoding, audio, touch, or long-run
-stability.
-
-### Validated output examples
-
-Each image documents the pictured session only. The Chery images are privacy-redacted
-screen crops made from the two user photos with **AI-assisted image editing**: the
-windshield, surroundings and interior were removed, and location text was blurred.
-They are derivative, AI-redacted evidence rather than raw screenshots; the originals
-remain outside Git and the logs take precedence for pixel-level or timing claims.
-Select an image to open the full-size version.
-
-| Receiver / environment | Evidence | What it confirms | Boundary |
-| --- | --- | --- | --- |
-| **2022 Chery Arrizo 8**<br>firmware `M1E_IC2172/82_03_21.387_250619_R` | <a href="docs/screenshots/chery-arrizo8-2026-10-31-1237-redacted.png"><img src="docs/screenshots/chery-arrizo8-2026-10-31-1237-redacted.png" width="420" alt="AI-redacted Chery Arrizo 8 head unit showing the CarWith dashboard at 12:37"></a><br>2026-10-31 12:37, manual wireless connection | CarWith map, media, app rail and dashboard reached the physical head unit. The user separately confirmed picture, sound and touch | The image is AI-redacted and alone does not prove audio, touch, timing or location |
-| **2022 Chery Arrizo 8**<br>same head-unit firmware | <a href="docs/screenshots/chery-arrizo8-2026-10-31-1305-redacted.png"><img src="docs/screenshots/chery-arrizo8-2026-10-31-1305-redacted.png" width="420" alt="AI-redacted Chery Arrizo 8 head unit showing CarWith long-route navigation at 13:05"></a><br>2026-10-31 13:05, long-route navigation and media session | Navigation, media, weather and next-turn UI reached the physical head unit. Logs cover two sessions totaling about 107 minutes, with the longest about 99 minutes | The image is AI-redacted. Manual locking can still end a session; automatic initiation and full cold-start behavior are not claimed |
-| **WinPlay 1.2.4**<br>Windows x64 | <a href="docs/screenshots/winplay-1.2.4-video-output.png"><img src="docs/screenshots/winplay-1.2.4-video-output.png" width="420" alt="WinPlay 1.2.4 displaying CarWith video delivered by andplay"></a><br>2026-10-27 bench capture | WinPlay 1.2.4 displayed CarWith video delivered by andplay | This capture establishes video output only; it does not prove touch, a 10-minute run, reconnect or vehicle compatibility |
-| **DiPlay 0.2.21**<br>PA2353 Android 14 tablet | <a href="docs/screenshots/diplay-carwith-photo.jpg"><img src="docs/screenshots/diplay-carwith-photo.jpg" width="420" alt="DiPlay on a PA2353 Android tablet showing the CarWith NetEase Cloud Music screen"></a><br>2026-10-27 22:08, `v0.1.3-test.2` code | DiPlay showed the CarWith NetEase Cloud Music UI with CarWith encoding 1920 x 1080 at 30 fps. Music was paused in the photo and became audible after playback started | The photo establishes picture output for this session; current-build long-run and reconnect behavior remain unverified |
-
-## Known limitations and roadmap
-
-| Area | Known status | Next step | Priority |
-| --- | --- | --- | --- |
-| Vehicle coverage | The manual wireless path is validated on one recorded Chery head-unit firmware. Other vehicles and firmware remain unverified. | Record more vehicle/receiver combinations, including ignition and cold-start behavior. | High |
-| Phone brands and system versions | A 2026-11-04 AVD matrix covers Xiaomi HyperOS OS1-OS4 with CarWith 2.x-4.x and Xiaomi CarLife 8.6.8/260; physical-device evidence remains limited to one Xiaomi 17 Pro Max configuration. Other Android brands are unverified and may not expose compatible services. | Reproduce representative matrix cases on physical Xiaomi devices, then explore other brands where a compatible CarWith service is available. | High |
-| Session stability | On the recorded Chery firmware, two sessions totaled about 107 minutes and the longest ran about 99 minutes. Manual locking can still end the session. | Keep the session alive across automatic screen-off and manual locking, then validate recovery across network, Bluetooth and media lifecycle changes. | High |
-| Automatic connection | The validated vehicle path starts in andplay and then selects the phone in the head-unit Bluetooth list. | Validate trigger deduplication, cancellation, cold start and failure recovery across more Bluetooth states. | High |
-| Steering-wheel controls | Receiver next/previous media keys are forwarded, but the full steering-wheel and focus matrix is not verified. | Complete media-key, pause/resume, navigation, call interruption and focus-state validation. | High |
-| Receiver compatibility | WinPlay 1.2.5 has bench evidence for picture, touch, sound, a 25-minute run and reconnect; DiPlay has evidence for picture, audio and touch, but long runs and reconnect on the current build are unverified. | Verify DiPlay long runs and reconnect on the current build, confirm the WinPlay 1.2.5 network-handoff rule on device, then test additional receivers. | High |
-
-These are planned validation steps, not compatibility guarantees. Results may vary
-with the phone, CarWith version, receiver and vehicle.
-
-## Install and connect
-
-1. Download an APK from this repository's **Actions** artifacts or **Releases**.
-   See [automatic builds](#automatic-apk-builds). No external download mirror is maintained here.
-2. Install it on a Xiaomi phone with CarWith and the Xiaomi CarLife component.
-3. Pair the phone with the wireless CarPlay receiver and follow its Wi-Fi/hotspot
-   flow. Select the intended receiver in andplay and start the connection.
-   The "Prefer car network" switch controls whether the car hotspot may become the
-   system's Internet network on the next connection; when off, the car Wi-Fi is
-   projection-only and other apps keep using mobile data.
-4. andplay uses native CarWith audio by default. The native path does not prompt for screen-recording permission.
-5. For bench testing, use a second Android device running [DiPlay](https://github.com/shihabal3amri/DiPlay),
-   or [WinPlay](https://github.com/Roylyl/WinPlay) on a Windows PC.
-   Disconnect other CarLife receivers before starting the native session.
-
-CarWith's native video, audio and touch use ordinary application intents and local
-sockets on versions with the public entry. Legacy builds without that entry require
-an already-started native session, verified root to launch the legacy service, or
-manual setup in CarWith; ordinary Shizuku shell identity cannot start the protected service. Some receivers, including WinPlay 1.2.4 and 1.2.5, also check
-the phone's real Bluetooth identity. Android does not let ordinary apps read it directly. Enable the embedded instrument service in
-**Settings → Set up instrument navigation**, or enter the address under **Help and troubleshooting**.
-The embedded service uses Android Wireless debugging. Follow the system pairing prompt before
-starting it. This setup requires only the andplay APK. After restarting the phone, start the service
-again if Wireless debugging is available. The center display can connect independently of the service.
-Receiver capabilities, Bluetooth handoff, pairing fallback and audio memory follow
-the [receiver compatibility design](docs/RECEIVER-COMPATIBILITY.md). Its policy matrix
-describes implementation and evidence boundaries, not a device support list.
-If pairing stalls after reinstalling, restart the test receiver to clear its previous session.
-
-## Interface
-
-The home screen shows the selected receiver, connection progress, native sound and instrument navigation status.
-Open **Settings** for six controls: CarWith native sound, instrument navigation, internet network preference,
-center display scale, center display frame rate and autoplay. **Help and troubleshooting** contains the diagnostic report,
-compatibility settings and the optional screen-capture audio path. Native CarWith sound is on by default. If native audio is
-unavailable, video can continue without it.
-
-For instrument navigation, open **Settings → Set up instrument navigation**, enable Android Wireless debugging,
-and open **Pair device with pairing code**. Keep the Android pairing dialog open, pull down the notification shade,
-and enter the port and six-digit code in the andplay notification, separated by a space. You can also enter them in
-andplay using split-screen. andplay includes its own Shizuku-derived helper, so the separate
-Shizuku app is optional. Once paired, andplay attempts to start the helper when connecting with instrument navigation enabled.
-
-The new package is `com.andplay.app`. Android installs it alongside the former `com.mcarplay.app` package.
-Receiver settings, app permissions and Wireless debugging pairing need to be set up in andplay.
-
-## Check for updates
-
-Open **Settings → About andplay → Check for updates** while parked and disconnected. The app checks
-[GitHub Releases](https://github.com/MSamor/Android-Carplay/releases), shows release notes,
-and lets you download an APK and open the Android installer. **Include previews**
-is enabled by default for this experimental project; disable it for stable releases only.
-Nothing is installed silently.
-
-Downloads are checked against SHA-256, package/version, Android compatibility and
-the installed signing certificate. A debug APK generally cannot receive a release-signed
-update. Older builds without a recorded release tag cannot order previews of the
-same base version; use the release page for those. The `remote` flavor is excluded
-from standard APK updates. The signed `v0.1.3` APK has been installed over the prior
-signed build on the test phone; the in-app download and system-installer flow still
-needs dedicated on-device acceptance.
-See [update behavior, limitations and acceptance checks](docs/UPDATES.md).
-
-## Language and release notes
-
-The interface is available in Simplified Chinese (default) and English. Change it under
-**Help and troubleshooting → Language**; on Android 13 and later it also appears in the
-system per-app language settings. Logs and diagnostic reports stay in Chinese so they can
-be compared with existing evidence.
-
-After each update, the first launch shows that version's release notes in the chosen
-language, taken from the `CHANGELOG.md` entry bundled into the APK (validation lines are
-omitted). A fresh install shows the disclaimer instead. The update page shows release
-notes in the chosen language as well.
-
-## Connection troubleshooting
-
-Tap **Export redacted diagnostic report** in **Settings → Help and troubleshooting**, review it, then share the file
-with reproduction steps, failure time and receiver model/firmware. Recent previous
-processes are included automatically; reopen and export after an unexpected exit,
-before reinstalling or clearing app data. No computer or Shizuku is needed, and
-there is no automatic upload. See [diagnostic contents and error codes](docs/DIAGNOSTICS.md).
-
-The `remote/debug` diagnostic build exports **full, unredacted reports** after an on-device notice.
-These can contain real device/network identities, original exceptions and retained session information;
-its configured debug bridge can also stream runtime logs. Standard builds and all release exports stay redacted.
-
-## Detect and remember a receiver
-
-Select a paired target in **选择设备**, then open **检测当前车机 → 开始检测（含声音）**.
-The wizard uses the normal connection pipeline, shows source/sender/input evidence, and asks you to confirm the actual picture,
-sound and touch before saving local settings. A single optional Bluetooth-stage trial temporarily disconnects that target's
-HFP/A2DP profiles. Cancelled or unsuccessful trials keep the previous configuration; unknown results stay unverified.
-Saved settings are reused for that device, with environment and capability checks. No model list or automatic upload is used.
-Coordinate calibration and configuration import are future work. See [implementation and limits](docs/RECEIVER-AUTODETECT.md).
-
-## Compatibility fallbacks
-
-Two fallbacks from earlier versions are off by default. They have no vehicle evidence;
-turn one on only for the symptom below, then reconnect. Open **Settings → 车机设置 → 显示** and find:
-
-| Switch | Symptom it addresses | What it does | Risk |
-| --- | --- | --- | --- |
-| **兼容兜底：配对失败后尝试明文** | Pairing fails every time on an older receiver that you know accepts only unencrypted sessions | After an ordinary pairing failure on a reachable receiver, retries once with an unencrypted (`et=NONE`) session. A 403 reply never falls back. | Uses the receiver's reconnect window; the session may be rejected |
-| **兼容兜底：音频格式未声明时仍尝试** | Video works but the app always streams video only, while the receiver can play sound | When the receiver lists no usable media audio format, still tries PCM 48 kHz (and non-media audio types) | No sound, or the receiver may disconnect shortly after audio starts |
-| **Chery: ask head unit to turn off Bluetooth** (`奇瑞：连接后请车机关蓝牙`, off by default) | Troubleshooting Bluetooth interference or audio-routing conflicts on a Chery head unit | Sends `disableBluetooth` after session setup on Chery head units (matching iPhone behavior) | Turning off the ignition without disconnecting first can leave the head unit's Bluetooth turned off on the next start |
-| **Experimental: Passat return to CarPlay** (pick one, off by default; requires Vehicle profile = Volkswagen on the home page) | Passat 2025 (VW4211) only sometimes re-enters CarPlay after returning to the native UI | Rebuild on fail: rebuild the screen stream once if the car shows no touch and asks for no key frame within 3 s; Disconnect on fail: end the session after two such failures in a row; No rebuild: tapping the icon only re-asserts ownership and resends parameter sets | No vehicle evidence for any of them; try one at a time; Disconnect on fail may misfire if you do not touch the screen |
-
-Turn the switch off again if it does not help. When reporting a problem, mention which
-switches were on; the diagnostic log records a `COMPAT:` line or an audio fallback line.
-
-## Architecture
-
-```text
-Xiaomi CarWith / CarLife
-    -> authenticated local CarLife channels
-    -> H.264 + native PCM + touch translation
-    -> Bluetooth iAP2 + Wi-Fi / AirPlay
-    -> wireless CarPlay receiver
-```
-
-CarWith creates the source display and encoder; andplay consumes its media and
-handles the receiver transport. No CarWith, CarLife, OcarPlay or receiver APK is
-included in the source distribution.
-
-## Build locally
-
-Use JDK 21, Android SDK Platform 35, Build Tools 35.0.0, NDK 27.0.12077973 and CMake 3.22.1. Set `ANDROID_HOME`,
-or set `sdk.dir=/path/to/Android/sdk` in an untracked `local.properties` file.
+使用 JDK 21、Android SDK 35 和 Build Tools 35.0.0。通过 `ANDROID_HOME` 或本地 `local.properties` 指定 SDK。
 
 ```bash
-./gradlew spotlessCheck :app:testStandardDebugUnitTest \
-  :app:lintStandardDebug :app:assembleStandardDebug \
-  :app:testRemoteDebugUnitTest --tests 'com.andplay.app.bridge.*'
+./gradlew spotlessCheck :app:testStandardDebugUnitTest :app:lintStandardDebug :app:assembleStandardDebug
+./gradlew :app:assembleRemoteDebug
 ```
 
-Output: `app/build/outputs/apk/standard/debug/app-standard-debug.apk`.
-Use `./gradlew spotlessApply` to format Kotlin. Run `git config core.hooksPath .githooks` once to
-check commits locally. `standard` is the normal flavor;
-`remote` contains additional development tools.
+实车使用 `Standard Release`。调试模拟器上的 DiPlay USB 台架使用 `Remote Debug`，可与正式版并装。USB 台架用于检查 AirPlay 和画面链路，实车无线协商需通过车机验证。
 
-Optional diagnostic-tool tests:
+签名发布使用 `vX.Y.Z`，测试发布使用 `vX.Y.Z-test.N`。版本取自 `app/build.gradle.kts`。GitHub 的 **Signed APK** 工作流通过仓库 Actions Secrets 读取 `KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS` 和 `KEY_PASSWORD`。如果签名密钥保存在本机，可以用 `-Pandplay.requireReleaseSigning=true -Pandplay.releaseTag=vX.Y.Z :app:assembleStandardRelease` 构建并上传 APK。
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r tools/requirements.txt
-.venv/bin/python -m unittest discover -s tools -p 'test_*.py'
-```
+## 🙏 特别感谢
 
-## Automatic APK builds
+特别感谢 [mcarplay](https://github.com/wangxso/mcarplay) 项目及其贡献者。**Andplay 基于 mcarplay 开发，延续其 CarWith 到无线 CarPlay 的桥接能力，并精简了首页、设置页和首次连接流程。** mcarplay 源自 [CarDeck](https://github.com/shaonialife/cardeck)，感谢上游作者与所有贡献者。
 
-Workflows work with any repository owner, without changing repository URLs:
+源码使用 [MIT License](LICENSE)。上游和依赖署名见 [NOTICE](NOTICE) 与 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
-| Workflow | Trigger | Output |
-| --- | --- | --- |
-| **Android CI** | Branch push, pull request or manual run (documentation-only changes are skipped) | Debug APK, SHA-256 checksum and check reports |
-| **Signed APK** | `v*` tag push or manual run | Signed release APK, checksum and signing-certificate report |
+## ⚠️ 使用须知
 
-**Android CI needs no signing secrets.** Open **Actions → Android CI → a successful
-run → Artifacts**, download `andplay-debug-<run number>` and extract the APK.
-Artifacts expire after 14 days. Hosted-runner debug certificates can change
-between runs; these test APKs may require uninstalling an older build.
+Andplay 是非官方实验项目，与 Apple、小米及汽车厂商无关联。请停车后配置，驾驶时以原厂仪表和导航为准。应用按现状提供，使用风险由使用者承担。CarPlay 和 AirPlay 是 Apple Inc. 的商标。
 
-For stable release signing, add repository secrets under
-**Settings → Secrets and variables → Actions**:
+## [v0.1.8] - 2026-11-30
 
-| Secret | Value |
-| --- | --- |
-| `KEYSTORE_BASE64` | Base64-encoded release keystore file |
-| `KEYSTORE_PASSWORD` | Keystore password |
-| `KEY_ALIAS` | Signing-key alias |
-| `KEY_PASSWORD` | Signing-key password |
+> Added an interactive Andplay website and verified signed APK distribution.
+> 增加 Andplay 交互官网，提供经验证的签名 APK。
 
-Follow [GitHub setup](docs/GITHUB_SETUP.md) to generate a keystore and publish a tag.
-A stable tag such as `v0.1.0`, or a test tag such as `v0.1.0-test.1`, must match
-`appVersionName` in `app/build.gradle.kts`; test tags publish as GitHub prereleases.
-Manual runs only upload artifacts.
-Before pushing a tag, add its exact `## [vX.Y.Z-test.N]` (or stable tag) entry to
-`CHANGELOG.md`; the signed workflow uses that entry as the release description.
-Missing secrets fail the signed workflow; it never substitutes a debug certificate.
-Retain the same private signing key for subsequent updates.
+### English
 
-For local signing, copy `keystore.properties.example` to `keystore.properties`,
-fill in your own values, and run:
+- Added an interactive dual-display and connection demo.
+- Consolidated project documentation and updated the release workflow.
+- Validation: Android formatting, unit tests, lint and APK signature verification.
 
-```bash
-./gradlew -Pandplay.requireReleaseSigning=true :app:assembleStandardRelease
-```
+### 简体中文
 
-## Repository layout
+- 新增双屏切换与连接进度的交互演示。
+- 将项目使用说明集中到 README，更新签名发布流程。
+- 验证：Android 格式检查、单元测试、Lint 与 APK 签名验证。
 
-- `app/src/main/java/com/andplay/app/`: CarLife bridge, CarPlay transport, media and UI.
-- `app/src/test/java/`: JUnit protocol, crypto, audio and lifecycle tests.
-- `tools/`: diagnostic probe, Python tests and clean upload preparation.
-- `docs/`: device findings, GitHub setup and license texts.
-- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md): milestones and acceptance criteria.
-- [AGENTS.md](AGENTS.md): contributor commands and conventions.
-
-Run `python3 tools/prepare_upload.py` for a source-only upload folder and ZIP
-under `dist/`. SDK settings, signing files, caches, logs, captures and reference
-APKs are excluded. When uploading through GitHub's website, include `.github/`
-and the root dotfiles.
-
-## Star history
-
-<a href="https://www.star-history.com/#MSamor/Android-Carplay&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=MSamor/Android-Carplay&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=MSamor/Android-Carplay&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=MSamor/Android-Carplay&type=Date" />
-  </picture>
-</a>
-
-## Acknowledgements
-
-andplay builds upon [CarDeck](https://github.com/shaonialife/cardeck) by shaonialife
-and its contributors. Its MIT copyright notice is retained in [LICENSE](LICENSE)
-and [NOTICE](NOTICE). Thanks to [DiPlay](https://github.com/shihabal3amri/DiPlay)
-and [xcertplay](https://github.com/shilapi/xcertplay) for receiver research and the
-test environment; these are separate projects with their own licenses.
-
-Thanks also to the libraries and tools used by this repository:
-
-| Project | Role | License |
-| --- | --- | --- |
-| [AndroidX](https://developer.android.com/jetpack/androidx) | Core, AppCompat, RecyclerView, ViewPager2 | Apache-2.0 |
-| [Kotlin](https://github.com/JetBrains/kotlin) | Language and standard library | Apache-2.0 |
-| [Bouncy Castle](https://github.com/bcgit/bc-java) | Pairing and transport cryptography | Bouncy Castle license |
-| [JmDNS](https://github.com/jmdns/jmdns) | DNS-SD discovery | Apache-2.0 |
-| [SLF4J](https://www.slf4j.org/) | Logging API and no-op backend | MIT |
-| [Shizuku API](https://github.com/RikkaApps/Shizuku-API) | Shell utilities and Bluetooth identity where required | MIT |
-| [JUnit 4](https://github.com/junit-team/junit4) | JVM tests | EPL-1.0 |
-| [JSON-java](https://github.com/stleary/JSON-java) | JSON for local tests | Public domain |
-| [cryptography](https://github.com/pyca/cryptography) | Python diagnostics | Apache-2.0 OR BSD-3-Clause |
-| [Gradle](https://github.com/gradle/gradle), [Spotless](https://github.com/diffplug/spotless), [ktlint](https://github.com/pinterest/ktlint) | Build and formatting | Apache-2.0 / Apache-2.0 / MIT |
-
-Versions, the distinction between runtime dependencies and research references,
-and license texts are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## License and use
-
-Source is distributed under [MIT](LICENSE), subject to preserved upstream and
-dependency notices. This unofficial experimental project is unaffiliated with
-Apple, Xiaomi or vehicle manufacturers. Configure and test while parked.
-See [DISCLAIMER.md](DISCLAIMER.md) for scope, permissions and limitations.
+Full changes / 完整变更: [与上一版本代码对比](https://github.com/MSamor/Android-Carplay/compare/adc5e75af0968c1696b10bbcd62436d33a95d108...v0.1.8)
