@@ -13,7 +13,7 @@ ROOT_FILES = {
     ".editorconfig", ".gitattributes", ".gitignore", "LICENSE", "NOTICE",
     "README.md", "THIRD_PARTY_NOTICES.md", "build.gradle.kts",
     "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat",
-    "keystore.properties.example", ".githooks/pre-commit", "app/build.gradle.kts", "app/lint-baseline.xml",
+    "keystore.properties.example", ".githooks/pre-commit", "app/build.gradle.kts", "app/lint-baseline.xml", "app/release-notes.txt", "site/.nojekyll",
     "gradle/wrapper/gradle-wrapper.jar",
 }
 SOURCE_TREES = (".github", "app/src", "gradle", "tools", "licenses", "site")

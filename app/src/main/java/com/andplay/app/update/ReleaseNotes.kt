@@ -3,9 +3,9 @@ package com.andplay.app.update
 import com.andplay.app.i18n.AppLanguage
 
 /**
- * 解析 README 版本记录 / GitHub 发行说明里的一个版本条目，并按界面语言取出对应一半。
+ * 解析 本地版本记录 / GitHub 发行说明里的一个版本条目，并按界面语言取出对应一半。
  *
- * 条目格式（见 README.md 与 tools/release_notes.py）：`## [tag] - date` 下面先是
+ * 条目格式（见 app/release-notes.txt 与 tools/release_notes.py）：`## [tag] - date` 下面先是
  * 英文、再是中文的 `>` 摘要各一行，然后 `### English` 与 `### 简体中文` 两组 `- ` 条目，
  * 最后一行 `Full changes / 完整变更` 对比链接。验证条目（测试数、检查项）只对开发者有意义，
  * 给用户看的版本略去。

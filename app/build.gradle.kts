@@ -215,8 +215,8 @@ android {
 }
 
 /**
- * 把 README 里的版本记录打进 assets（`changelog/CHANGELOG.md`），供更新后的
- * 「更新内容」弹窗按界面语言展示当前版本条目。生成目录不入库，修改 README 即随构建更新。
+ * 把 app/release-notes.txt 的发布元数据打进 assets（`changelog/CHANGELOG.md`），供更新后的
+ * 「更新内容」弹窗按界面语言展示当前版本条目。生成目录不入库，发布元数据随构建更新。
  */
 abstract class BundleChangelogTask : DefaultTask() {
     @get:InputFile
@@ -236,7 +236,7 @@ abstract class BundleChangelogTask : DefaultTask() {
 
 val bundleChangelog =
     tasks.register<BundleChangelogTask>("bundleChangelog") {
-        changelog.set(rootProject.layout.projectDirectory.file("README.md"))
+        changelog.set(layout.projectDirectory.file("release-notes.txt"))
     }
 
 androidComponents {

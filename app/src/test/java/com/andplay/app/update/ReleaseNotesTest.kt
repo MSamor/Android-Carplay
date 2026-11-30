@@ -105,11 +105,11 @@ class ReleaseNotesTest {
     }
 
     @Test
-    fun readmeHasBothLanguagesForRecentReleases() {
+    fun releaseNotesHaveBothLanguagesForRecentReleases() {
         val file =
             generateSequence(
                 java.io.File("").absoluteFile,
-            ) { it.parentFile }.map { it.resolve("README.md") }.first { it.exists() }
+            ) { it.parentFile }.map { it.resolve("app/release-notes.txt") }.first { it.exists() }
         val text = file.readText()
         val tags = Regex("^## \\[(v[^]]+)]", RegexOption.MULTILINE).findAll(text).map { it.groupValues[1] }.toList()
         assertTrue(tags.isNotEmpty())
