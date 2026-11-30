@@ -1637,10 +1637,14 @@ object SessionController {
             appendLog("SESSION: 蓝牙传输已在运行——保留监听与当前邀请计数")
         }
         // 后台发布：start() 首次要向 Shizuku 解析真实蓝牙 MAC（shell），不能在主线程做
-        if (!automatic && ScreenVideoBench.usesUsbRelay(ScreenVideoBench.mode(context))) {
+        val benchMode = ScreenVideoBench.mode(context)
+        val lanReceiver = ScreenVideoBench.lanReceiver(benchMode)
+        if (!automatic && (lanReceiver != null || ScreenVideoBench.usesUsbRelay(benchMode))) {
+            val host = lanReceiver ?: "127.0.0.2"
+            val port = if (lanReceiver != null) 18771 else 7000
             onCarPlayEndpoint(
-                Iap2SenderSession.CarPlayEndpoint("", "", 0, 0, 7000, null, null, null, listOf("127.0.0.2")),
-                "USB DiPlay 台架",
+                Iap2SenderSession.CarPlayEndpoint("", "", 0, 0, port, null, null, null, listOf(host)),
+                if (lanReceiver != null) "Wi-Fi DiPlay 台架" else "USB DiPlay 台架",
                 usbBench = true,
             )
             return
@@ -4829,14 +4833,20 @@ object SessionController {
                                             "AUDIO: 音频流已加入——检查会话激活",
                                             recordAfterSetup = false,
                                         )
-                                    val usePhoneMap = benchMode == "usb-local-map" || benchMode == null
+                                    val usePhoneMap =
+                                        benchMode == "usb-local-map" ||
+                                            benchMode == null ||
+                                            ScreenVideoBench.lanReceiver(benchMode) != null
                                     val phoneMapReady =
-                                        usePhoneMap && client.clusterDisplay != null &&
+                                        usePhoneMap &&
+                                            client.clusterDisplay != null &&
                                             ShizukuGate.state(context) == ShizukuGate.State.READY
                                     if (usePhoneMap && client.clusterDisplay != null && !phoneMapReady) {
                                         appendLog("CLUSTER: 请启动 Shizuku 并授权 mCarPlay 后重新连接，以启用仪表导航")
                                     }
-                                    if (phoneMapReady || benchMode == "cluster" || benchMode == "usb-minimap" ||
+                                    if (phoneMapReady ||
+                                        benchMode == "cluster" ||
+                                        benchMode == "usb-minimap" ||
                                         benchMode == "usb-diplay"
                                     ) {
                                         startClusterVideo(

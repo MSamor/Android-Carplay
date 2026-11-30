@@ -51,6 +51,15 @@ internal enum class ScreenVideoBench(
     companion object {
         fun usesUsbRelay(mode: String?): Boolean = mode == "usb-diplay" || mode == "usb-minimap" || mode == "usb-local-map"
 
+        fun lanReceiver(mode: String?): String? {
+            val address = mode?.takeIf { it.startsWith("lan-diplay:") }?.substringAfter(':') ?: return null
+            val octets = address.split('.').map { it.toIntOrNull() ?: return null }
+            if (octets.size != 4 || octets.any { it !in 0..255 }) return null
+            val (first, second) = octets
+            val privateAddress = first == 10 || (first == 172 && second in 16..31) || (first == 192 && second == 168)
+            return octets.joinToString(".").takeIf { privateAddress }
+        }
+
         /** `usb-diplay` uses local CarWith and a USB receiver; `cluster` uses normal transport; `dual` uses test surfaces. */
         fun mode(context: Context): String? =
             if (BuildConfig.DEBUG) {
