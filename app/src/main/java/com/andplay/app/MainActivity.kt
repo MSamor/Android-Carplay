@@ -767,8 +767,11 @@ class MainActivity : AppCompatActivity() {
                 .setMessage(R.string.andplay_helper_message)
                 .setView(form)
                 .setNeutralButton(R.string.andplay_helper_developer, null)
-                .setNegativeButton(R.string.andplay_helper_start) { _, _ -> runHelperSetup() }
-                .setPositiveButton(R.string.andplay_helper_pair, null)
+                .apply {
+                    if (EmbeddedHelper.isPaired(applicationContext)) {
+                        setNegativeButton(R.string.andplay_helper_start) { _, _ -> runHelperSetup() }
+                    }
+                }.setPositiveButton(R.string.andplay_helper_pair, null)
                 .show()
         if (firstConnection) firstConnectionHelperDialog = dialog
         dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
@@ -803,13 +806,12 @@ class MainActivity : AppCompatActivity() {
         snack(getString(R.string.andplay_helper_working))
         val app = applicationContext
         Bg.run("instrument-helper-setup") {
-            val ready =
-                runCatching {
-                    (port == null || EmbeddedHelper.pair(app, port, code)) && EmbeddedHelper.start(app, timeoutMs = 8_000)
-                }.onFailure { log("HELPER: 无线调试配对失败 (${it.javaClass.simpleName})") }.getOrDefault(false)
+            val result = EmbeddedHelper.setup(app, port, code)
             runOnUiThread {
-                if (!isDestroyed && !(ready && advanceAfterFirstConnectionHelper())) {
-                    snack(getString(if (ready) R.string.andplay_helper_ready else R.string.andplay_helper_failed))
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                tickHero()
+                if (result != R.string.andplay_helper_ready || !advanceAfterFirstConnectionHelper()) {
+                    snack(getString(result))
                 }
             }
         }

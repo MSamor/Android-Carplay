@@ -28,14 +28,15 @@
     <string name="andplay_legal">Usage notice</string>
     <string name="andplay_projection_audio">Use screen capture audio</string>
     <string name="andplay_projection_hint">For troubleshooting with Android screen capture permission.</string>
-    <string name="andplay_helper_message">Enable Wireless debugging and open the system pairing dialog. Keep that dialog visible and reply from the notification shade, or use split-screen to enter the details here.</string>
+    <string name="andplay_helper_message">In Developer options → Wireless debugging, select Pair device with pairing code. Keep the system dialog open, expand the andplay notification, and tap Enter pairing details. If HyperOS hides the button, use the Android notification style or enter the details here in split-screen.</string>
     <string name="andplay_helper_developer">Open Developer options</string>
     <string name="andplay_helper_pair">Pair and start</string>
     <string name="andplay_helper_start">Start service</string>
     <string name="andplay_helper_code">Six-digit pairing code</string>
     <string name="andplay_helper_port">Pairing port</string>
     <string name="andplay_helper_ready">Instrument service ready</string>
-    <string name="andplay_helper_failed">Instrument service unavailable. Check Wireless debugging and pairing.</string>
+    <string name="andplay_helper_failed">Pairing is saved, but the service could not start. Check that Wireless debugging is on and tap Start service. Pair again if it still fails.</string>
+    <string name="andplay_helper_pair_failed">Pairing failed. Keep the system pairing dialog open and enter the port and six-digit code from that dialog.</string>
     <string name="andplay_helper_working">Starting instrument service…</string>
     <string name="andplay_releases_unavailable">The update source is unavailable or has no public releases.</string>
     <string name="andplay_cluster_unavailable">Instrument display unavailable</string>

@@ -28,14 +28,15 @@
     <string name="andplay_legal">使用须知</string>
     <string name="andplay_projection_audio">使用录屏音频</string>
     <string name="andplay_projection_hint">仅用于排查，需要系统录屏授权。</string>
-    <string name="andplay_helper_message">在开发者选项开启无线调试，在系统配对窗口查看端口和配对码。保持窗口打开，从通知栏回复；也可以分屏后在这里输入。</string>
+    <string name="andplay_helper_message">在「开发者选项 → 无线调试」选择「使用配对码配对设备」。保持系统窗口打开，展开 andplay 通知并点「输入配对信息」。如果 HyperOS 通知没有这个按钮，请使用 Android 通知样式，或分屏后在这里输入。</string>
     <string name="andplay_helper_developer">打开开发者选项</string>
     <string name="andplay_helper_pair">配对并启动</string>
     <string name="andplay_helper_start">启动服务</string>
     <string name="andplay_helper_code">六位配对码</string>
     <string name="andplay_helper_port">配对端口</string>
     <string name="andplay_helper_ready">仪表服务已就绪</string>
-    <string name="andplay_helper_failed">仪表服务未就绪，请检查无线调试和配对状态</string>
+    <string name="andplay_helper_failed">已保存配对，服务启动失败。请确认无线调试已开启，再点「启动服务」。仍失败可重新配对。</string>
+    <string name="andplay_helper_pair_failed">配对失败。请保持系统配对窗口打开，再输入该窗口里的端口和六位配对码。</string>
     <string name="andplay_helper_working">正在启动仪表服务…</string>
     <string name="andplay_releases_unavailable">暂时无法访问更新源或暂无公开版本。</string>
     <string name="andplay_cluster_unavailable">仪表画面暂不可用</string>

@@ -90,15 +90,11 @@ class DisclaimerContentTest {
     @Test
     fun contentCoversMandatoryTopics() {
         val text = DisclaimerContent.sectionsFor(AppLanguage.Language.ZH).joinToString("\n") { it.title + "\n" + it.body }
-        // 分享出去必须讲清的三类内容：测试范围、驾驶风险、系统权限
-        assertTrue(text.contains("兼容范围"))
-        assertTrue(text.contains("小米 17 Pro Max"))
-        assertTrue(text.contains("实车仍待验证"))
-        assertTrue(text.contains("驾驶安全"))
-        assertTrue(text.contains("Shizuku"))
-        // 非官方声明（避免被误认为与 Apple 有关联）
         assertTrue(text.contains("非官方"))
-        assertTrue(text.contains("商标"))
+        assertTrue(text.contains("驾驶安全"))
+        assertTrue(text.contains("自行承担"))
+        assertFalse(text.contains("兼容范围"))
+        assertFalse(text.contains("完整条款"))
     }
 
     @Test
@@ -109,11 +105,11 @@ class DisclaimerContentTest {
             DisclaimerContent.sectionsFor(AppLanguage.Language.EN).size,
         )
         val text = DisclaimerContent.sectionsFor(AppLanguage.Language.EN).joinToString("\n") { it.title + "\n" + it.body }
-        assertTrue(text.contains("Xiaomi 17 Pro Max"))
+        assertTrue(text.contains("Unofficial project"))
         assertTrue(text.contains("Driving safety"))
-        assertTrue(text.contains("Shizuku"))
-        assertTrue(text.contains("unofficial"))
-        assertTrue(text.contains("trademarks"))
+        assertTrue(text.contains("at your own risk"))
+        assertFalse(text.contains("Tested compatibility"))
+        assertFalse(text.contains("full terms"))
         assertFalse(text.contains("**"))
     }
 

@@ -49,7 +49,6 @@ object DisclaimerDialog {
         onDismiss: (() -> Unit)? = null,
     ): AlertDialog {
         val view = LayoutInflater.from(activity).inflate(R.layout.dialog_disclaimer, null)
-        val subtitle = view.findViewById<TextView>(R.id.disclaimerSubtitle)
         val scroll = view.findViewById<ScrollView>(R.id.disclaimerScroll)
         val sections = view.findViewById<LinearLayout>(R.id.disclaimerSections)
         val blockHint = view.findViewById<TextView>(R.id.disclaimerBlockHint)
@@ -58,10 +57,7 @@ object DisclaimerDialog {
 
         renderSections(activity, sections)
 
-        if (requireAcceptance) {
-            subtitle.setText(R.string.lay_disclaimer_intro)
-        } else {
-            subtitle.text = activity.getString(R.string.disclaimer_reread, DisclaimerPrefs.CURRENT_VERSION)
+        if (!requireAcceptance) {
             btnDecline.visibility = View.GONE
             btnAccept.isEnabled = true
             btnAccept.setText(R.string.action_close)

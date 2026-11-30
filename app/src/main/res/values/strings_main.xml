@@ -65,8 +65,8 @@
     <string name="cd_export_log">导出日志文件</string>
     <string name="cd_scroll_bottom">跳到底部</string>
     <string name="main_update_desc">从 GitHub 发布页检查新版本</string>
-    <string name="main_disclaimer_title">免责声明</string>
-    <string name="main_disclaimer_desc">测试范围 · 驾驶风险 · 系统权限</string>
+    <string name="main_disclaimer_title">使用须知</string>
+    <string name="main_disclaimer_desc">驾驶安全与使用风险</string>
     <string name="main_bridge_title">远程调试</string>
     <string name="main_bridge_desc">服务器地址 · 配对码 · 日志上报</string>
     <string name="main_footer_service">连接由前台服务保活 · 退出本界面不影响会话</string>

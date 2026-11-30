@@ -19,16 +19,7 @@
         android:textSize="17sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/disclaimerSubtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/lay_disclaimer_intro"
-        android:textColor="@color/m3_on_var"
-        android:textSize="11.5sp" />
-
-    <!-- 正文：高度受限（屏高约 60%），必须滚动才能看完 -->
+    <!-- 正文可在小屏幕或大字体模式下滚动。 -->
     <ScrollView
         android:id="@+id/disclaimerScroll"
         android:layout_width="match_parent"

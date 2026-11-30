@@ -16,6 +16,8 @@ import android.os.Looper
 import android.os.Parcel
 import android.os.Process
 import android.os.SystemClock
+import androidx.annotation.StringRes
+import com.andplay.app.R
 import com.andplay.app.shizuku.adb.AdbClient
 import com.andplay.app.shizuku.adb.AdbKey
 import com.andplay.app.shizuku.adb.AdbPairingClient
@@ -62,6 +64,22 @@ internal object EmbeddedHelper {
         return paired
     }
 
+    @StringRes
+    fun setup(
+        context: Context,
+        port: Int?,
+        code: String,
+    ): Int {
+        if (port != null) {
+            val paired =
+                runCatching { pair(context, port, code) }
+                    .onFailure { android.util.Log.w("AndplayHelper", "Wireless debugging pairing failed: ${it.javaClass.simpleName}") }
+                    .getOrDefault(false)
+            if (!paired) return R.string.andplay_helper_pair_failed
+        }
+        return if (start(context, timeoutMs = 6_000)) R.string.andplay_helper_ready else R.string.andplay_helper_failed
+    }
+
     fun start(
         context: Context,
         timeoutMs: Int = 3_000,
@@ -73,7 +91,11 @@ internal object EmbeddedHelper {
         synchronized(this) { pending = launch }
         return try {
             val adbKey = key(context)
-            val port = discoverPort(context, (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0) / 2) ?: return false
+            val port = discoverPort(context, (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0) / 2)
+            if (port == null) {
+                android.util.Log.w("AndplayHelper", "Local wireless debugging service was not discovered")
+                return false
+            }
             val apk = shellQuote(context.applicationInfo.sourceDir)
             val entry = EmbeddedHelperMain::class.java.name
             val command =

@@ -55,13 +55,10 @@ internal object HelperPairingNotification {
         if (port !in 1..65535) return show(context)
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.notify(NOTIFICATION_ID, builder(context, R.string.andplay_helper_working).build())
-        val ready =
-            runCatching { EmbeddedHelper.pair(context, port, code) && EmbeddedHelper.start(context, timeoutMs = 6_000) }
-                .onFailure { android.util.Log.w("AndplayHelper", "Wireless debugging pairing failed: ${it.javaClass.simpleName}") }
-                .getOrDefault(false)
+        val result = EmbeddedHelper.setup(context, port, code)
         manager.notify(
             NOTIFICATION_ID,
-            builder(context, if (ready) R.string.andplay_helper_ready else R.string.andplay_helper_failed)
+            builder(context, result)
                 .setAutoCancel(true)
                 .build(),
         )
