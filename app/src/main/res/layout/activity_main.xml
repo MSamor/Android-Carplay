@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 手机侧主界面（连接页）：Apple 风格令牌，跟随系统浅/深色（docs/UI-REDESIGN.md §5.1）。
-     结构：英雄卡（连接状态+主操作）→ 连接准备 → 车机显示 → 高级(折叠) → 日志(折叠)。
-     不引入 Material 组件库：卡片/按钮/开关样式全部用 shape/selector 自绘；颜色一律走 ui_* / m3_*（别名）令牌。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/m3_surface">
+    android:background="@color/andplay_glass_base">
+
+    <com.andplay.app.ui.kit.FrostedBackdrop
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
 
     <!-- 页面竖向容器：顶部栏固定，内容区（contentArea）占满剩余高度。
          横屏时英雄卡会被移入 contentArea 左缘固定显示，滚动只作用于右栏
@@ -22,9 +24,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:layout_marginTop="10dp"
+                android:paddingHorizontal="22dp"
+                android:paddingVertical="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -40,7 +41,7 @@
                         android:id="@+id/andplayPageTitle"
                         android:text="@string/app_name"
                         android:textColor="@color/ui_text"
-                        android:textSize="21sp"
+                        android:textSize="26sp"
                         android:textStyle="bold" />
 
                 </LinearLayout>
@@ -64,8 +65,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
+                android:paddingHorizontal="18dp">
 
                 <ScrollView
                     android:id="@+id/mainScroll"
@@ -97,8 +97,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_hero"
-                    android:gravity="center_horizontal"
+                    android:background="@drawable/bg_andplay_glass"
                 android:orientation="vertical"
                 android:paddingStart="20dp"
                 android:paddingTop="20dp"
@@ -149,34 +148,29 @@
                     android:id="@+id/heroSubline"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:gravity="center"
-                    android:maxWidth="300dp"
+                    android:layout_marginTop="6dp"
                     android:text="@string/main_hero_idle_hint"
                     android:textColor="@color/m3_on_var"
-                    android:textSize="12.5sp" />
+                    android:textSize="14sp" />
 
                 <ProgressBar
                     android:id="@+id/heroProgress"
                     style="@android:style/Widget.Material.ProgressBar.Horizontal"
-                    android:layout_width="250dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:indeterminate="true"
                     android:indeterminateTint="@color/m3_primary"
                     android:visibility="gone" />
 
-                <!-- 连接统计：运行时分辨率 + 实际/目标帧率（1s 轮询差分，仅连接时显示） -->
-
-
-                <!-- 主操作（M3 pill：填充→禁用→红色描边断开） -->
+                <!-- 主连接操作 -->
                 <LinearLayout
                     android:id="@+id/ctaButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="52dp"
-                    android:layout_marginTop="18dp"
-                    android:background="@drawable/bg_cta_fill"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_andplay_primary"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -186,7 +180,7 @@
                         android:id="@+id/ctaIcon"
                         android:layout_width="19dp"
                         android:layout_height="19dp"
-                        android:contentDescription="@string/cd_action"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_play" />
 
                     <TextView
@@ -217,25 +211,6 @@
                     android:textSize="11.5sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
-                <!-- 分层进度：七段色条（StepperView）+ 蓝牙 › 入网 › … › 画面 的文字行，加最近里程碑与当前缺的一步 -->
-                <com.andplay.app.ui.kit.StepperView
-                    android:id="@+id/connectionStepper"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/connectionSteps"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:lineSpacingExtra="3dp"
-                    android:textColor="@color/m3_on_var"
-                    android:textSize="11.5sp"
-                    android:visibility="gone" />
-
                 <TextView
                     android:id="@+id/diagnosticStatus"
                     android:layout_width="match_parent"
@@ -263,6 +238,12 @@
                     android:textColor="@color/m3_primary"
                     android:textSize="12sp" />
             </LinearLayout>
+
+            <com.andplay.app.ui.ConnectionStagesView
+                android:id="@+id/connectionStages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" />
 
             <!-- ==================== 详情列（横屏时成为右栏） ==================== -->
             <LinearLayout
@@ -860,7 +841,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card"
                 android:gravity="center_vertical"
                 android:minHeight="68dp"
                 android:orientation="horizontal"
@@ -869,24 +849,10 @@
                 android:paddingEnd="16dp"
                 android:paddingBottom="8dp">
 
-                <FrameLayout
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_icon_tile">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@string/main_internet_network_title"
-                        android:src="@drawable/ic_wifi"
-                        app:tint="@color/ui_accent_text" />
-                </FrameLayout>
-
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="12dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -895,8 +861,8 @@
                         android:layout_height="wrap_content"
                         android:text="@string/main_internet_network_title"
                         android:textColor="@color/m3_on_surface"
-                        android:textSize="14.5sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp"
+                        android:textStyle="normal" />
 
                     <TextView
                         android:id="@+id/networkPrefDesc"
@@ -904,16 +870,15 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/main_internet_network_phone_desc"
-                        android:textColor="@color/m3_on_var"
-                        android:textSize="12sp" />
+                        android:textColor="@color/andplay_glass_muted"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/switchCarNetwork"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:thumb="@drawable/ui_sw_thumb"
-                    app:track="@drawable/ui_sw_track" />
+                    android:minHeight="48dp" />
             </LinearLayout>
 
 
@@ -1115,24 +1080,10 @@
                     android:paddingTop="6dp"
                     android:paddingBottom="6dp">
 
-                    <FrameLayout
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:background="@drawable/bg_icon_tile">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="@string/cd_auto_play"
-                            android:src="@drawable/ic_music"
-                            app:tint="@color/ui_accent_text" />
-                    </FrameLayout>
-
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
+                        android:layout_marginEnd="12dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -1141,24 +1092,23 @@
                             android:layout_height="wrap_content"
                             android:text="@string/main_auto_play_title"
                             android:textColor="@color/m3_on_surface"
-                            android:textSize="14.5sp"
-                            android:textStyle="bold" />
+                            android:textSize="15sp"
+                            android:textStyle="normal" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="@string/main_auto_play_desc"
-                            android:textColor="@color/m3_on_var"
-                            android:textSize="12sp" />
+                            android:textColor="@color/andplay_glass_muted"
+                            android:textSize="13sp" />
                     </LinearLayout>
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/switchAutoPlayMusic"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:thumb="@drawable/ui_sw_thumb"
-                        app:track="@drawable/ui_sw_track" />
+                        android:minHeight="48dp" />
                 </LinearLayout>
 
             </LinearLayout>

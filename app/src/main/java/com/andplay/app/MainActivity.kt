@@ -1,6 +1,7 @@
 package com.andplay.app
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -13,11 +14,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.text.SpannableStringBuilder
-import android.text.Spanned
 import android.text.method.ScrollingMovementMethod
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
 import android.view.View
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -38,7 +35,7 @@ import com.andplay.app.compat.VehiclePreset
 import com.andplay.app.compat.VehiclePresetRuntime
 import com.andplay.app.diagnostics.ConnectionDiagnostics
 import com.andplay.app.diagnostics.ConnectionProgress
-import com.andplay.app.diagnostics.ConnectionTimeline
+import com.andplay.app.diagnostics.ConnectionStage
 import com.andplay.app.diagnostics.DiagnosticCode
 import com.andplay.app.diagnostics.DiagnosticRedactor
 import com.andplay.app.diagnostics.DiagnosticText
@@ -62,6 +59,7 @@ import com.andplay.app.shizuku.HelperPairingNotification
 import com.andplay.app.shizuku.Shell
 import com.andplay.app.shizuku.ShizukuGate
 import com.andplay.app.ui.BtIdentityDialog
+import com.andplay.app.ui.ConnectionStagesView
 import com.andplay.app.ui.DarkMessageDialog
 import com.andplay.app.ui.EdgeToEdge
 import com.andplay.app.ui.LogConsoleController
@@ -71,7 +69,6 @@ import com.andplay.app.ui.ReceiverDetectionDialog
 import com.andplay.app.ui.ScreenDimmer
 import com.andplay.app.ui.TargetPickerController
 import com.andplay.app.ui.WhatsNewDialog
-import com.andplay.app.ui.kit.StepperView
 import com.andplay.app.update.WhatsNew
 import com.andplay.app.util.Bg
 import com.andplay.app.util.DeviceIdentity
@@ -104,6 +101,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnResidualCleanup: TextView
     private lateinit var heroSubline: TextView
     private lateinit var heroProgress: View
+    private lateinit var connectionStages: ConnectionStagesView
+    private lateinit var instrumentHelperRow: android.widget.Button
     private lateinit var ctaButton: LinearLayout
     private lateinit var ctaIcon: ImageView
     private lateinit var ctaLabel: TextView
@@ -928,6 +927,7 @@ class MainActivity : AppCompatActivity() {
         }
         heroSubline = findViewById(R.id.heroSubline)
         heroProgress = findViewById(R.id.heroProgress)
+        connectionStages = findViewById(R.id.connectionStages)
         ctaButton = findViewById(R.id.ctaButton)
         ctaIcon = findViewById(R.id.ctaIcon)
         ctaLabel = findViewById(R.id.ctaLabel)
@@ -1415,57 +1415,6 @@ class MainActivity : AppCompatActivity() {
         log("测试台：两台手机蓝牙配对 -> 备用机跑 xcertplay 无线模式 -> 点「启动连接」等待回连")
     }
 
-    /** 英雄卡分层进度：已过的层着主色，当前层加粗，失败层标红，未到的层置灰。自检轨不显示。 */
-    private fun updateConnectionSteps(snapshot: ConnectionTimeline.Snapshot?) {
-        val view = findViewById<TextView>(R.id.connectionSteps)
-        val stepper = findViewById<StepperView>(R.id.connectionStepper)
-        val progress = snapshot?.let(ConnectionProgress::of)
-        if (progress == null) {
-            view.visibility = View.GONE
-            stepper.visibility = View.GONE
-            return
-        }
-        stepper.setSteps(progress.steps)
-        stepper.visibility = View.VISIBLE
-        val dim = getColor(R.color.m3_outline)
-        val text = SpannableStringBuilder()
-        DiagnosticText.progressSegments(this, progress).forEachIndexed { index, (label, state) ->
-            if (index > 0) {
-                val separatorStart = text.length
-                text.append(" › ")
-                text.setSpan(
-                    ForegroundColorSpan(getColor(R.color.m3_outline_var)),
-                    separatorStart,
-                    text.length,
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-                )
-            }
-            val start = text.length
-            text.append(label)
-            val color =
-                when (state) {
-                    ConnectionProgress.StepState.DONE -> getColor(R.color.m3_primary)
-                    ConnectionProgress.StepState.ACTIVE -> getColor(R.color.m3_on_surface)
-                    ConnectionProgress.StepState.FAILED -> getColor(R.color.m3_error)
-                    ConnectionProgress.StepState.STOPPED -> getColor(R.color.m3_on_var)
-                    ConnectionProgress.StepState.PENDING -> dim
-                }
-            text.setSpan(ForegroundColorSpan(color), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            if (state == ConnectionProgress.StepState.ACTIVE || state == ConnectionProgress.StepState.FAILED) {
-                text.setSpan(StyleSpan(Typeface.BOLD), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-        }
-        DiagnosticText
-            .progressDetail(
-                this,
-                progress,
-                arrizo8 = SessionController.currentReceiverUsesArrizo8Hint(),
-            ).takeIf { it.isNotEmpty() }
-            ?.let { text.append("\n").append(it) }
-        view.text = text
-        view.visibility = View.VISIBLE
-    }
-
     private fun bindExpandable(
         headerId: Int,
         body: View,
@@ -1559,6 +1508,19 @@ class MainActivity : AppCompatActivity() {
         }
         updateAudioTag()
         updateClusterStatus(s)
+        updateInstrumentHelperRow()
+        val progress = diagnosis?.let(ConnectionProgress::of)
+        val bypassBluetooth =
+            progress != null &&
+                ConnectionStage.BLUETOOTH !in diagnosis.stageDurations &&
+                ScreenVideoBench.mode(this).let { mode ->
+                    ScreenVideoBench.lanReceiver(mode) != null || ScreenVideoBench.usesUsbRelay(mode)
+                }
+        connectionStages.render(
+            progress,
+            bypassBluetooth,
+            streaming = s == HeroState.CONNECTED && diagnosis?.stage == ConnectionStage.STREAMING,
+        )
         updateReadyRow()
         updateCarLifeSelfTestRow()
         updateExternalHuRow()
@@ -1711,7 +1673,7 @@ class MainActivity : AppCompatActivity() {
                     HeroState.CONNECTED -> R.string.ma_hero_connected
                 },
             )
-        heroProgress.visibility = if (s == HeroState.CONNECTING) View.VISIBLE else View.GONE
+        heroProgress.visibility = View.GONE
 
         when (s) {
             HeroState.IDLE -> {
@@ -1722,12 +1684,12 @@ class MainActivity : AppCompatActivity() {
                     } else {
                         getString(R.string.main_hero_idle_hint)
                     }
-                styleCta(R.drawable.bg_cta_fill, R.color.m3_on_primary, R.drawable.ic_play, getString(R.string.main_cta_start))
+                styleCta(R.drawable.bg_andplay_primary, R.color.m3_on_primary, R.drawable.ic_play, getString(R.string.main_cta_start))
                 audioTag.visibility = View.GONE
             }
             HeroState.CONNECTING -> {
                 heroSubline.text = SessionController.phaseHint ?: getString(R.string.ma_connecting_hint)
-                styleCta(R.drawable.bg_cta_fill, R.color.m3_on_primary, R.drawable.ic_close, getString(R.string.ma_cancel_connect))
+                styleCta(R.drawable.bg_andplay_primary, R.color.m3_on_primary, R.drawable.ic_close, getString(R.string.ma_cancel_connect))
                 audioTag.visibility = View.GONE
             }
             HeroState.CONNECTED -> {
@@ -1893,13 +1855,12 @@ class MainActivity : AppCompatActivity() {
             to.addView(view)
         }
 
+        fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
+
         fun configureRow(view: View) {
-            val density = resources.displayMetrics.density
-            val inset = (16 * density).toInt()
-            view.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (8 * density).toInt() }
-            view.minimumHeight = (48 * density).toInt()
-            view.setPaddingRelative(inset, view.paddingTop, inset, view.paddingBottom)
-            view.setBackgroundResource(R.drawable.bg_andplay_row)
+            view.layoutParams = LinearLayout.LayoutParams(-1, -2)
+            view.minimumHeight = dp(52)
+            view.setPaddingRelative(dp(16), dp(9), dp(16), dp(9))
         }
 
         fun row(
@@ -1909,20 +1870,45 @@ class MainActivity : AppCompatActivity() {
             configureRow(this)
             isAllCaps = false
             gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+            setBackgroundResource(android.R.drawable.list_selector_background)
             setTextColor(getColor(R.color.ui_text))
+            textSize = 15f
+            letterSpacing = 0f
             setText(text)
             setOnClickListener { action(this) }
         }
 
+        fun group(title: Int) =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundResource(R.drawable.bg_andplay_glass)
+                clipToOutline = true
+                setPadding(0, dp(4), 0, dp(4))
+                val heading =
+                    TextView(this@MainActivity).apply {
+                        setText(title)
+                        setTextColor(getColor(R.color.andplay_glass_muted))
+                        textSize = 13f
+                        setTypeface(null, Typeface.BOLD)
+                        setPaddingRelative(dp(8), 0, dp(8), dp(7))
+                        isAccessibilityHeading = true
+                    }
+                settings.addView(heading, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+                settings.addView(this, LinearLayout.LayoutParams(-1, -2))
+            }
+
         fun toggle(
+            container: LinearLayout,
             text: Int,
             checked: Boolean,
             change: (Boolean) -> Unit,
         ) {
-            settings.addView(
+            container.addView(
                 androidx.appcompat.widget.SwitchCompat(this).apply {
                     configureRow(this)
                     setTextColor(getColor(R.color.ui_text))
+                    switchPadding = dp(12)
+                    textSize = 15f
                     setText(text)
                     isChecked = checked
                     setOnCheckedChangeListener { _, value -> change(value) }
@@ -1936,47 +1922,67 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.switchAutoPlayMusic).contentDescription = getString(R.string.main_auto_play_title)
         listOf(R.id.btnCarSettings, R.id.btnLanguage, R.id.btnBridgeSetup).forEach { id -> move(findViewById(id), diagnostics) }
         move(findViewById(R.id.detailColumn), diagnostics)
-        move(findViewById(R.id.connectionStepper), diagnostics)
-        move(findViewById(R.id.connectionSteps), diagnostics)
         diagnostics.addView(row(R.string.export_diagnostics) { logExporter.export() }, 0)
         originalSettings.forEach { it.visibility = View.GONE }
-        toggle(R.string.andplay_native_audio, ConnectionMediaPrefs.nativeAudio(this)) {
+        val display = group(R.string.andplay_settings_display)
+        toggle(display, R.string.andplay_cluster, ConnectionMediaPrefs.clusterNavigation(this)) {
+            ConnectionMediaPrefs.setClusterNavigation(this, it)
+            updateInstrumentHelperRow()
+        }
+        display.addView(
+            TextView(this).apply {
+                setText(R.string.andplay_cluster_desc)
+                setTextColor(getColor(R.color.andplay_glass_muted))
+                textSize = 13f
+                setPaddingRelative(dp(16), 0, dp(16), dp(8))
+            },
+        )
+        instrumentHelperRow =
+            row(R.string.andplay_authorize) { showEmbeddedHelper() }.apply {
+                setTextColor(getColor(R.color.ui_accent_text))
+            }
+        display.addView(instrumentHelperRow)
+        updateInstrumentHelperRow()
+        display.addView(row(R.string.andplay_scale) { showDisplayChoice(it, scale = true) }.apply { text = displaySettingLabel(true) })
+        display.addView(row(R.string.andplay_fps) { showDisplayChoice(it, scale = false) }.apply { text = displaySettingLabel(false) })
+        val sound = group(R.string.andplay_settings_sound)
+        toggle(sound, R.string.andplay_native_audio, ConnectionMediaPrefs.nativeAudio(this)) {
             ConnectionMediaPrefs.setNativeAudio(this, it)
         }
-        toggle(R.string.andplay_cluster, ConnectionMediaPrefs.clusterNavigation(this)) {
-            ConnectionMediaPrefs.setClusterNavigation(this, it)
-        }
-        settings.addView(row(R.string.andplay_authorize) { showEmbeddedHelper() })
-        move(networkRow, settings)
-        configureRow(networkRow)
-        val scaleRow = row(R.string.andplay_scale) { showDisplayChoice(it, scale = true) }
-        val fpsRow = row(R.string.andplay_fps) { showDisplayChoice(it, scale = false) }
-        scaleRow.text = displaySettingLabel(scale = true)
-        fpsRow.text = displaySettingLabel(scale = false)
-        settings.addView(scaleRow)
-        settings.addView(fpsRow)
-        move(autoplayRow, settings)
+        move(autoplayRow, sound)
         configureRow(autoplayRow)
-        settings.addView(row(R.string.andplay_help) { setTab(2) })
-        settings.addView(row(R.string.andplay_about) { showAboutAndplay() })
+        move(networkRow, sound)
+        configureRow(networkRow)
+        val support = group(R.string.andplay_settings_support)
+        support.addView(row(R.string.andplay_help) { setTab(2) })
+        support.addView(row(R.string.andplay_about) { showAboutAndplay() })
         if (!BuildConfig.DEBUG) {
             listOf(R.id.btnBtSnoop, R.id.logCard, R.id.advCard).forEach { id -> findViewById<View>(id).visibility = View.GONE }
         }
-        findViewById<View>(R.id.connectionStepper).visibility = View.GONE
         val vehicle = row(R.string.andplay_no_vehicle) { ensureBluetoothReady { targetPickerController.show() } }
         vehicle.visibility = View.GONE
         vehicle.id = R.id.andplayVehicle
+        vehicle.setBackgroundResource(R.drawable.bg_andplay_row)
+        vehicle.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_car, 0, 0, 0)
+        vehicle.compoundDrawableTintList =
+            android.content.res.ColorStateList
+                .valueOf(getColor(R.color.ui_accent_text))
+        vehicle.compoundDrawablePadding = dp(10)
         home.addView(vehicle, 0)
         val help =
             row(R.string.andplay_help) { setTab(2) }.apply {
                 id = R.id.andplayConnectionHelp
+                setBackgroundResource(R.drawable.bg_andplay_row)
                 visibility = View.GONE
             }
-        home.addView(help, 1)
+        home.addView(help, home.indexOfChild(connectionStages) + 1)
+        (help.layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
         val cluster =
             TextView(this).apply {
                 id = R.id.andplayClusterStatus
-                setTextColor(getColor(R.color.ui_text_secondary))
+                textSize = 13f
+                setPadding(0, dp(8), 0, 0)
+                setTextColor(getColor(R.color.andplay_glass_muted))
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             }
         (heroSubline.parent as LinearLayout).addView(cluster, (heroSubline.parent as LinearLayout).indexOfChild(heroSubline) + 1)
@@ -2062,13 +2068,40 @@ class MainActivity : AppCompatActivity() {
         if (status.text != text) status.text = text
     }
 
+    private fun updateInstrumentHelperRow() {
+        instrumentHelperRow.visibility = if (ConnectionMediaPrefs.clusterNavigation(this)) View.VISIBLE else View.GONE
+        if (instrumentHelperRow.visibility != View.VISIBLE) return
+        val status =
+            when {
+                ShizukuGate.state(this) == ShizukuGate.State.READY -> R.string.andplay_helper_running
+                EmbeddedHelper.isPaired(this) -> R.string.andplay_helper_stopped
+                else -> R.string.andplay_helper_unpaired
+            }
+        val label = getString(R.string.andplay_helper_with_status, getString(R.string.andplay_authorize), getString(status))
+        if (instrumentHelperRow.text != label) instrumentHelperRow.text = label
+    }
+
     private var currentTab = 0
 
     private fun setTab(index: Int) {
+        val changed = currentTab != index
         currentTab = index
         pageBack.isEnabled = index != 0
         val pages = intArrayOf(R.id.mainScroll, R.id.settingsScroll, R.id.diagnosticsScroll)
-        pages.forEachIndexed { i, id -> findViewById<View>(id).visibility = if (i == index) View.VISIBLE else View.GONE }
+        pages.forEachIndexed { i, id ->
+            val page = findViewById<View>(id)
+            page.animate().cancel()
+            page.alpha = 1f
+            page.visibility = if (i == index) View.VISIBLE else View.GONE
+            if (i == index && changed && ValueAnimator.areAnimatorsEnabled()) {
+                page.alpha = 0.72f
+                page
+                    .animate()
+                    .alpha(1f)
+                    .setDuration(180)
+                    .start()
+            }
+        }
         findViewById<View>(R.id.heroCard).visibility = if (index == 0) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.andplayPageTitle).setText(
             when (index) {
@@ -2080,6 +2113,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.widget.Button>(R.id.andplayNavigate).setText(
             if (index == 0) R.string.andplay_settings else R.string.andplay_back,
         )
+        if (index == 1) updateInstrumentHelperRow()
         if (index == 2) updateNotificationAccessRow()
     }
 

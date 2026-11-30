@@ -1,0 +1,13 @@
+<resources>
+    <color name="andplay_glass_base">#E6F1F5</color>
+    <color name="andplay_glass_blue">#94CDEE</color>
+    <color name="andplay_glass_mint">#8ADDC8</color>
+    <color name="andplay_glass_top">#DDFDFEFF</color>
+    <color name="andplay_glass_bottom">#B5FFFFFF</color>
+    <color name="andplay_glass_row_top">#E8FFFFFF</color>
+    <color name="andplay_glass_row_bottom">#28FFFFFF</color>
+    <color name="andplay_glass_edge">#7BFFFFFF</color>
+    <color name="andplay_glass_track">#D8E8F0</color>
+    <color name="andplay_glass_ink">#223B50</color>
+    <color name="andplay_glass_muted">#455E70</color>
+</resources>

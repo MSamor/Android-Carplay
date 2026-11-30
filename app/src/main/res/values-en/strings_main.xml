@@ -4,7 +4,7 @@
     <string name="main_shizuku_chip_online">Car service online</string>
     <string name="main_hero_idle">Not connected</string>
     <string name="main_cleanup_residual">Clean up leftover displays</string>
-    <string name="main_hero_idle_hint">After pairing with the head unit over Bluetooth, tap the button below to connect wirelessly</string>
+    <string name="main_hero_idle_hint">Connect to see each stage of the session</string>
     <string name="main_hero_auto_paused">Auto-connect paused</string>
     <string name="main_hero_auto_paused_hint">The head unit dropped %1$d sessions before video started. Auto-connect is paused for %2$d s; retry or re-pair on the head unit, then tap the button below</string>
     <string name="main_hero_stats_sample" formatted="false">Resolution 100% · 30/30 fps</string>
@@ -27,8 +27,8 @@
     <string name="main_hotspot_hint">Receiver hotspot SSID (sent in 0x5703)</string>
     <string name="main_hotspot_go">Connect</string>
     <string name="main_internet_network_title">Prefer car network</string>
-    <string name="main_internet_network_car_desc">On: the system may use the car hotspot for Internet (needs Shizuku); mobile data may be affected if the hotspot has no Internet · applies next connection</string>
-    <string name="main_internet_network_phone_desc">Off: car Wi‑Fi is used only for projection and other apps keep the system default network (usually mobile data); forget a saved car hotspot in Wi‑Fi settings first · applies next connection</string>
+    <string name="main_internet_network_car_desc">Let the phone use the car hotspot for Internet. Requires Shizuku. Applies on the next connection.</string>
+    <string name="main_internet_network_phone_desc">Use car Wi‑Fi for projection. Other apps keep the phone’s network. Applies on the next connection. Forget any saved car hotspot in Wi‑Fi settings first.</string>
     <string name="main_internet_network_car_on">Car network preferred (applies to the next connection)</string>
     <string name="main_internet_network_phone_on">Phone data preferred (applies to the next connection)</string>
     <string name="main_internet_network_needs_shizuku">Car-network preference needs Shizuku; without it the app falls back to phone data</string>
@@ -45,7 +45,7 @@
     <string name="main_dim_desc">Tap anywhere on the phone screen to restore</string>
     <string name="cd_auto_play">Auto-play</string>
     <string name="main_auto_play_title">Auto-play music on connect</string>
-    <string name="main_auto_play_desc">When on, connecting sends CarWith a media-start key without skipping tracks; music already playing is left alone. If playback does not start, press play on the car screen</string>
+    <string name="main_auto_play_desc">Resume the current track when the car connects.</string>
     <string name="cd_landscape">Landscape</string>
     <string name="main_car_settings_desc">Stream resolution · frame rate · screen off · fallbacks · nav ducking</string>
     <string name="cd_terminal">Terminal</string>
