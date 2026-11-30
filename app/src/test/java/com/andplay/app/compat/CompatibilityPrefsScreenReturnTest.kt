@@ -11,12 +11,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.ConscryptMode
 
 /**
  * 回屏偏好中性 API 的持久化契约：底层仍是 `settings` 文件里的历史键
  * `compat_passat_return_strategy`，只改 Kotlin 符号，不做键迁移。
  */
 @RunWith(RobolectricTestRunner::class)
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class CompatibilityPrefsScreenReturnTest {
     private lateinit var context: Context
 
