@@ -2,6 +2,7 @@
 // 相比每次 spawn `input` 命令（约 200-400ms），injectInputEvent 直连系统服务。
 package com.mcarplay.app.shizuku;
 
+import android.os.SharedMemory;
 import android.view.Surface;
 
 interface ICarInput {
@@ -47,4 +48,7 @@ interface ICarInput {
     // 服务进程 PID：应用侧清理「非当前绑定进程」的陈旧 UserService 时用于排除自己
     // （旧进程持有的虚拟屏跨进程无法 release，杀进程是唯一释放途径，见 CarInputClient）。
     int pid();
+
+    // 仅抓取 CarWith 中实际包含高德导航图层的虚拟屏。
+    @nullable SharedMemory captureCarWithMap();
 }

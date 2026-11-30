@@ -1,17 +1,20 @@
 package com.mcarplay.app.session
 
+import android.content.Context
 import com.mcarplay.app.airplay.AirPlayClient
+import com.mcarplay.app.video.PhoneMinimapSource
 import com.mcarplay.app.video.ScreenVideoBench
 import com.mcarplay.app.video.UsbMinimapSource
 import com.mcarplay.app.video.VideoSender
 
-internal fun startClusterVideoBench(
+internal fun startClusterVideo(
     client: AirPlayClient,
     sessionKey: ByteArray?,
     host: String,
     keepAliveWithStats: Boolean,
     log: (String) -> Unit,
     usbMinimap: Boolean = false,
+    phoneMinimap: Context? = null,
 ) {
     val display = client.clusterDisplay
     if (display == null) {
@@ -32,9 +35,11 @@ internal fun startClusterVideoBench(
             onEnded = { client.teardownClusterStream(stream.epoch) },
         )
     val minimap = if (usbMinimap) UsbMinimapSource() else null
+    val localMap = phoneMinimap?.let { PhoneMinimapSource(it.applicationContext) }
     val resources =
         AutoCloseable {
             minimap?.close()
+            localMap?.close()
             sender.stop()
         }
     if (!client.ownClusterVideo(stream, resources, { sender.requestKeyFrame() })) {
@@ -42,7 +47,11 @@ internal fun startClusterVideoBench(
         return
     }
     if (!sender.start { surface ->
-            if (minimap != null) minimap.start(surface, sender, log) else ScreenVideoBench.CLUSTER.drawFrames(surface, sender, log)
+            when {
+                localMap != null -> localMap.start(surface, sender, log) { client.teardownClusterStream(stream.epoch) }
+                minimap != null -> minimap.start(surface, sender, log)
+                else -> ScreenVideoBench.CLUSTER.drawFrames(surface, sender, log)
+            }
         }
     ) {
         client.teardownClusterStream(stream.epoch)

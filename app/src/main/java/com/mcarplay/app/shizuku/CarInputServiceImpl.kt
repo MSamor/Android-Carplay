@@ -5,6 +5,7 @@ import android.content.Context
 import android.hardware.input.InputManager
 import android.os.Build
 import android.os.IBinder
+import android.os.SharedMemory
 import android.os.SystemClock
 import android.util.Log
 import android.view.InputDevice
@@ -739,6 +740,10 @@ class CarInputServiceImpl(
             " setDisplayId=${setDisplayIdMethod != null}"
 
     override fun pid(): Int = android.os.Process.myPid()
+
+    private val carWithMapCapture = CarWithMapCapture()
+
+    override fun captureCarWithMap(): SharedMemory? = carWithMapCapture.capture()
 
     companion object {
         private const val TAG = "CarInputSvc"

@@ -49,7 +49,7 @@ internal enum class ScreenVideoBench(
     }
 
     companion object {
-        fun usesUsbRelay(mode: String?): Boolean = mode == "usb-diplay" || mode == "usb-minimap"
+        fun usesUsbRelay(mode: String?): Boolean = mode == "usb-diplay" || mode == "usb-minimap" || mode == "usb-local-map"
 
         /** `usb-diplay` uses local CarWith and a USB receiver; `cluster` uses normal transport; `dual` uses test surfaces. */
         fun mode(context: Context): String? =

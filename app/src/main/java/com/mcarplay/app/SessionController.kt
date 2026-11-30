@@ -118,7 +118,7 @@ import com.mcarplay.app.session.SessionLog
 import com.mcarplay.app.session.SessionUiPort
 import com.mcarplay.app.session.StreamPipeline
 import com.mcarplay.app.session.attemptHandoffCancelled
-import com.mcarplay.app.session.startClusterVideoBench
+import com.mcarplay.app.session.startClusterVideo
 import com.mcarplay.app.settings.DisplayPrefs
 import com.mcarplay.app.settings.InternetNetwork
 import com.mcarplay.app.settings.InternetNetworkPolicy
@@ -4505,7 +4505,7 @@ object SessionController {
                                             failMediaStartup(DiagnosticCode.SETUP_FAILED)
                                             return@run
                                         }
-                                        startClusterVideoBench(client, sessionKey, host, setup.keepAliveSendStatsAsBody, ::appendLog)
+                                        startClusterVideo(client, sessionKey, host, setup.keepAliveSendStatsAsBody, ::appendLog)
                                         return@run
                                     }
                                     // 「显示」偏好：流画布/虚拟屏按车机分辨率百分比生成。
@@ -4829,18 +4829,27 @@ object SessionController {
                                             "AUDIO: 音频流已加入——检查会话激活",
                                             recordAfterSetup = false,
                                         )
-                                    // 主音频被车机约束占用时的“未启动”不是音频故障：不写结论码，
-                                    // 否则它会长期盖住后续真正需要的诊断（如屏幕暂停）。
-                                    if (benchMode == "cluster" || ScreenVideoBench.usesUsbRelay(benchMode)) {
-                                        startClusterVideoBench(
+                                    val usePhoneMap = benchMode == "usb-local-map" || benchMode == null
+                                    val phoneMapReady =
+                                        usePhoneMap && client.clusterDisplay != null &&
+                                            ShizukuGate.state(context) == ShizukuGate.State.READY
+                                    if (usePhoneMap && client.clusterDisplay != null && !phoneMapReady) {
+                                        appendLog("CLUSTER: 请启动 Shizuku 并授权 mCarPlay 后重新连接，以启用仪表导航")
+                                    }
+                                    if (phoneMapReady || benchMode == "cluster" || benchMode == "usb-minimap" ||
+                                        benchMode == "usb-diplay"
+                                    ) {
+                                        startClusterVideo(
                                             client,
                                             sessionKey,
                                             host,
                                             setup.keepAliveSendStatsAsBody,
                                             ::appendLog,
                                             usbMinimap = benchMode == "usb-minimap",
+                                            phoneMinimap = context.takeIf { phoneMapReady },
                                         )
                                     }
+                                    // 车机尚未归还音频所有权时，保留后续诊断结论。
                                     if (audioEnabledForSession &&
                                         !audioStarted &&
                                         !client.modes.audioClaimAwaitingReturn &&

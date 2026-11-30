@@ -1,5 +1,6 @@
 package com.mcarplay.app.video
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Paint
@@ -39,23 +40,10 @@ internal class UsbMinimapSource : AutoCloseable {
                                 input.readFully(bytes)
                                 BitmapFactory.decodeByteArray(bytes, 0, size)
                             }
-                        val canvas = surface.lockHardwareCanvas()
-                        try {
-                            canvas.drawColor(Color.BLACK)
-                            if (bitmap != null) {
-                                val scale = minOf(canvas.width.toFloat() / bitmap.width, canvas.height.toFloat() / bitmap.height)
-                                val width = bitmap.width * scale
-                                val height = bitmap.height * scale
-                                val left = (canvas.width - width) / 2
-                                val top = (canvas.height - height) / 2
-                                canvas.drawBitmap(bitmap, null, RectF(left, top, left + width, top + height), paint)
-                                if (!reported) {
-                                    reported = true
-                                    log("CLUSTER: 已接入 CarWith 独立地图 ${bitmap.width}x${bitmap.height}")
-                                }
-                            }
-                        } finally {
-                            surface.unlockCanvasAndPost(canvas)
+                        drawClusterMap(surface, bitmap, paint)
+                        if (bitmap != null && !reported) {
+                            reported = true
+                            log("CLUSTER: 已接入 CarWith 独立地图 ${bitmap.width}x${bitmap.height}")
                         }
                     }
                 }
@@ -73,5 +61,26 @@ internal class UsbMinimapSource : AutoCloseable {
     override fun close() {
         closed = true
         connection.close()
+    }
+}
+
+internal fun drawClusterMap(
+    surface: Surface,
+    bitmap: Bitmap?,
+    paint: Paint,
+) {
+    val canvas = surface.lockHardwareCanvas()
+    try {
+        canvas.drawColor(Color.BLACK)
+        if (bitmap != null) {
+            val scale = minOf(canvas.width.toFloat() / bitmap.width, canvas.height.toFloat() / bitmap.height)
+            val width = bitmap.width * scale
+            val height = bitmap.height * scale
+            val left = (canvas.width - width) / 2
+            val top = (canvas.height - height) / 2
+            canvas.drawBitmap(bitmap, null, RectF(left, top, left + width, top + height), paint)
+        }
+    } finally {
+        surface.unlockCanvasAndPost(canvas)
     }
 }
