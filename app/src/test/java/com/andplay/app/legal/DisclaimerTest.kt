@@ -1,5 +1,6 @@
 package com.andplay.app.legal
 
+import com.andplay.app.i18n.AppLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -88,11 +89,11 @@ class DisclaimerHintTest {
 class DisclaimerContentTest {
     @Test
     fun contentCoversMandatoryTopics() {
-        val text = DisclaimerContent.sections.joinToString("\n") { it.title + "\n" + it.body }
+        val text = DisclaimerContent.sectionsFor(AppLanguage.Language.ZH).joinToString("\n") { it.title + "\n" + it.body }
         // 分享出去必须讲清的三类内容：测试范围、驾驶风险、系统权限
-        assertTrue(text.contains("本轮 CarWith 桥接测试组合"))
+        assertTrue(text.contains("兼容范围"))
         assertTrue(text.contains("小米 17 Pro Max"))
-        assertTrue(text.contains("真实车机仍待验收"))
+        assertTrue(text.contains("实车仍待验证"))
         assertTrue(text.contains("驾驶安全"))
         assertTrue(text.contains("Shizuku"))
         // 非官方声明（避免被误认为与 Apple 有关联）
@@ -103,8 +104,11 @@ class DisclaimerContentTest {
     @Test
     fun englishContentMirrorsChineseSections() {
         // 两版逐节对应：缺节或多节说明改了一版忘了另一版
-        assertEquals(DisclaimerContent.sections.size, DisclaimerContent.sectionsEn.size)
-        val text = DisclaimerContent.sectionsEn.joinToString("\n") { it.title + "\n" + it.body }
+        assertEquals(
+            DisclaimerContent.sectionsFor(AppLanguage.Language.ZH).size,
+            DisclaimerContent.sectionsFor(AppLanguage.Language.EN).size,
+        )
+        val text = DisclaimerContent.sectionsFor(AppLanguage.Language.EN).joinToString("\n") { it.title + "\n" + it.body }
         assertTrue(text.contains("Xiaomi 17 Pro Max"))
         assertTrue(text.contains("Driving safety"))
         assertTrue(text.contains("Shizuku"))
@@ -116,7 +120,7 @@ class DisclaimerContentTest {
     @Test
     fun contentHasNoMarkdownMarkers() {
         // 正文直接进 TextView：`**`/`#` 会原样显示，属排版事故
-        val text = DisclaimerContent.sections.joinToString("") { it.body }
+        val text = DisclaimerContent.sectionsFor(AppLanguage.Language.ZH).joinToString("") { it.body }
         assertFalse(text.contains("**"))
         assertFalse(text.contains("##"))
         assertFalse(text.contains("`"))

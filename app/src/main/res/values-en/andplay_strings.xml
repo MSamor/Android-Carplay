@@ -63,4 +63,12 @@
     <string name="andplay_stage_setup">CarPlay session</string>
     <string name="andplay_stage_carwith">First CarWith frame</string>
     <string name="andplay_stage_streaming">Video streaming</string>
+    <string name="setup_helper_title">1 of 4 · Start instrument helper</string>
+    <string name="setup_helper_body">The built-in Shizuku helper can read this phone’s Bluetooth address and provide navigation on compatible instrument displays. First-time setup uses wireless debugging pairing. Enter the code in split-screen, or allow notifications to reply from the notification shade.</string>
+    <string name="setup_helper_action">Set up helper</string>
+    <string name="setup_skip_helper">Skip for now</string>
+    <string name="setup_permissions_action">Grant connection access</string>
+    <string name="setup_permissions_denied">Bluetooth and Wi‑Fi access are required. Enable them in the app’s permissions and return here.</string>
+    <string name="setup_continue">Continue setup</string>
+    <string name="setup_progress">First connection · Step %1$d of 4</string>
 </resources>

@@ -84,9 +84,14 @@ import com.andplay.app.video.ScreenVideoBench
 class MainActivity : AppCompatActivity() {
     private enum class HeroState { IDLE, CONNECTING, CONNECTED }
 
+    private enum class FirstConnectionStep { HELPER, PERMISSIONS, VEHICLE, CONNECT, COMPLETE }
+
     private companion object {
         const val KEY_DISCLAIMER_DEADLINE = "disclaimer_deadline"
         const val KEY_PAGE = "andplay_page"
+        const val KEY_SETUP_PERMISSION_REQUESTED = "setup_permission_requested"
+        const val FIRST_CONNECTION_PREFS = "first_connection"
+        const val KEY_FIRST_CONNECTION_STEP = "step"
     }
 
     private lateinit var shizukuDesc: TextView
@@ -158,6 +163,29 @@ class MainActivity : AppCompatActivity() {
 
     private var activeDisclaimer: androidx.appcompat.app.AlertDialog? = null
     private var activeWhatsNew: androidx.appcompat.app.AlertDialog? = null
+    private var firstConnectionHelperDialog: androidx.appcompat.app.AlertDialog? = null
+    private var firstConnectionForeground = false
+    private var setupPermissionRequested = false
+    private var setupPermissionsInFlight = false
+    private var firstConnectionStep = FirstConnectionStep.HELPER
+
+    private fun firstConnectionInProgress(): Boolean =
+        firstConnectionStep != FirstConnectionStep.COMPLETE && ScreenVideoBench.mode(this) == null
+
+    private fun setFirstConnectionStep(step: FirstConnectionStep) {
+        firstConnectionStep = step
+        getSharedPreferences(FIRST_CONNECTION_PREFS, MODE_PRIVATE).edit().putString(KEY_FIRST_CONNECTION_STEP, step.name).apply()
+    }
+
+    private fun restoreFirstConnection() {
+        val saved = getSharedPreferences(FIRST_CONNECTION_PREFS, MODE_PRIVATE).getString(KEY_FIRST_CONNECTION_STEP, null)
+        firstConnectionStep = FirstConnectionStep.entries.firstOrNull { it.name == saved } ?: FirstConnectionStep.HELPER
+        if (saved == null && DisclaimerPrefs.acceptedVersion(this) in 1 until DisclaimerPrefs.CURRENT_VERSION &&
+            TargetDevicePrefs.get(this) != null
+        ) {
+            setFirstConnectionStep(FirstConnectionStep.COMPLETE)
+        }
+    }
 
     /** Shizuku 授权结果监听（onDestroy 必须注销，否则跨 Activity 泄漏）。 */
     private var shizukuPermissionListener:
@@ -194,6 +222,13 @@ class MainActivity : AppCompatActivity() {
                     updateVehicleButton()
                     updateReadyRow()
                 }
+
+                override fun onTargetSelected() {
+                    if (firstConnectionInProgress() && firstConnectionStep == FirstConnectionStep.VEHICLE) {
+                        setFirstConnectionStep(FirstConnectionStep.CONNECT)
+                        tickHero()
+                    }
+                }
             },
         )
     private val heroTick: Runnable =
@@ -201,6 +236,7 @@ class MainActivity : AppCompatActivity() {
             override fun run() {
                 if (isFinishing || isDestroyed) return
                 tickHero()
+                advanceAfterFirstConnectionHelper()
                 mainHandler.postDelayed(this, 1_000L)
             }
         }
@@ -334,38 +370,40 @@ class MainActivity : AppCompatActivity() {
             permissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
             return
         }
-        ensureWifiLocationReady {
-            val on =
-                try {
-                    (getSystemService(Context.BLUETOOTH_SERVICE) as android.bluetooth.BluetoothManager)
-                        .adapter
-                        ?.isEnabled == true
-                } catch (_: SecurityException) {
-                    true
-                }
-            if (!on) {
-                ConnectionDiagnostics.precheck(DiagnosticCode.BT_DISABLED)
-                DarkMessageDialog.show(
-                    activity = this,
-                    title = getString(R.string.ma_bt_off_title),
-                    message = getString(R.string.ma_bt_off_body),
-                    actions =
-                        listOf(
-                            DarkMessageDialog.Action(getString(R.string.action_cancel)) {},
-                            DarkMessageDialog.Action(getString(R.string.ma_bt_open_settings), DarkMessageDialog.Emphasis.PRIMARY) {
-                                runCatching {
-                                    startActivity(
-                                        android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS),
-                                    )
-                                }.onFailure { log("BT: 无法打开蓝牙设置，请手动开启") }
-                            },
-                        ),
-                )
-                log("BT: 蓝牙未开启——本次连接未发起")
-                return@ensureWifiLocationReady
+        ensureWifiLocationReady { ensureBluetoothEnabled(onReady) }
+    }
+
+    private fun ensureBluetoothEnabled(onReady: () -> Unit) {
+        val on =
+            try {
+                (getSystemService(Context.BLUETOOTH_SERVICE) as android.bluetooth.BluetoothManager)
+                    .adapter
+                    ?.isEnabled == true
+            } catch (_: SecurityException) {
+                true
             }
-            onReady()
+        if (!on) {
+            ConnectionDiagnostics.precheck(DiagnosticCode.BT_DISABLED)
+            DarkMessageDialog.show(
+                activity = this,
+                title = getString(R.string.ma_bt_off_title),
+                message = getString(R.string.ma_bt_off_body),
+                actions =
+                    listOf(
+                        DarkMessageDialog.Action(getString(R.string.action_cancel)) {},
+                        DarkMessageDialog.Action(getString(R.string.ma_bt_open_settings), DarkMessageDialog.Emphasis.PRIMARY) {
+                            runCatching {
+                                startActivity(
+                                    android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS),
+                                )
+                            }.onFailure { log("BT: 无法打开蓝牙设置，请手动开启") }
+                        },
+                    ),
+            )
+            log("BT: 蓝牙未开启——本次连接未发起")
+            return
         }
+        onReady()
     }
 
     /**
@@ -534,6 +572,164 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun openFirstConnectionStep() {
+        if (!DisclaimerPrefs.hasAcceptedCurrent(this)) return
+        when (firstConnectionStep) {
+            FirstConnectionStep.HELPER -> showFirstConnectionHelper()
+            FirstConnectionStep.PERMISSIONS -> requestFirstConnectionPermissions()
+            FirstConnectionStep.VEHICLE -> openFirstConnectionVehicle()
+            FirstConnectionStep.CONNECT, FirstConnectionStep.COMPLETE -> resumeConnectionChecks()
+        }
+    }
+
+    private fun showFirstConnectionHelper() {
+        if (firstConnectionHelperDialog?.isShowing == true) return
+        if (advanceAfterFirstConnectionHelper()) return
+        firstConnectionHelperDialog =
+            DarkMessageDialog.show(
+                activity = this,
+                title = getString(R.string.setup_helper_title),
+                message = getString(R.string.setup_helper_body),
+                actions =
+                    listOf(
+                        DarkMessageDialog.Action(getString(R.string.setup_skip_helper)) { finishFirstConnectionHelper() },
+                        DarkMessageDialog.Action(getString(R.string.setup_helper_action), DarkMessageDialog.Emphasis.PRIMARY) {
+                            showEmbeddedHelper(firstConnection = true)
+                        },
+                    ),
+            )
+    }
+
+    private fun advanceAfterFirstConnectionHelper(): Boolean {
+        if (!firstConnectionForeground || !DisclaimerPrefs.hasAcceptedCurrent(this) || !firstConnectionInProgress() ||
+            firstConnectionStep != FirstConnectionStep.HELPER || ShizukuGate.state(this) != ShizukuGate.State.READY
+        ) {
+            return false
+        }
+        finishFirstConnectionHelper()
+        return true
+    }
+
+    private fun finishFirstConnectionHelper() {
+        setFirstConnectionStep(FirstConnectionStep.PERMISSIONS)
+        firstConnectionHelperDialog?.dismiss()
+        firstConnectionHelperDialog = null
+        if (ShizukuGate.state(this) == ShizukuGate.State.READY) ensureNotificationAccessAsync()
+        tickHero()
+        requestFirstConnectionPermissions()
+    }
+
+    private fun firstConnectionPermissions(): List<String> =
+        buildList {
+            add(Manifest.permission.BLUETOOTH_CONNECT)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                add(Manifest.permission.NEARBY_WIFI_DEVICES)
+            } else {
+                add(Manifest.permission.ACCESS_FINE_LOCATION)
+                add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            }
+        }
+
+    private val firstConnectionPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            setupPermissionsInFlight = false
+            if (hasFirstConnectionPermissions()) {
+                finishFirstConnectionPermissions()
+            } else if (!isFinishing && !isDestroyed) {
+                DarkMessageDialog.show(
+                    activity = this,
+                    title = getString(R.string.setup_permissions_action),
+                    message = getString(R.string.setup_permissions_denied),
+                    actions =
+                        listOf(
+                            DarkMessageDialog.Action(getString(R.string.action_cancel)) {},
+                            DarkMessageDialog.Action(getString(R.string.action_go_grant), DarkMessageDialog.Emphasis.PRIMARY) {
+                                startActivity(
+                                    Intent(
+                                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        android.net.Uri.fromParts("package", packageName, null),
+                                    ),
+                                )
+                            },
+                        ),
+                )
+            }
+        }
+
+    private fun hasFirstConnectionPermissions(): Boolean =
+        firstConnectionPermissions().all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+
+    private fun requestFirstConnectionPermissions() {
+        if (setupPermissionsInFlight) return
+        val required = firstConnectionPermissions()
+        val request = required.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }.toMutableList()
+        // The system requires coarse and fine to be requested together on Android 12.
+        if (Manifest.permission.ACCESS_FINE_LOCATION in request && Manifest.permission.ACCESS_COARSE_LOCATION !in request) {
+            request.add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+        if (!setupPermissionRequested) {
+            if (checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
+                request.add(Manifest.permission.BLUETOOTH_SCAN)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                request.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        setupPermissionRequested = true
+        if (request.isEmpty()) {
+            finishFirstConnectionPermissions()
+        } else {
+            setupPermissionsInFlight = true
+            firstConnectionPermissionLauncher.launch(request.toTypedArray())
+        }
+    }
+
+    private fun finishFirstConnectionPermissions() {
+        if (isFinishing || isDestroyed || firstConnectionStep != FirstConnectionStep.PERMISSIONS) return
+        ensureWifiLocationReady {
+            val next = {
+                setFirstConnectionStep(FirstConnectionStep.VEHICLE)
+                tickHero()
+                openFirstConnectionVehicle()
+            }
+            if (CarLifeLauncher.isAvailable(this) && CarLifeLauncher.backgroundStartAllowed(this) == false) {
+                showBackgroundStartGuidance(R.string.setup_continue) { checkBatteryBeforeFirstConnection(next) }
+            } else {
+                checkBatteryBeforeFirstConnection(next)
+            }
+        }
+    }
+
+    private fun checkBatteryBeforeFirstConnection(onReady: () -> Unit) {
+        if (BatteryExemption.shouldPrompt(BatteryExemption.isExempt(this), batteryPromptShown)) {
+            batteryPromptShown = true
+            showBatteryExemptionGuidance(R.string.setup_continue, onReady)
+        } else {
+            onReady()
+        }
+    }
+
+    private fun configureConnectionTarget() {
+        if (firstConnectionInProgress() && firstConnectionStep != FirstConnectionStep.CONNECT) {
+            openFirstConnectionStep()
+        } else {
+            ensureBluetoothReady { targetPickerController.show() }
+        }
+    }
+
+    private fun openFirstConnectionVehicle() {
+        if (!hasFirstConnectionPermissions()) {
+            setFirstConnectionStep(FirstConnectionStep.PERMISSIONS)
+            requestFirstConnectionPermissions()
+            return
+        }
+        ensureBluetoothEnabled {
+            if (targetPickerController.dialog?.isShowing != true) targetPickerController.show(requestScanPermission = false)
+        }
+    }
+
     private val helperNotificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             openWirelessDebuggingSettings(postPairingNotification = granted)
@@ -544,7 +740,7 @@ class MainActivity : AppCompatActivity() {
         startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
     }
 
-    private fun showEmbeddedHelper() {
+    private fun showEmbeddedHelper(firstConnection: Boolean = false) {
         val form =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -574,6 +770,7 @@ class MainActivity : AppCompatActivity() {
                 .setNegativeButton(R.string.andplay_helper_start) { _, _ -> runHelperSetup() }
                 .setPositiveButton(R.string.andplay_helper_pair, null)
                 .show()
+        if (firstConnection) firstConnectionHelperDialog = dialog
         dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
             if (Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
@@ -611,7 +808,9 @@ class MainActivity : AppCompatActivity() {
                     (port == null || EmbeddedHelper.pair(app, port, code)) && EmbeddedHelper.start(app, timeoutMs = 8_000)
                 }.onFailure { log("HELPER: 无线调试配对失败 (${it.javaClass.simpleName})") }.getOrDefault(false)
             runOnUiThread {
-                if (!isDestroyed) snack(getString(if (ready) R.string.andplay_helper_ready else R.string.andplay_helper_failed))
+                if (!isDestroyed && !(ready && advanceAfterFirstConnectionHelper())) {
+                    snack(getString(if (ready) R.string.andplay_helper_ready else R.string.andplay_helper_failed))
+                }
             }
         }
     }
@@ -696,7 +895,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun continueAfterBtIdentityCheck() {
         runOnUiThread {
-            if (CarLifeLauncher.isAvailable(this) && CarLifeLauncher.backgroundStartAllowed(this) == false) {
+            if (firstConnectionStep != FirstConnectionStep.CONNECT && CarLifeLauncher.isAvailable(this) &&
+                CarLifeLauncher.backgroundStartAllowed(this) == false
+            ) {
                 log("CARLIFE: 未允许「后台弹出界面」，CarPlay 会话建立后可能无法打开 CarWith 入口")
                 showBackgroundStartGuidance()
             } else {
@@ -712,7 +913,7 @@ class MainActivity : AppCompatActivity() {
     private fun continueAfterBackgroundStartCheck() {
         runOnUiThread {
             val exempt = BatteryExemption.isExempt(this)
-            if (BatteryExemption.shouldPrompt(exempt, batteryPromptShown)) {
+            if (firstConnectionStep != FirstConnectionStep.CONNECT && BatteryExemption.shouldPrompt(exempt, batteryPromptShown)) {
                 batteryPromptShown = true
                 log("POWER: 未豁免电池优化——锁屏后系统可能冻结 andplay 并断网，提示用户设置")
                 showBatteryExemptionGuidance()
@@ -722,14 +923,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showBatteryExemptionGuidance() {
+    private fun showBatteryExemptionGuidance(
+        continueLabel: Int = R.string.action_connect_anyway,
+        onContinue: () -> Unit = ::startConnectionUnchecked,
+    ) {
         DarkMessageDialog.show(
             activity = this,
             title = getString(R.string.ma_battery_title),
             message = getString(R.string.ma_battery_body),
             actions =
                 listOf(
-                    DarkMessageDialog.Action(getString(R.string.action_connect_anyway)) { startConnectionUnchecked() },
+                    DarkMessageDialog.Action(getString(continueLabel), onClick = onContinue),
                     DarkMessageDialog.Action(getString(R.string.action_go_grant), DarkMessageDialog.Emphasis.PRIMARY) {
                         if (!BatteryExemption.openSettings(this)) {
                             log("POWER: 无法打开电池优化设置，请到 设置 → 应用 → andplay → 省电策略 手动设为无限制")
@@ -739,14 +943,17 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun showBackgroundStartGuidance() {
+    private fun showBackgroundStartGuidance(
+        continueLabel: Int = R.string.action_connect_anyway,
+        onContinue: () -> Unit = ::continueAfterBackgroundStartCheck,
+    ) {
         DarkMessageDialog.show(
             activity = this,
             title = getString(R.string.ma_background_title),
             message = getString(R.string.ma_background_body),
             actions =
                 listOf(
-                    DarkMessageDialog.Action(getString(R.string.action_connect_anyway)) { continueAfterBackgroundStartCheck() },
+                    DarkMessageDialog.Action(getString(continueLabel), onClick = onContinue),
                     DarkMessageDialog.Action(getString(R.string.action_go_grant), DarkMessageDialog.Emphasis.PRIMARY) {
                         if (!CarLifeLauncher.openBackgroundStartSettings(this)) {
                             log("CARLIFE: 无法打开权限页，请到 设置 → 应用 → andplay → 权限 手动开启")
@@ -765,13 +972,6 @@ class MainActivity : AppCompatActivity() {
                 permissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
                 return@runOnUiThread
             }
-            // 通知权限（API 33+）：前台服务通知可见；拒绝也不影响保活
-            if (Build.VERSION.SDK_INT >= 33 &&
-                ContextCompat.checkSelfPermission(this, "android.permission.POST_NOTIFICATIONS") !=
-                PackageManager.PERMISSION_GRANTED
-            ) {
-                permissionLauncher.launch("android.permission.POST_NOTIFICATIONS")
-            }
             val detectionTarget = pendingDetectionTarget
             pendingDetectionTarget = null
             if (detectionTarget != null &&
@@ -785,12 +985,17 @@ class MainActivity : AppCompatActivity() {
                 snack(getString(R.string.ma_detection_not_started))
                 return@runOnUiThread
             }
+            if (firstConnectionStep == FirstConnectionStep.CONNECT) setFirstConnectionStep(FirstConnectionStep.COMPLETE)
             SessionController.startConnection(this)
             if (detectionTarget != null) showReceiverDetection()
         }
     }
 
     private fun resumeConnectionChecks() {
+        if (firstConnectionInProgress() && firstConnectionStep != FirstConnectionStep.CONNECT) {
+            openFirstConnectionStep()
+            return
+        }
         ensureBluetoothReady {
             startPreferredConnection()
         }
@@ -912,6 +1117,8 @@ class MainActivity : AppCompatActivity() {
         }
         // 旋转/重建：沿用原倒计时截止时刻（onResume 据此续弹）
         disclaimerDeadlineAt = savedInstanceState?.getLong(KEY_DISCLAIMER_DEADLINE, 0L) ?: 0L
+        setupPermissionRequested = savedInstanceState?.getBoolean(KEY_SETUP_PERMISSION_REQUESTED) == true
+        restoreFirstConnection()
 
         appVersionFooter = findViewById(R.id.appVersionFooter)
         appVersionFooter.text = "${getString(R.string.app_name)} v${BuildConfig.VERSION_NAME}"
@@ -1007,7 +1214,7 @@ class MainActivity : AppCompatActivity() {
                         updateReadyRow()
                         if (granted) {
                             // Shizuku 刚就绪时补一次通知使用权；失败不影响 CarWith 主链路。
-                            ensureNotificationAccessAsync()
+                            if (!advanceAfterFirstConnectionHelper() && !firstConnectionInProgress()) ensureNotificationAccessAsync()
                         } else {
                             snack(getString(R.string.ma_shizuku_denied))
                         }
@@ -1098,7 +1305,11 @@ class MainActivity : AppCompatActivity() {
      * 弹出即记为已看，旋转重建或切换语言不会重复弹。
      */
     private fun maybeShowWhatsNew() {
-        if (activeWhatsNew?.isShowing == true || activeDisclaimer?.isShowing == true) return
+        if (firstConnectionInProgress() || !DisclaimerPrefs.hasAcceptedCurrent(this) ||
+            activeWhatsNew?.isShowing == true || activeDisclaimer?.isShowing == true
+        ) {
+            return
+        }
         val pending = WhatsNew.pending(this) ?: return
         WhatsNew.markShown(this, pending.updateTime)
         activeWhatsNew = WhatsNewDialog.show(this, pending).also { dialog -> dialog.setOnDismissListener { activeWhatsNew = null } }
@@ -1158,7 +1369,13 @@ class MainActivity : AppCompatActivity() {
                     },
                     onDismiss = {
                         activeDisclaimer = null
-                        if (DisclaimerPrefs.hasAcceptedCurrent(this)) maybeShowWhatsNew()
+                        if (DisclaimerPrefs.hasAcceptedCurrent(this) && !isFinishing && !isDestroyed) {
+                            if (requireAcceptance && firstConnectionInProgress() && firstConnectionStep == FirstConnectionStep.HELPER) {
+                                showFirstConnectionHelper()
+                            } else {
+                                maybeShowWhatsNew()
+                            }
+                        }
                     },
                 )
     }
@@ -1272,11 +1489,7 @@ class MainActivity : AppCompatActivity() {
                 // CarWith 路径不依赖 Shizuku；蓝牙/热点仍是车机 CarPlay 链路的前置
                 HeroState.IDLE -> {
                     pendingDetectionTarget = null
-                    if (TargetDevicePrefs.get(this) == null && ScreenVideoBench.mode(this) == null) {
-                        ensureBluetoothReady { targetPickerController.show() }
-                    } else {
-                        ensureBluetoothReady { startPreferredConnection() }
-                    }
+                    if (firstConnectionInProgress()) openFirstConnectionStep() else resumeConnectionChecks()
                 }
                 // 连接中可取消：卡在错误网络/等待回连时用户主动脱身（弹窗防误触）
                 HeroState.CONNECTING -> promptCancelConnecting()
@@ -1327,7 +1540,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 目标车机选择：配对了多台车机时指定唯一目标（只向它发请求/只接受它连入）
-        btnPickTarget.setOnClickListener { targetPickerController.show() }
+        btnPickTarget.setOnClickListener { configureConnectionTarget() }
 
         btnAudio.setText(R.string.andplay_projection_audio)
         audioDesc.setText(R.string.andplay_projection_hint)
@@ -1389,16 +1602,7 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            permissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
-        }
-
-        // 通知使用权（媒体会话枚举，音乐卡数据源）：Shizuku 就绪时可静默授予。
-        // 幂等可重试——启动时不一定就绪（重启后 Shizuku 未运行、改包名后未授权），
-        // 所以 Shizuku 授权成功、连接建立等时机都会再调一次。
-        ensureNotificationAccessAsync()
+        if (!firstConnectionInProgress() && DisclaimerPrefs.hasAcceptedCurrent(this)) ensureNotificationAccessAsync()
 
         // ---- 车机显示设置（流画布缩放 / 帧率 / 息屏 / 自动连接 / HID 日志） ----
         findViewById<LinearLayout>(R.id.btnCarSettings).setOnClickListener {
@@ -1502,8 +1706,21 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.andplayConnectionHelp).visibility =
             if (s == HeroState.IDLE && diagnosis?.status == "failed") View.VISIBLE else View.GONE
         if (s == HeroState.IDLE) {
+            val settingUp = firstConnectionInProgress()
+            if (settingUp && !startupCheckRunning && diagnosis?.status != "failed") {
+                heroSubline.text = getString(R.string.setup_progress, firstConnectionStep.ordinal + 1)
+            }
             ctaLabel.setText(
-                if (selected == null && ScreenVideoBench.mode(this) == null) R.string.andplay_select_vehicle else R.string.andplay_connect,
+                if (settingUp) {
+                    when (firstConnectionStep) {
+                        FirstConnectionStep.HELPER -> R.string.setup_helper_action
+                        FirstConnectionStep.PERMISSIONS -> R.string.setup_permissions_action
+                        FirstConnectionStep.VEHICLE -> R.string.andplay_select_vehicle
+                        FirstConnectionStep.CONNECT, FirstConnectionStep.COMPLETE -> R.string.andplay_connect
+                    }
+                } else {
+                    R.string.andplay_connect
+                },
             )
         }
         updateAudioTag()
@@ -1959,7 +2176,7 @@ class MainActivity : AppCompatActivity() {
         if (!BuildConfig.DEBUG) {
             listOf(R.id.btnBtSnoop, R.id.logCard, R.id.advCard).forEach { id -> findViewById<View>(id).visibility = View.GONE }
         }
-        val vehicle = row(R.string.andplay_no_vehicle) { ensureBluetoothReady { targetPickerController.show() } }
+        val vehicle = row(R.string.andplay_no_vehicle) { configureConnectionTarget() }
         vehicle.visibility = View.GONE
         vehicle.id = R.id.andplayVehicle
         vehicle.setBackgroundResource(R.drawable.bg_andplay_row)
@@ -2475,6 +2692,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        firstConnectionForeground = true
         SessionController.onMainUiVisibilityChanged(true)
         mainHandler.post(heroTick)
         updateNotificationAccessRow()
@@ -2486,6 +2704,10 @@ class MainActivity : AppCompatActivity() {
             activeDisclaimer?.isShowing != true
         ) {
             showDisclaimer(requireAcceptance = true)
+        } else if (DisclaimerPrefs.hasAcceptedCurrent(this) && firstConnectionInProgress() &&
+            firstConnectionStep == FirstConnectionStep.HELPER && disclaimerDeadlineAt == 0L
+        ) {
+            showFirstConnectionHelper()
         }
     }
 
@@ -2493,6 +2715,7 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putLong(KEY_DISCLAIMER_DEADLINE, disclaimerDeadlineAt)
         outState.putInt(KEY_PAGE, currentTab)
+        outState.putBoolean(KEY_SETUP_PERMISSION_REQUESTED, setupPermissionRequested)
     }
 
     /**
@@ -2515,6 +2738,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        firstConnectionForeground = false
         SessionController.onMainUiVisibilityChanged(false)
         mainHandler.removeCallbacks(heroTick)
     }
@@ -2530,6 +2754,8 @@ class MainActivity : AppCompatActivity() {
         // 强制声明不得随 Activity 销毁残留窗口（旋转时 Activity 重建，onResume 会续弹）
         runCatching { activeDisclaimer?.dismiss() }
         activeDisclaimer = null
+        firstConnectionHelperDialog?.dismiss()
+        firstConnectionHelperDialog = null
         runCatching { activeWhatsNew?.dismiss() }
         activeWhatsNew = null
         shizukuPermissionListener?.let {

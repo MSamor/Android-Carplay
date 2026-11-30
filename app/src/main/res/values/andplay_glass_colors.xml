@@ -1,13 +1,15 @@
 <resources>
-    <color name="andplay_glass_base">#E6F1F5</color>
-    <color name="andplay_glass_blue">#94CDEE</color>
-    <color name="andplay_glass_mint">#8ADDC8</color>
-    <color name="andplay_glass_top">#DDFDFEFF</color>
-    <color name="andplay_glass_bottom">#B5FFFFFF</color>
-    <color name="andplay_glass_row_top">#E8FFFFFF</color>
-    <color name="andplay_glass_row_bottom">#28FFFFFF</color>
-    <color name="andplay_glass_edge">#7BFFFFFF</color>
-    <color name="andplay_glass_track">#D8E8F0</color>
-    <color name="andplay_glass_ink">#223B50</color>
-    <color name="andplay_glass_muted">#455E70</color>
+    <color name="andplay_glass_base">#FFF5DB</color>
+    <color name="andplay_glass_gold">#FFD56A</color>
+    <color name="andplay_glass_amber">#F6B879</color>
+    <color name="andplay_glass_top">#E8FFFDF5</color>
+    <color name="andplay_glass_bottom">#C4FFF2D3</color>
+    <color name="andplay_glass_row_top">#E8FFFBF0</color>
+    <color name="andplay_glass_row_bottom">#44FFF0C8</color>
+    <color name="andplay_glass_edge">#A9FFFFFF</color>
+    <color name="andplay_glass_track">#EFE3C4</color>
+    <color name="andplay_glass_ink">#30230F</color>
+    <color name="andplay_glass_muted">#665233</color>
+    <color name="andplay_primary_start">#FFD453</color>
+    <color name="andplay_primary_end">#FFB827</color>
 </resources>

@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 界面重构令牌的深色值（iOS 深色惯例，非 StyleKit 规则原文，待确认）。 -->
-    <color name="ui_bg">#000000</color>
-    <color name="ui_card">#1C1C1E</color>
-    <color name="ui_field">#2C2C2E</color>
-    <color name="ui_track">#38383A</color>
-    <color name="ui_text">#F5F5F7</color>
-    <color name="ui_text_secondary">#98989D</color>
-    <color name="ui_text_disabled">#636366</color>
-    <color name="ui_accent">#00736A</color>
-    <color name="ui_accent_fill">#00736A</color>
-    <color name="ui_accent_text">#70E5CA</color>
-    <color name="ui_on_accent">#FFFFFF</color>
-    <color name="ui_accent_tint">#1A00736A</color>
-    <color name="ui_accent_soft">#6600736A</color>
+    <!-- 手机界面暖黄主题的深色令牌。 -->
+    <color name="ui_bg">#1B150C</color>
+    <color name="ui_card">#2B2012</color>
+    <color name="ui_field">#352815</color>
+    <color name="ui_track">#4B3920</color>
+    <color name="ui_text">#FFF2D3</color>
+    <color name="ui_text_secondary">#D1B990</color>
+    <color name="ui_text_disabled">#998567</color>
+    <color name="ui_accent">#FFD25F</color>
+    <color name="ui_accent_fill">#FFCB45</color>
+    <color name="ui_accent_text">#FFD977</color>
+    <color name="ui_on_accent">#2C1B02</color>
+    <color name="ui_accent_tint">#29FFCA4D</color>
+    <color name="ui_accent_soft">#66FFCA4D</color>
     <color name="ui_ok">#30D158</color>
     <color name="ui_ok_text">#30D158</color>
     <color name="ui_error">#FF453A</color>
-    <color name="ui_error_text">#FF453A</color>
+    <color name="ui_error_text">#FF7469</color>
     <color name="ui_error_tint">#2EFF453A</color>
     <color name="ui_warn">#FF9F0A</color>
     <color name="ui_warn_text">#FF9F0A</color>

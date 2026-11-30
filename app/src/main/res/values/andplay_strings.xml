@@ -63,4 +63,12 @@
     <string name="andplay_stage_setup">CarPlay 会话</string>
     <string name="andplay_stage_carwith">CarWith 首帧</string>
     <string name="andplay_stage_streaming">画面传输</string>
+    <string name="setup_helper_title">1 / 4　启动仪表辅助服务</string>
+    <string name="setup_helper_body">andplay 内置 Shizuku 辅助服务。启动后可读取本机蓝牙地址，并为支持的仪表提供导航画面。首次启动需要无线调试配对。可用分屏输入，或允许通知后在通知栏输入。</string>
+    <string name="setup_helper_action">设置辅助服务</string>
+    <string name="setup_skip_helper">暂时跳过</string>
+    <string name="setup_permissions_action">授予连接权限</string>
+    <string name="setup_permissions_denied">连接需要蓝牙和 WLAN 权限。请在应用权限设置中打开后返回。</string>
+    <string name="setup_continue">继续设置</string>
+    <string name="setup_progress">首次连接 · 第 %1$d 步，共 4 步</string>
 </resources>

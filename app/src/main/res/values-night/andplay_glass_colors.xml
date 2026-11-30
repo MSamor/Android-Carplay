@@ -1,13 +1,13 @@
 <resources>
-    <color name="andplay_glass_base">#081320</color>
-    <color name="andplay_glass_blue">#254C8B</color>
-    <color name="andplay_glass_mint">#136B60</color>
-    <color name="andplay_glass_top">#D82B4055</color>
-    <color name="andplay_glass_bottom">#AF132337</color>
-    <color name="andplay_glass_row_top">#E3213348</color>
-    <color name="andplay_glass_row_bottom">#2418263F</color>
-    <color name="andplay_glass_edge">#52D9EEFF</color>
-    <color name="andplay_glass_track">#263D51</color>
-    <color name="andplay_glass_ink">#CFEDF5</color>
-    <color name="andplay_glass_muted">#AFC5D6</color>
+    <color name="andplay_glass_base">#19130B</color>
+    <color name="andplay_glass_gold">#6A4712</color>
+    <color name="andplay_glass_amber">#3D2A15</color>
+    <color name="andplay_glass_top">#E6423018</color>
+    <color name="andplay_glass_bottom">#C6291F10</color>
+    <color name="andplay_glass_row_top">#E63A2C19</color>
+    <color name="andplay_glass_row_bottom">#4D302311</color>
+    <color name="andplay_glass_edge">#61EBC879</color>
+    <color name="andplay_glass_track">#503C22</color>
+    <color name="andplay_glass_ink">#FFF0CC</color>
+    <color name="andplay_glass_muted">#D2BB90</color>
 </resources>

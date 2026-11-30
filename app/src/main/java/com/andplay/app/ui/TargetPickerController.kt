@@ -38,6 +38,8 @@ class TargetPickerController(
 
         /** 目标变更或弹窗关闭后调用（刷新「准备就绪」里的目标车机行）。 */
         fun onTargetChanged()
+
+        fun onTargetSelected()
     }
 
     /** 停掉扫描并注销监听、丢弃弹窗引用（Activity 销毁时调用）。 */
@@ -95,7 +97,7 @@ class TargetPickerController(
      * 选定后出站只连目标、入站拒绝非目标（防误连家里另一台车机）。
      * 选择立即生效（链路动态读取目标，无需重连）。
      */
-    fun show() {
+    fun show(requestScanPermission: Boolean = true) {
         if (ReceiverDetectionRuntime.detection.snapshot()?.state == ReceiverDetection.State.COLLECTING) {
             host.snack(activity.getString(R.string.ma_cancel_detection_first))
             return
@@ -136,7 +138,12 @@ class TargetPickerController(
             dialog.window?.setLayout(width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         dialog.show()
-        startTargetScan(dialog)
+        if (requestScanPermission ||
+            ContextCompat.checkSelfPermission(activity, Manifest.permission.BLUETOOTH_SCAN) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            startTargetScan(dialog)
+        }
     }
 
     /** 渲染「已配对」组：自动行 + 每个已配对设备。 */
@@ -161,6 +168,7 @@ class TargetPickerController(
                     // 先关弹窗再提示（snackbar 在 Activity 窗口内，会被弹窗盖住）
                     shown?.dismiss()
                     host.snack(activity.getString(R.string.ma_target_auto_set))
+                    host.onTargetSelected()
                 },
             )
         }
@@ -489,6 +497,7 @@ class TargetPickerController(
         )
         host.snack(activity.getString(R.string.ma_target_set, name))
         host.onTargetChanged()
+        host.onTargetSelected()
     }
 
     /** 停掉扫描并注销监听（弹窗关闭/重扫时调用）。 */

@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 界面重构令牌（Apple 风格，浅色）。见 docs/UI-REDESIGN.md §5.1。
+    <!-- 手机界面的暖黄主题令牌。
          深色值在 values-night/colors_ui.xml。旧的 m3_* 令牌在界面迁移完成前保持不变。 -->
-    <color name="ui_bg">#F5F5F7</color>
-    <color name="ui_card">#FFFFFF</color>
-    <color name="ui_field">#F5F5F7</color>
-    <color name="ui_track">#E5E5EA</color>
-    <color name="ui_text">#1D1D1F</color>
-    <color name="ui_text_secondary">#6E6E73</color>
-    <color name="ui_text_disabled">#AEAEB2</color>
-    <color name="ui_accent">#00736A</color>
-    <!-- accent 作进度条与图标；accent_fill 是主按钮底（白字 ≥4.5）；accent_text 作文字（次按钮、链接） -->
-    <color name="ui_accent_fill">#00736A</color>
-    <color name="ui_accent_text">#006158</color>
-    <color name="ui_on_accent">#FFFFFF</color>
+    <color name="ui_bg">#FFF8E7</color>
+    <color name="ui_card">#FFFCF3</color>
+    <color name="ui_field">#FFF2D4</color>
+    <color name="ui_track">#EDE1BF</color>
+    <color name="ui_text">#2C2113</color>
+    <color name="ui_text_secondary">#655338</color>
+    <color name="ui_text_disabled">#94846B</color>
+    <color name="ui_accent">#A96500</color>
+    <!-- accent 作进度条与图标；accent_fill 是主按钮底（搭配 ui_on_accent）；accent_text 作文字（次按钮、链接） -->
+    <color name="ui_accent_fill">#FFC533</color>
+    <color name="ui_accent_text">#754800</color>
+    <color name="ui_on_accent">#2C1B02</color>
     <!-- 次按钮底：accent 10% -->
-    <color name="ui_accent_tint">#1A00736A</color>
+    <color name="ui_accent_tint">#24E7A317</color>
     <!-- 进行中的层（进度条）：accent 40% -->
-    <color name="ui_accent_soft">#6600736A</color>
+    <color name="ui_accent_soft">#66D48B0B</color>
     <!-- 状态色用于色块与图标；作为文字用 *_text（原色对比度不足 AA） -->
     <color name="ui_ok">#34C759</color>
     <color name="ui_ok_text">#1F7A35</color>
