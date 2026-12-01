@@ -2762,7 +2762,8 @@ class AirPlayClient(
     internal fun runClusterStream(
         sessionKey: ByteArray?,
         display: ClusterDisplay,
-    ): ScreenStreamInfo? = setupVideoStream(sessionKey, display.uuid, ClusterDisplay.STREAM_TYPE)
+        generation: Long = connectionGeneration,
+    ): ScreenStreamInfo? = setupVideoStream(sessionKey, display.uuid, ClusterDisplay.STREAM_TYPE, generation)
 
     internal fun clusterHasSentVideo(): Boolean = synchronized(this) { clusterVideoStarted?.invoke() == true }
 
@@ -2800,8 +2801,8 @@ class AirPlayClient(
         sessionKey: ByteArray?,
         displayUuid: String?,
         type: Long,
+        epoch: Long = connectionEpoch,
     ): ScreenStreamInfo? {
-        val epoch = connectionEpoch
         if (!recordAccepted || !isSessionAlive(epoch)) return null
         val main = type == SCREEN_STREAM_TYPE
         val label = if (main) "主屏流" else "仪表流"

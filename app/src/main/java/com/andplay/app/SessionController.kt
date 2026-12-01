@@ -119,6 +119,7 @@ import com.andplay.app.session.SessionUiPort
 import com.andplay.app.session.StreamPipeline
 import com.andplay.app.session.attemptHandoffCancelled
 import com.andplay.app.session.startClusterVideo
+import com.andplay.app.session.startPhoneClusterWhenReady
 import com.andplay.app.settings.ConnectionMediaPrefs
 import com.andplay.app.settings.DisplayPrefs
 import com.andplay.app.settings.InternetNetwork
@@ -4844,18 +4845,17 @@ object SessionController {
                                                     benchMode == null ||
                                                     ScreenVideoBench.lanReceiver(benchMode) != null
                                             )
-                                    val phoneMapReady =
-                                        usePhoneMap &&
-                                            client.clusterDisplay != null &&
-                                            ShizukuGate.state(context) == ShizukuGate.State.READY
-                                    if (usePhoneMap && client.clusterDisplay != null && !phoneMapReady) {
-                                        appendLog("CLUSTER: 请启动 Shizuku 并授权 andplay 后重新连接，以启用仪表导航")
-                                    }
-                                    if (phoneMapReady ||
-                                        benchMode == "cluster" ||
-                                        benchMode == "usb-minimap" ||
-                                        benchMode == "usb-diplay"
-                                    ) {
+                                    if (usePhoneMap && client.clusterDisplay != null) {
+                                        startPhoneClusterWhenReady(
+                                            context,
+                                            scope,
+                                            client,
+                                            sessionKey,
+                                            host,
+                                            setup.keepAliveSendStatsAsBody,
+                                            ::appendLog,
+                                        )
+                                    } else if (benchMode == "cluster" || benchMode == "usb-minimap" || benchMode == "usb-diplay") {
                                         startClusterVideo(
                                             client,
                                             sessionKey,
@@ -4863,7 +4863,6 @@ object SessionController {
                                             setup.keepAliveSendStatsAsBody,
                                             ::appendLog,
                                             usbMinimap = benchMode == "usb-minimap",
-                                            phoneMinimap = context.takeIf { phoneMapReady },
                                         )
                                     }
                                     // 车机尚未归还音频所有权时，保留后续诊断结论。

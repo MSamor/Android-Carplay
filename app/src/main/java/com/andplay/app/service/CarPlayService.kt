@@ -23,7 +23,6 @@ import com.andplay.app.compat.ReceiverCompatibility
 import com.andplay.app.diagnostics.DiagnosticCode
 import com.andplay.app.i18n.AppLanguage
 import com.andplay.app.settings.ConnectionMediaPrefs
-import com.andplay.app.shizuku.EmbeddedHelper
 import com.andplay.app.util.Bg
 import com.andplay.app.util.DebugFileLog
 
@@ -177,7 +176,6 @@ class CarPlayService : Service() {
                     SessionController.allowProjectionAudio = false
                     SessionController.audioEnabledForSession = it
                     SessionController.audioPreferCompat = false
-                    if (ConnectionMediaPrefs.clusterNavigation(app)) EmbeddedHelper.start(app)
                 }
                 SessionController.startConnection(
                     app,

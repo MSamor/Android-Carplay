@@ -821,15 +821,7 @@ class MainActivity : AppCompatActivity() {
         SessionController.allowProjectionAudio = false
         SessionController.audioEnabledForSession = ConnectionMediaPrefs.nativeAudio(this)
         SessionController.audioPreferCompat = false
-        val app = applicationContext
-        if (ConnectionMediaPrefs.clusterNavigation(app) && EmbeddedHelper.isPaired(app) && !EmbeddedHelper.ready) {
-            Bg.run("instrument-helper-start") {
-                runCatching { EmbeddedHelper.start(app) }
-                runOnUiThread { if (!isDestroyed) startConnectionNow() }
-            }
-        } else {
-            startConnectionNow()
-        }
+        startConnectionNow()
     }
 
     private fun requestProjectionAudio() {
