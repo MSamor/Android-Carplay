@@ -31,7 +31,7 @@ Andplay 是一个开源 Android 实验项目。它在小米手机上接收 CarWi
 
 ## 📲 安装与连接
 
-1. 在 [GitHub Releases](https://github.com/MSamor/Android-Carplay/releases/latest) 下载 `andplay-*.apk`。若仓库仍为私有，请先登录有访问权限的 GitHub 账号。
+1. 在 [GitHub Releases](https://github.com/MSamor/Android-Carplay/releases/latest) 下载 `andplay-*.apk`。
 2. 在支持 CarWith 的小米手机上安装 APK。停车后打开 Andplay，按引导授权并选择支持无线 CarPlay 的接收端。
 3. 点击 **连接车机**。需要仪表地图时，开启 **仪表导航**，通过系统无线调试配对启动内置辅助服务，并确认接收端支持独立仪表流。
 
