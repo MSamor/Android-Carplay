@@ -181,7 +181,8 @@ class MainActivity : AppCompatActivity() {
     private fun restoreFirstConnection() {
         val saved = getSharedPreferences(FIRST_CONNECTION_PREFS, MODE_PRIVATE).getString(KEY_FIRST_CONNECTION_STEP, null)
         firstConnectionStep = FirstConnectionStep.entries.firstOrNull { it.name == saved } ?: FirstConnectionStep.HELPER
-        if (saved == null && DisclaimerPrefs.acceptedVersion(this) in 1 until DisclaimerPrefs.CURRENT_VERSION &&
+        if (saved == null &&
+            DisclaimerPrefs.acceptedVersion(this) in 1 until DisclaimerPrefs.CURRENT_VERSION &&
             TargetDevicePrefs.get(this) != null
         ) {
             setFirstConnectionStep(FirstConnectionStep.COMPLETE)
@@ -602,8 +603,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun advanceAfterFirstConnectionHelper(): Boolean {
-        if (!firstConnectionForeground || !DisclaimerPrefs.hasAcceptedCurrent(this) || !firstConnectionInProgress() ||
-            firstConnectionStep != FirstConnectionStep.HELPER || ShizukuGate.state(this) != ShizukuGate.State.READY
+        if (!firstConnectionForeground ||
+            !DisclaimerPrefs.hasAcceptedCurrent(this) ||
+            !firstConnectionInProgress() ||
+            firstConnectionStep != FirstConnectionStep.HELPER ||
+            ShizukuGate.state(this) != ShizukuGate.State.READY
         ) {
             return false
         }
@@ -890,7 +894,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun continueAfterBtIdentityCheck() {
         runOnUiThread {
-            if (firstConnectionStep != FirstConnectionStep.CONNECT && CarLifeLauncher.isAvailable(this) &&
+            if (firstConnectionStep != FirstConnectionStep.CONNECT &&
+                CarLifeLauncher.isAvailable(this) &&
                 CarLifeLauncher.backgroundStartAllowed(this) == false
             ) {
                 log("CARLIFE: 未允许「后台弹出界面」，CarPlay 会话建立后可能无法打开 CarWith 入口")
@@ -1300,8 +1305,10 @@ class MainActivity : AppCompatActivity() {
      * 弹出即记为已看，旋转重建或切换语言不会重复弹。
      */
     private fun maybeShowWhatsNew() {
-        if (firstConnectionInProgress() || !DisclaimerPrefs.hasAcceptedCurrent(this) ||
-            activeWhatsNew?.isShowing == true || activeDisclaimer?.isShowing == true
+        if (firstConnectionInProgress() ||
+            !DisclaimerPrefs.hasAcceptedCurrent(this) ||
+            activeWhatsNew?.isShowing == true ||
+            activeDisclaimer?.isShowing == true
         ) {
             return
         }
@@ -2714,8 +2721,10 @@ class MainActivity : AppCompatActivity() {
             activeDisclaimer?.isShowing != true
         ) {
             showDisclaimer(requireAcceptance = true)
-        } else if (DisclaimerPrefs.hasAcceptedCurrent(this) && firstConnectionInProgress() &&
-            firstConnectionStep == FirstConnectionStep.HELPER && disclaimerDeadlineAt == 0L
+        } else if (DisclaimerPrefs.hasAcceptedCurrent(this) &&
+            firstConnectionInProgress() &&
+            firstConnectionStep == FirstConnectionStep.HELPER &&
+            disclaimerDeadlineAt == 0L
         ) {
             showFirstConnectionHelper()
         }
