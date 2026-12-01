@@ -9,8 +9,10 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.StringRes
 import com.andplay.app.R
 import com.andplay.app.diagnostics.ConnectionProgress
+import com.andplay.app.diagnostics.ConnectionProgress.StepState
 import com.andplay.app.diagnostics.ConnectionStage
 import kotlin.math.roundToInt
 
@@ -24,8 +26,13 @@ class ConnectionStagesView(
         val status: TextView,
     )
 
+    internal data class Status(
+        val state: StepState?,
+        @StringRes val label: Int? = null,
+    )
+
     private val rows: List<Row>
-    private var previousStates: List<ConnectionProgress.StepState?>? = null
+    private var previousStates: List<Status>? = null
 
     init {
         orientation = VERTICAL
@@ -39,71 +46,80 @@ class ConnectionStagesView(
             },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(7) },
         )
-        rows =
-            ConnectionProgress.LAYERS.map { stage ->
-                val marker =
-                    label(12f, R.color.andplay_glass_ink).apply {
-                        gravity = Gravity.CENTER
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    }
-                val name = label(14f, R.color.andplay_glass_ink).apply { setText(stageLabel(stage)) }
-                val status = label(12f, R.color.andplay_glass_muted).apply { gravity = Gravity.END }
-                val row =
-                    LinearLayout(context).apply {
-                        gravity = Gravity.CENTER_VERTICAL
-                        isScreenReaderFocusable = true
-                        minimumHeight = dp(33)
-                        addView(marker, LayoutParams(dp(23), dp(23)).apply { marginEnd = dp(10) })
-                        addView(name, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) })
-                        addView(status, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-                    }
-                addView(row)
-                Row(marker, status)
-            }
+        val labels = ConnectionProgress.LAYERS.map(::stageLabel) + listOf(R.string.andplay_authorize, R.string.andplay_cluster)
+        rows = labels.map(::addStageRow)
         render(null, bypassBluetooth = false, streaming = false)
+    }
+
+    private fun addStageRow(
+        @StringRes title: Int,
+    ): Row {
+        val marker =
+            label(12f, R.color.andplay_glass_ink).apply {
+                gravity = Gravity.CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        val name = label(14f, R.color.andplay_glass_ink).apply { setText(title) }
+        val status = label(12f, R.color.andplay_glass_muted).apply { gravity = Gravity.END }
+        val row =
+            LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                isScreenReaderFocusable = true
+                minimumHeight = dp(33)
+                addView(marker, LayoutParams(dp(23), dp(23)).apply { marginEnd = dp(10) })
+                addView(name, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) })
+                addView(status, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            }
+        addView(row)
+        return Row(marker, status)
     }
 
     internal fun render(
         progress: ConnectionProgress.Progress?,
         bypassBluetooth: Boolean,
         streaming: Boolean,
+        helper: Status = Status(StepState.PENDING),
+        instrument: Status = Status(StepState.PENDING),
     ) {
         val states =
             ConnectionProgress.LAYERS.mapIndexed { index, stage ->
-                val state = progress?.steps?.get(index)?.state ?: ConnectionProgress.StepState.PENDING
-                when {
-                    progress != null && bypassBluetooth && stage == ConnectionStage.BLUETOOTH -> null
-                    streaming && stage == ConnectionStage.STREAMING -> ConnectionProgress.StepState.DONE
-                    else -> state
-                }
-            }
+                val state = progress?.steps?.get(index)?.state ?: StepState.PENDING
+                Status(
+                    when {
+                        progress != null && bypassBluetooth && stage == ConnectionStage.BLUETOOTH -> null
+                        streaming && stage == ConnectionStage.STREAMING -> StepState.DONE
+                        else -> state
+                    },
+                )
+            } + listOf(helper, instrument)
         val prior = previousStates
         if (states == prior) return
         previousStates = states
-        states.forEachIndexed { index, state ->
-            if (prior != null && prior[index] == state) return@forEachIndexed
+        states.forEachIndexed { index, status ->
+            if (prior != null && prior[index] == status) return@forEachIndexed
+            val state = status.state
             val row = rows[index]
             val label =
-                when (state) {
-                    ConnectionProgress.StepState.DONE -> R.string.andplay_stage_done
-                    ConnectionProgress.StepState.ACTIVE -> R.string.andplay_stage_active
-                    ConnectionProgress.StepState.FAILED -> R.string.andplay_stage_failed
-                    ConnectionProgress.StepState.STOPPED -> R.string.andplay_stage_stopped
-                    ConnectionProgress.StepState.PENDING -> R.string.andplay_stage_pending
+                status.label ?: when (state) {
+                    StepState.DONE -> R.string.andplay_stage_done
+                    StepState.ACTIVE -> R.string.andplay_stage_active
+                    StepState.FAILED -> R.string.andplay_stage_failed
+                    StepState.STOPPED -> R.string.andplay_stage_stopped
+                    StepState.PENDING -> R.string.andplay_stage_pending
                     null -> R.string.andplay_stage_skipped
                 }
             val tone =
                 when (state) {
-                    ConnectionProgress.StepState.DONE -> R.color.ui_ok_text
-                    ConnectionProgress.StepState.ACTIVE -> R.color.ui_accent_text
-                    ConnectionProgress.StepState.FAILED -> R.color.ui_error_text
+                    StepState.DONE -> R.color.ui_ok_text
+                    StepState.ACTIVE -> R.color.ui_accent_text
+                    StepState.FAILED -> R.color.ui_error_text
                     else -> R.color.andplay_glass_muted
                 }
             val fill =
                 when (state) {
-                    ConnectionProgress.StepState.DONE -> R.color.ui_ok_tint
-                    ConnectionProgress.StepState.ACTIVE -> R.color.ui_accent_tint
-                    ConnectionProgress.StepState.FAILED -> R.color.ui_error_tint
+                    StepState.DONE -> R.color.ui_ok_tint
+                    StepState.ACTIVE -> R.color.ui_accent_tint
+                    StepState.FAILED -> R.color.ui_error_tint
                     else -> R.color.andplay_glass_track
                 }
             row.status.setText(label)
@@ -111,8 +127,8 @@ class ConnectionStagesView(
             row.marker.setTextColor(context.getColor(tone))
             row.marker.text =
                 when (state) {
-                    ConnectionProgress.StepState.DONE -> "✓"
-                    ConnectionProgress.StepState.FAILED -> "!"
+                    StepState.DONE -> "✓"
+                    StepState.FAILED -> "!"
                     null -> "–"
                     else -> (index + 1).toString()
                 }
@@ -120,7 +136,7 @@ class ConnectionStagesView(
                 GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(context.getColor(fill))
-                    if (state == ConnectionProgress.StepState.ACTIVE) setStroke(dp(1), context.getColor(tone))
+                    if (state == StepState.ACTIVE) setStroke(dp(1), context.getColor(tone))
                 }
             if (prior != null && isShown && ValueAnimator.areAnimatorsEnabled()) {
                 row.marker.animate().cancel()

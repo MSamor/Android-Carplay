@@ -290,6 +290,7 @@ class AirPlayClient(
     private var screenStreamUuid: String? = null
 
     // The stream handle and callbacks are guarded by this client monitor and belong to connectionEpoch.
+    private var phoneClusterStartupEpoch: Long? = null
     private var clusterStreamUuid: String? = null
     private var clusterVideo: AutoCloseable? = null
     private var clusterVideoStarted: (() -> Boolean)? = null
@@ -750,6 +751,7 @@ class AirPlayClient(
                 closingConnections++
                 connectionEpoch++
                 clusterDisplay = null
+                phoneClusterStartupEpoch = null
                 clusterStreamUuid = null
                 endingClusterVideo = clusterVideo
                 clusterVideo = null
@@ -2764,6 +2766,17 @@ class AirPlayClient(
         display: ClusterDisplay,
         generation: Long = connectionGeneration,
     ): ScreenStreamInfo? = setupVideoStream(sessionKey, display.uuid, ClusterDisplay.STREAM_TYPE, generation)
+
+    internal fun markPhoneClusterStarting(
+        epoch: Long,
+        starting: Boolean,
+    ) {
+        synchronized(this) {
+            if (connectionEpoch == epoch) phoneClusterStartupEpoch = epoch.takeIf { starting }
+        }
+    }
+
+    internal fun phoneClusterStarting(): Boolean = synchronized(this) { phoneClusterStartupEpoch == connectionEpoch }
 
     internal fun clusterHasSentVideo(): Boolean = synchronized(this) { clusterVideoStarted?.invoke() == true }
 

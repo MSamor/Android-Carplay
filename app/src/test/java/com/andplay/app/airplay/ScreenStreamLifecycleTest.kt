@@ -108,6 +108,26 @@ class ScreenStreamLifecycleTest {
     }
 
     @Test
+    fun delayedClusterSetupUsesOnlyItsOriginalControlConnection() {
+        val requests =
+            exchange(5) { client ->
+                val setup = client.runSetup()!!
+                val generation = client.connectionGeneration
+                assertTrue(client.record())
+                assertNotNull(client.runScreenStream(null, setup.displayUuid))
+
+                val cluster = client.clusterDisplay!!
+                assertNull(client.runClusterStream(null, cluster, generation - 1))
+                assertNotNull(client.runClusterStream(null, cluster, generation))
+                assertTrue(client.sessionActive)
+            }
+        assertEquals(listOf("SETUP", "GET", "RECORD", "SETUP", "SETUP"), requests.map { it.method })
+        val stream = (requests.last().body["streams"] as List<*>).single() as Map<*, *>
+        assertEquals(111L, stream["type"])
+        assertEquals("cluster-map", stream["uuid"])
+    }
+
+    @Test
     fun rejectedClusterDoesNotTearDownMainScreen() {
         val requests =
             exchange(7, rejectClusterSetup = true) { client ->

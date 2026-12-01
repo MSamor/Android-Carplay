@@ -26,31 +26,36 @@ internal fun startPhoneClusterWhenReady(
 
     fun isActive(): Boolean = scope.isActive && client.isConnectionCurrent(generation) && !client.controlChannelClosed
 
+    client.markPhoneClusterStarting(generation, starting = true)
     Bg.run("phone-cluster-start") {
-        // 无线调试服务可能在主屏连接后才可发现，整段会话内持续尝试。
-        var nextHelperStartAt = 0L
-        var loggedWaiting = false
-        while (isActive()) {
-            if (ShizukuGate.state(app) == ShizukuGate.State.READY) {
-                CarInputClient.ensure(app)
-                if (CarInputClient.service?.asBinder()?.isBinderAlive == true && isActive()) {
-                    log("CLUSTER: 地图服务已就绪——在当前 CarPlay 会话启动仪表导航")
-                    startClusterVideo(client, sessionKey, host, keepAliveWithStats, log, phoneMinimap = app, generation = generation)
-                    return@run
+        try {
+            // 无线调试服务可能在主屏连接后才可发现，整段会话内持续尝试。
+            var nextHelperStartAt = 0L
+            var loggedWaiting = false
+            while (isActive()) {
+                if (ShizukuGate.state(app) == ShizukuGate.State.READY) {
+                    CarInputClient.ensure(app)
+                    if (CarInputClient.service?.asBinder()?.isBinderAlive == true && isActive()) {
+                        log("CLUSTER: 地图服务已就绪——在当前 CarPlay 会话启动仪表导航")
+                        startClusterVideo(client, sessionKey, host, keepAliveWithStats, log, phoneMinimap = app, generation = generation)
+                        return@run
+                    }
+                } else {
+                    if (!loggedWaiting) {
+                        log("CLUSTER: 等待仪表辅助服务或 Shizuku 授权，就绪后将自动启动仪表导航")
+                        loggedWaiting = true
+                    }
+                    if (SystemClock.elapsedRealtime() >= nextHelperStartAt && EmbeddedHelper.isPaired(app)) {
+                        if (!isActive()) return@run
+                        val helperStarted = EmbeddedHelper.start(app)
+                        nextHelperStartAt = SystemClock.elapsedRealtime() + 5_000L
+                        if (helperStarted) continue
+                    }
                 }
-            } else {
-                if (!loggedWaiting) {
-                    log("CLUSTER: 等待仪表辅助服务或 Shizuku 授权，就绪后将自动启动仪表导航")
-                    loggedWaiting = true
-                }
-                if (SystemClock.elapsedRealtime() >= nextHelperStartAt && EmbeddedHelper.isPaired(app)) {
-                    if (!isActive()) return@run
-                    val helperStarted = EmbeddedHelper.start(app)
-                    nextHelperStartAt = SystemClock.elapsedRealtime() + 5_000L
-                    if (helperStarted) continue
-                }
+                if (!scope.sleep(500L)) return@run
             }
-            if (!scope.sleep(500L)) return@run
+        } finally {
+            client.markPhoneClusterStarting(generation, starting = false)
         }
     }
 }

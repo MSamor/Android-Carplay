@@ -1,3 +1,18 @@
+## [v0.1.9] - 2026-12-01
+
+> Instrument navigation starts when the helper is ready during the current CarPlay session.
+> CarPlay 连上后，仪表辅助服务就绪即可在本次连接内开启仪表导航。
+
+### English
+
+- Retry the paired instrument helper after CarPlay connects and start the instrument map on the same connection once the helper is ready.
+- Show helper startup, permissions, and instrument map streaming in the home screen connection progress.
+
+### 简体中文
+
+- CarPlay 连接后自动重试启动已配对的仪表辅助服务，服务就绪后在本次连接中补发仪表地图。
+- 首页连接进度显示助手启动、授权和仪表画面的状态。
+
 ## [v0.1.8] - 2026-11-30
 
 > Added an interactive Andplay website and verified signed APK distribution.

@@ -35,6 +35,7 @@ import com.andplay.app.compat.VehiclePreset
 import com.andplay.app.compat.VehiclePresetRuntime
 import com.andplay.app.diagnostics.ConnectionDiagnostics
 import com.andplay.app.diagnostics.ConnectionProgress
+import com.andplay.app.diagnostics.ConnectionProgress.StepState
 import com.andplay.app.diagnostics.ConnectionStage
 import com.andplay.app.diagnostics.DiagnosticCode
 import com.andplay.app.diagnostics.DiagnosticRedactor
@@ -1718,7 +1719,6 @@ class MainActivity : AppCompatActivity() {
             )
         }
         updateAudioTag()
-        updateClusterStatus(s)
         updateInstrumentHelperRow()
         val progress = diagnosis?.let(ConnectionProgress::of)
         val bypassBluetooth =
@@ -1727,10 +1727,13 @@ class MainActivity : AppCompatActivity() {
                 ScreenVideoBench.mode(this).let { mode ->
                     ScreenVideoBench.lanReceiver(mode) != null || ScreenVideoBench.usesUsbRelay(mode)
                 }
+        val (helper, instrument) = instrumentConnectionSteps()
         connectionStages.render(
             progress,
             bypassBluetooth,
             streaming = s == HeroState.CONNECTED && diagnosis?.stage == ConnectionStage.STREAMING,
+            helper = helper,
+            instrument = instrument,
         )
         updateReadyRow()
         updateCarLifeSelfTestRow()
@@ -2188,15 +2191,6 @@ class MainActivity : AppCompatActivity() {
             }
         home.addView(help, home.indexOfChild(connectionStages) + 1)
         (help.layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
-        val cluster =
-            TextView(this).apply {
-                id = R.id.andplayClusterStatus
-                textSize = 13f
-                setPadding(0, dp(8), 0, 0)
-                setTextColor(getColor(R.color.andplay_glass_muted))
-                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            }
-        (heroSubline.parent as LinearLayout).addView(cluster, (heroSubline.parent as LinearLayout).indexOfChild(heroSubline) + 1)
         findViewById<View>(R.id.andplayNavigate).setOnClickListener { navigatePage() }
         onBackPressedDispatcher.addCallback(
             this,
@@ -2262,21 +2256,43 @@ class MainActivity : AppCompatActivity() {
             }.show()
     }
 
-    private fun updateClusterStatus(state: HeroState) {
+    private fun instrumentConnectionSteps(): Pair<ConnectionStagesView.Status, ConnectionStagesView.Status> {
+        if (!ConnectionMediaPrefs.clusterNavigation(this)) {
+            val off = ConnectionStagesView.Status(null, R.string.andplay_cluster_off)
+            return off to off
+        }
         val client = SessionController.currentClient
-        val label =
+        if (client?.sessionActive != true || client.controlChannelClosed || SessionController.isDisconnecting()) {
+            val pending = ConnectionStagesView.Status(StepState.PENDING, R.string.andplay_cluster_after_carplay)
+            return pending to ConnectionStagesView.Status(StepState.PENDING)
+        }
+        if (client.clusterDisplay == null) {
+            return ConnectionStagesView.Status(null) to ConnectionStagesView.Status(null, R.string.andplay_cluster_unsupported)
+        }
+
+        val gate = ShizukuGate.state(this)
+        val helper =
             when {
-                !ConnectionMediaPrefs.clusterNavigation(this) -> R.string.andplay_cluster_off
-                state != HeroState.CONNECTED -> R.string.andplay_cluster_check
-                client?.clusterDisplay == null -> R.string.andplay_cluster_unsupported
-                client.clusterHasSentVideo() -> R.string.andplay_cluster_active
-                ShizukuGate.state(this) != ShizukuGate.State.READY -> R.string.andplay_cluster_pending
-                !client.clusterVideoRunning() -> R.string.andplay_cluster_unavailable
-                else -> R.string.andplay_cluster_waiting
+                gate == ShizukuGate.State.READY && CarInputClient.service?.asBinder()?.isBinderAlive == true ->
+                    ConnectionStagesView.Status(StepState.DONE, R.string.andplay_helper_running)
+                gate == ShizukuGate.State.READY -> ConnectionStagesView.Status(StepState.ACTIVE, R.string.andplay_stage_helper_binding)
+                EmbeddedHelper.isPaired(this) && client.phoneClusterStarting() ->
+                    ConnectionStagesView.Status(StepState.ACTIVE, R.string.andplay_stage_helper_retrying)
+                gate == ShizukuGate.State.UNAUTHORIZED ->
+                    ConnectionStagesView.Status(StepState.PENDING, R.string.andplay_stage_helper_authorize)
+                EmbeddedHelper.isPaired(this) -> ConnectionStagesView.Status(StepState.PENDING, R.string.andplay_helper_stopped)
+                else -> ConnectionStagesView.Status(StepState.PENDING, R.string.andplay_stage_helper_needed)
             }
-        val status = findViewById<TextView>(R.id.andplayClusterStatus)
-        val text = getString(label)
-        if (status.text != text) status.text = text
+        val instrument =
+            when {
+                client.clusterHasSentVideo() -> ConnectionStagesView.Status(StepState.DONE, R.string.andplay_cluster_active)
+                client.clusterVideoRunning() -> ConnectionStagesView.Status(StepState.ACTIVE, R.string.andplay_cluster_waiting)
+                helper.state != StepState.DONE -> ConnectionStagesView.Status(StepState.PENDING, R.string.andplay_cluster_pending)
+                client.phoneClusterStarting() -> ConnectionStagesView.Status(StepState.ACTIVE, R.string.andplay_stage_cluster_starting)
+                heroState == HeroState.CONNECTED -> ConnectionStagesView.Status(StepState.FAILED, R.string.andplay_cluster_unavailable)
+                else -> ConnectionStagesView.Status(StepState.PENDING)
+            }
+        return helper to instrument
     }
 
     private fun updateInstrumentHelperRow() {
