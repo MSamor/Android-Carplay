@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
+import androidx.appcompat.widget.AppCompatButton
 import com.andplay.app.R
 import com.andplay.app.diagnostics.ConnectionProgress
 import com.andplay.app.diagnostics.ConnectionProgress.StepState
@@ -29,9 +30,19 @@ class ConnectionStagesView(
     internal data class Status(
         val state: StepState?,
         @StringRes val label: Int? = null,
+        val showWirelessDebuggingAction: Boolean = false,
     )
 
     private val rows: List<Row>
+    private val wirelessDebuggingButton =
+        AppCompatButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+            setText(R.string.andplay_open_wireless_debugging)
+            setAllCaps(false)
+            minHeight = resources.getDimensionPixelSize(R.dimen.ui_touch_min)
+            setTextColor(context.getColor(R.color.ui_btn_secondary_text))
+            setBackgroundResource(R.drawable.ui_btn_secondary)
+            visibility = View.GONE
+        }
     private var previousStates: List<Status>? = null
 
     init {
@@ -46,8 +57,16 @@ class ConnectionStagesView(
             },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(7) },
         )
-        val labels = ConnectionProgress.LAYERS.map(::stageLabel) + listOf(R.string.andplay_authorize, R.string.andplay_cluster)
-        rows = labels.map(::addStageRow)
+        val carPlayRows = ConnectionProgress.LAYERS.map { addStageRow(stageLabel(it)) }
+        val helperRow = addStageRow(R.string.andplay_authorize)
+        addView(
+            wirelessDebuggingButton,
+            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(33)
+                bottomMargin = dp(8)
+            },
+        )
+        rows = carPlayRows + listOf(helperRow, addStageRow(R.string.andplay_cluster))
         render(null, bypassBluetooth = false, streaming = false)
     }
 
@@ -74,6 +93,10 @@ class ConnectionStagesView(
         return Row(marker, status)
     }
 
+    internal fun setOnOpenWirelessDebugging(listener: () -> Unit) {
+        wirelessDebuggingButton.setOnClickListener { listener() }
+    }
+
     internal fun render(
         progress: ConnectionProgress.Progress?,
         bypassBluetooth: Boolean,
@@ -95,6 +118,7 @@ class ConnectionStagesView(
         val prior = previousStates
         if (states == prior) return
         previousStates = states
+        wirelessDebuggingButton.visibility = if (helper.showWirelessDebuggingAction) View.VISIBLE else View.GONE
         states.forEachIndexed { index, status ->
             if (prior != null && prior[index] == status) return@forEachIndexed
             val state = status.state

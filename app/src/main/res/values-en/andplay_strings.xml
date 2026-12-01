@@ -29,6 +29,8 @@
     <string name="andplay_projection_hint">For troubleshooting with Android screen capture permission.</string>
     <string name="andplay_helper_message">In Developer options → Wireless debugging, select Pair device with pairing code. Keep the system dialog open, expand the andplay notification, and tap Enter pairing details. If HyperOS hides the button, use the Android notification style or enter the details here in split-screen.</string>
     <string name="andplay_helper_developer">Open Developer options</string>
+    <string name="andplay_open_wireless_debugging">Go to wireless debugging</string>
+    <string name="andplay_open_wireless_debugging_failed">Could not open Developer options. Search for Wireless debugging in Settings.</string>
     <string name="andplay_helper_pair">Pair and start</string>
     <string name="andplay_helper_start">Start service</string>
     <string name="andplay_helper_code">Six-digit pairing code</string>

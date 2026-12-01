@@ -29,6 +29,8 @@
     <string name="andplay_projection_hint">仅用于排查，需要系统录屏授权。</string>
     <string name="andplay_helper_message">在「开发者选项 → 无线调试」选择「使用配对码配对设备」。保持系统窗口打开，展开 andplay 通知并点「输入配对信息」。如果 HyperOS 通知没有这个按钮，请使用 Android 通知样式，或分屏后在这里输入。</string>
     <string name="andplay_helper_developer">打开开发者选项</string>
+    <string name="andplay_open_wireless_debugging">去开启无线调试</string>
+    <string name="andplay_open_wireless_debugging_failed">无法打开开发者选项。请在系统设置中搜索「无线调试」。</string>
     <string name="andplay_helper_pair">配对并启动</string>
     <string name="andplay_helper_start">启动服务</string>
     <string name="andplay_helper_code">六位配对码</string>

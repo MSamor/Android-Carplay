@@ -2,8 +2,10 @@ package com.andplay.app
 
 import android.Manifest
 import android.animation.ValueAnimator
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -14,6 +16,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.service.quicksettings.TileService
 import android.text.method.ScrollingMovementMethod
 import android.view.View
 import android.widget.EditText
@@ -740,9 +743,33 @@ class MainActivity : AppCompatActivity() {
             openWirelessDebuggingSettings(postPairingNotification = granted)
         }
 
+    private fun openWirelessDebuggingPage() {
+        // Android Settings routes the wireless debugging tile's preferences to the dedicated page.
+        val settingsPackage = "com.android.settings"
+        val tile = ComponentName(settingsPackage, "$settingsPackage.development.qstile.DevelopmentTiles\$WirelessDebugging")
+        val intent =
+            Intent(TileService.ACTION_QS_TILE_PREFERENCES)
+                .setPackage(settingsPackage)
+                .putExtra(Intent.EXTRA_COMPONENT_NAME, tile)
+                // Returning to the intermediary activity can reopen the page on some Android versions.
+                .addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            openWirelessDebuggingSettings(postPairingNotification = false)
+        } catch (_: SecurityException) {
+            openWirelessDebuggingSettings(postPairingNotification = false)
+        }
+    }
+
     private fun openWirelessDebuggingSettings(postPairingNotification: Boolean) {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            snack(getString(R.string.andplay_open_wireless_debugging_failed))
+            return
+        }
         if (postPairingNotification) HelperPairingNotification.show(this)
-        startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
     }
 
     private fun showEmbeddedHelper(firstConnection: Boolean = false) {
@@ -1135,6 +1162,7 @@ class MainActivity : AppCompatActivity() {
         heroSubline = findViewById(R.id.heroSubline)
         heroProgress = findViewById(R.id.heroProgress)
         connectionStages = findViewById(R.id.connectionStages)
+        connectionStages.setOnOpenWirelessDebugging(::openWirelessDebuggingPage)
         ctaButton = findViewById(R.id.ctaButton)
         ctaIcon = findViewById(R.id.ctaIcon)
         ctaLabel = findViewById(R.id.ctaLabel)
@@ -2284,7 +2312,11 @@ class MainActivity : AppCompatActivity() {
                     ConnectionStagesView.Status(StepState.DONE, R.string.andplay_helper_running)
                 gate == ShizukuGate.State.READY -> ConnectionStagesView.Status(StepState.ACTIVE, R.string.andplay_stage_helper_binding)
                 EmbeddedHelper.isPaired(this) && client.phoneClusterStarting() ->
-                    ConnectionStagesView.Status(StepState.ACTIVE, R.string.andplay_stage_helper_retrying)
+                    ConnectionStagesView.Status(
+                        StepState.ACTIVE,
+                        R.string.andplay_stage_helper_retrying,
+                        showWirelessDebuggingAction = true,
+                    )
                 gate == ShizukuGate.State.UNAUTHORIZED ->
                     ConnectionStagesView.Status(StepState.PENDING, R.string.andplay_stage_helper_authorize)
                 EmbeddedHelper.isPaired(this) -> ConnectionStagesView.Status(StepState.PENDING, R.string.andplay_helper_stopped)
