@@ -1,3 +1,17 @@
+## [v0.1.11] - 2026-12-01
+
+### English
+
+- Step 8 opens Wireless debugging settings while the paired instrument helper is starting. On devices without the shortcut, it opens Developer options.
+- Give automatic and manual helper startup the same six-second budget. When the helper becomes ready, instrument navigation starts in the current CarPlay session.
+- Include helper startup timing and failure stages in exported diagnostics.
+
+### 简体中文
+
+- 首页步骤 8 等待已配对助手启动时，可直接打开「无线调试」。不支持直达的设备会打开「开发者选项」。
+- 自动和手动启动助手统一使用 6 秒预算，助手就绪后在当前 CarPlay 会话内开启仪表导航。
+- 导出的诊断日志包含助手启动耗时和失败阶段。
+
 ## [v0.1.10] - 2026-12-01
 
 ### English
