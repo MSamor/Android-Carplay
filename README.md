@@ -19,6 +19,9 @@
 
 如果觉得好用，麻烦点个star⭐，意见和建议欢迎讨论！
 
+## 效果
+![demonstration.jpg](docs/demonstration.jpg)
+
 ## 🚘 Andplay 是什么
 
 Andplay 是一个开源 Android 实验项目。它在小米手机上接收 CarWith 的原生画面和声音，将其转发给无线 CarPlay 接收端，并把中控触控传回手机。

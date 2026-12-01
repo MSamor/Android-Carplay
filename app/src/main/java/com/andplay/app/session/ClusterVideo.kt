@@ -29,35 +29,71 @@ internal fun startPhoneClusterWhenReady(
     client.markPhoneClusterStarting(generation, starting = true)
     Bg.run("phone-cluster-start") {
         try {
-            // 无线调试服务可能在主屏连接后才可发现，整段会话内持续尝试。
-            var nextHelperStartAt = 0L
-            var loggedWaiting = false
-            while (isActive()) {
-                if (ShizukuGate.state(app) == ShizukuGate.State.READY) {
-                    CarInputClient.ensure(app)
-                    if (CarInputClient.service?.asBinder()?.isBinderAlive == true && isActive()) {
-                        log("CLUSTER: 地图服务已就绪——在当前 CarPlay 会话启动仪表导航")
-                        startClusterVideo(client, sessionKey, host, keepAliveWithStats, log, phoneMinimap = app, generation = generation)
-                        return@run
-                    }
-                } else {
-                    if (!loggedWaiting) {
-                        log("CLUSTER: 等待仪表辅助服务或 Shizuku 授权，就绪后将自动启动仪表导航")
-                        loggedWaiting = true
-                    }
-                    if (SystemClock.elapsedRealtime() >= nextHelperStartAt && EmbeddedHelper.isPaired(app)) {
-                        if (!isActive()) return@run
-                        val helperStarted = EmbeddedHelper.start(app)
-                        nextHelperStartAt = SystemClock.elapsedRealtime() + 5_000L
-                        if (helperStarted) continue
-                    }
-                }
-                if (!scope.sleep(500L)) return@run
+            val serviceReady =
+                awaitPhoneClusterService(
+                    isActive = ::isActive,
+                    nowMs = SystemClock::elapsedRealtime,
+                    sleep = scope::sleep,
+                    serviceState = {
+                        if (ShizukuGate.state(app) == ShizukuGate.State.READY) {
+                            CarInputClient.ensure(app)
+                            if (CarInputClient.service?.asBinder()?.isBinderAlive == true) {
+                                PhoneClusterServiceState.READY
+                            } else {
+                                PhoneClusterServiceState.BINDING
+                            }
+                        } else {
+                            PhoneClusterServiceState.WAITING
+                        }
+                    },
+                    helperPaired = { EmbeddedHelper.isPaired(app) },
+                    startHelper = { EmbeddedHelper.start(app, EmbeddedHelper.StartSource.AUTO) },
+                    log = log,
+                )
+            if (serviceReady && isActive()) {
+                log("CLUSTER: 地图服务已就绪——在当前 CarPlay 会话启动仪表导航")
+                startClusterVideo(client, sessionKey, host, keepAliveWithStats, log, phoneMinimap = app, generation = generation)
             }
         } finally {
             client.markPhoneClusterStarting(generation, starting = false)
         }
     }
+}
+
+internal enum class PhoneClusterServiceState { READY, BINDING, WAITING }
+
+internal fun awaitPhoneClusterService(
+    isActive: () -> Boolean,
+    nowMs: () -> Long,
+    sleep: (Long) -> Boolean,
+    serviceState: () -> PhoneClusterServiceState,
+    helperPaired: () -> Boolean,
+    startHelper: () -> Unit,
+    log: (String) -> Unit,
+): Boolean {
+    var nextHelperStartAt = 0L
+    var bindingSince: Long? = null
+    var loggedWaiting = false
+    while (isActive()) {
+        val state = serviceState()
+        if (state == PhoneClusterServiceState.READY) return isActive()
+        if (!loggedWaiting) {
+            log("CLUSTER: 等待仪表辅助服务或 Shizuku 授权，就绪后将自动启动仪表导航")
+            loggedWaiting = true
+        }
+
+        val now = nowMs()
+        bindingSince = if (state == PhoneClusterServiceState.BINDING) bindingSince ?: now else null
+        val waitingForBinding = bindingSince?.let { now - it < 8_000L } == true
+        if (!waitingForBinding && now >= nextHelperStartAt && helperPaired()) {
+            if (!isActive()) return false
+            startHelper()
+            nextHelperStartAt = nowMs() + 5_000L
+            continue
+        }
+        if (!sleep(500L)) return false
+    }
+    return false
 }
 
 internal fun startClusterVideo(

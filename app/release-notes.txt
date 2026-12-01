@@ -1,3 +1,15 @@
+## [v0.1.10] - 2026-12-01
+
+### English
+
+- Use the same startup timeout for automatic and manual instrument helper startup after CarPlay connects.
+- Include instrument helper startup results in exported diagnostics.
+
+### 简体中文
+
+- 统一仪表辅助服务自动和手动启动的等待时间，车机连上后自动重试。
+- 导出的诊断日志现在包含仪表辅助服务每次启动的结果和失败阶段。
+
 ## [v0.1.9] - 2026-12-01
 
 > Instrument navigation starts when the helper is ready during the current CarPlay session.

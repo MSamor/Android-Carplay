@@ -22,12 +22,12 @@ import com.andplay.app.shizuku.adb.AdbClient
 import com.andplay.app.shizuku.adb.AdbKey
 import com.andplay.app.shizuku.adb.AdbPairingClient
 import com.andplay.app.shizuku.adb.PreferenceAdbKeyStore
+import com.andplay.app.util.DebugFileLog
 import java.net.NetworkInterface
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 
 /** Starts the app-private shell service using Android's user-authorized Wireless debugging. */
 internal object EmbeddedHelper {
@@ -35,9 +35,14 @@ internal object EmbeddedHelper {
     internal const val SHELL_UID = 2000
     private const val LOOPBACK = "127.0.0.1"
     private const val PREFS = "andplay_wireless_debugging"
-    private val starting = AtomicBoolean(false)
+    private const val START_TIMEOUT_MS = 6_000L
+    private val startup = EmbeddedHelperStartup()
     private val owner = Binder()
     private var pending: Launch? = null
+
+    enum class StartSource { AUTO, MANUAL }
+
+    private enum class StartStage { PREPARE_KEY, PORT_DISCOVERY, ADB_CONNECT, SHELL_COMMAND, SERVICE_CALLBACK }
 
     private class Launch(
         val token: String = UUID.randomUUID().toString(),
@@ -77,44 +82,78 @@ internal object EmbeddedHelper {
                     .getOrDefault(false)
             if (!paired) return R.string.andplay_helper_pair_failed
         }
-        return if (start(context, timeoutMs = 6_000)) R.string.andplay_helper_ready else R.string.andplay_helper_failed
+        return if (start(context, StartSource.MANUAL)) R.string.andplay_helper_ready else R.string.andplay_helper_failed
     }
 
     fun start(
         context: Context,
-        timeoutMs: Int = 3_000,
+        source: StartSource,
     ): Boolean {
         if (ready) return true
-        if (!isPaired(context) || !starting.compareAndSet(false, true)) return false
-        val deadline = SystemClock.elapsedRealtime() + timeoutMs
-        val launch = Launch()
-        synchronized(this) { pending = launch }
-        return try {
-            val adbKey = key(context)
-            val port = discoverPort(context, (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0) / 2)
-            if (port == null) {
-                android.util.Log.w("AndplayHelper", "Local wireless debugging service was not discovered")
-                return false
-            }
-            val apk = shellQuote(context.applicationInfo.sourceDir)
-            val entry = EmbeddedHelperMain::class.java.name
-            val command =
-                "CLASSPATH=$apk nohup app_process /system/bin --nice-name=andplay_helper $entry " +
-                    "${shellQuote(context.packageName)} ${Process.myUid()} ${launch.token} </dev/null >/dev/null 2>&1 & wait $!"
-            AdbClient(LOOPBACK, port, adbKey, deadline).use { client ->
-                client.connect()
-                client.startShellCommand(command)
-                // Keep the ADB shell alive until the child has attached and can survive its disconnect.
-                launch.completion.await((deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0), TimeUnit.MILLISECONDS)
-            }
-            ready
-        } catch (e: Exception) {
-            android.util.Log.w("AndplayHelper", "Wireless debugging start failed: ${e.javaClass.simpleName}")
-            false
-        } finally {
-            synchronized(this) { if (pending === launch) pending = null }
-            starting.set(false)
+        if (!isPaired(context)) return false
+        val startedAt = SystemClock.elapsedRealtime()
+        return startup.run(
+            onJoining = { logStartup(context, source, startedAt, "joining=true") },
+        ) {
+            ready || startAttempt(context, source)
         }
+    }
+
+    private fun startAttempt(
+        context: Context,
+        source: StartSource,
+    ): Boolean {
+        val startedAt = SystemClock.elapsedRealtime()
+        val deadline = startedAt + START_TIMEOUT_MS
+        val launch = Launch()
+        var stage = StartStage.PREPARE_KEY
+        var exception: String? = null
+        val success =
+            try {
+                val adbKey = key(context)
+                stage = StartStage.PORT_DISCOVERY
+                val port = discoverPort(context, (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0) / 2)
+                if (port == null) {
+                    false
+                } else {
+                    synchronized(this) { pending = launch }
+                    val apk = shellQuote(context.applicationInfo.sourceDir)
+                    val entry = EmbeddedHelperMain::class.java.name
+                    val command =
+                        "CLASSPATH=$apk nohup app_process /system/bin --nice-name=andplay_helper $entry " +
+                            "${shellQuote(context.packageName)} ${Process.myUid()} ${launch.token} </dev/null >/dev/null 2>&1 & wait $!"
+                    stage = StartStage.ADB_CONNECT
+                    AdbClient(LOOPBACK, port, adbKey, deadline).use { client ->
+                        client.connect()
+                        stage = StartStage.SHELL_COMMAND
+                        client.startShellCommand(command)
+                        stage = StartStage.SERVICE_CALLBACK
+                        // Keep the shell alive until the helper attaches and can survive its disconnect.
+                        launch.completion.await((deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0), TimeUnit.MILLISECONDS)
+                    }
+                    ready
+                }
+            } catch (error: Exception) {
+                if (error is InterruptedException) Thread.currentThread().interrupt()
+                exception = error.javaClass.simpleName
+                false
+            } finally {
+                synchronized(this) { if (pending === launch) pending = null }
+            }
+        val result = if (success) "READY" else "FAILED stage=$stage"
+        logStartup(context, source, startedAt, "result=$result${exception?.let { " error=$it" }.orEmpty()}")
+        return success
+    }
+
+    private fun logStartup(
+        context: Context,
+        source: StartSource,
+        startedAt: Long,
+        result: String,
+    ) {
+        val message = "INSTRUMENT_HELPER: source=$source elapsedMs=${SystemClock.elapsedRealtime() - startedAt} $result"
+        android.util.Log.i("AndplayHelper", message)
+        DebugFileLog.append(context, message)
     }
 
     fun attach(
